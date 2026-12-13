@@ -1,168 +1,178 @@
-<x-guest-layout>
-  <div class="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-blue-700 via-blue-600 to-blue-500 px-4">
-    <!-- Floating Glass Container -->
-    <div class="w-full max-w-5xl flex flex-col md:flex-row rounded-2xl overflow-hidden shadow-2xl backdrop-blur-2xl bg-white/10 border border-white/20">
-
-      <!-- LEFT PANEL -->
-      <div class="hidden md:flex w-1/2 flex-col justify-between p-12 relative text-white">
-        <!-- Decorative gradient circles -->
-        <div class="absolute inset-0">
-          <div class="absolute top-10 left-10 w-56 h-56 bg-white/10 rounded-full blur-3xl"></div>
-          <div class="absolute bottom-20 right-10 w-72 h-72 bg-white/10 rounded-full blur-3xl"></div>
-        </div>
-
-        <div class="relative z-10 space-y-6">
-          <h1 class="text-4xl font-bold">Join us today!</h1>
-          <p class="text-blue-100 leading-relaxed">Create your QuickStay account and start your journey as a renter or property owner.</p>
-        </div>
-
-        <div class="relative z-10 flex items-center space-x-4 mt-10">
-          <span class="text-sm text-blue-100">Follow us:</span>
-          <a href="#" class="hover:text-white"><i class="fab fa-facebook-f"></i></a>
-          <a href="#" class="hover:text-white"><i class="fab fa-twitter"></i></a>
-          <a href="#" class="hover:text-white"><i class="fab fa-instagram"></i></a>
-        </div>
-      </div>
-
-      <!-- RIGHT PANEL -->
-      <div class="w-full md:w-1/2 bg-white/20 backdrop-blur-xl p-10 md:p-16 flex flex-col justify-center relative text-white">
-        <div class="mb-8 text-center">
-          <img src="/image/quick.png" alt="QuickStay Logo" class="w-24 mx-auto mb-4">
-          <h2 class="text-3xl font-semibold text-white">Create Account</h2>
-          <p class="text-sm text-blue-100 mt-1">Sign up as Renter or Owner</p>
-        </div>
-
-        <form method="POST" action="{{ route('register') }}" class="space-y-4" enctype="multipart/form-data">
-          @csrf
-
-          <!-- Name -->
-          <div>
-            <label for="name" class="block text-sm font-medium text-blue-100">Full Name</label>
-            <input id="name" name="name" type="text" value="{{ old('name') }}" required autofocus
-              class="mt-1 w-full rounded-lg border border-white/30 bg-white/10 text-white placeholder-white/70 px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none" />
-            <x-input-error :messages="$errors->get('name')" class="mt-2 text-red-300" />
-          </div>
-
-          <!-- Email -->
-          <div>
-            <label for="email" class="block text-sm font-medium text-blue-100">Email Address</label>
-            <input id="email" name="email" type="email" value="{{ old('email') }}" required
-              class="mt-1 w-full rounded-lg border border-white/30 bg-white/10 text-white placeholder-white/70 px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2 text-red-300" />
-          </div>
-
-          <!-- Role -->
-          <div>
-            <label for="role" class="block text-sm font-medium text-blue-100">Select Role</label>
-            <select id="role" name="role" required
-              class="mt-1 w-full rounded-lg border border-white/30 bg-white/10 text-white px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none">
-              <option value="">Choose role...</option>
-              <option value="renter">Renter</option>
-              <option value="owner">Owner</option>
-            </select>
-          </div>
-
-          <!-- Owner Requirements -->
-          <div id="owner-fields" class="hidden space-y-4 mt-2">
-            <div>
-              <label for="phone" class="block text-sm font-medium text-blue-100">Phone Number</label>
-              <input id="phone" name="phone" type="text"
-                class="mt-1 w-full rounded-lg border border-white/30 bg-white/10 text-white px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none" />
+<x-guest-layout title="Create Account — QuickStay">
+    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+        {{-- Left Visual Panel --}}
+        <div class="hidden lg:flex lg:col-span-5 bg-forest-950 text-white p-12 flex-col justify-between relative overflow-hidden">
+            <div class="absolute inset-0">
+                <img src="/images/properties/villa-cebu.jpg" alt="" class="w-full h-full object-cover opacity-30">
+                <div class="absolute inset-0 bg-gradient-to-t from-forest-950 via-forest-950/80 to-forest-950/60"></div>
             </div>
 
-            <div>
-              <label for="valid_id" class="block text-sm font-medium text-blue-100">Valid ID</label>
-              <input id="valid_id" name="valid_id" type="file" accept="image/*"
-                class="mt-1 w-full rounded-lg border border-white/30 bg-white/10 text-white px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none" />
-              <p class="text-xs text-blue-200 mt-1">Upload a photo of a valid government ID (JPEG, PNG, or PDF).</p>
+            <div class="relative z-10">
+                <a href="{{ route('home') }}"><x-brand-logo :dark="true" size="lg" /></a>
             </div>
-          </div>
 
-          <!-- Password -->
-          <div>
-            <label for="password" class="block text-sm font-medium text-blue-100">Password</label>
-            <input id="password" name="password" type="password" required
-              class="mt-1 w-full rounded-lg border border-white/30 bg-white/10 text-white px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2 text-red-300" />
-          </div>
+            <div class="relative z-10 space-y-6">
+                <h1 class="text-4xl font-extrabold leading-tight">
+                    Start your QuickStay journey in under two minutes.
+                </h1>
+                <p class="text-forest-100/85 text-base leading-relaxed">
+                    Whether you're searching for a secure student dorm near campus or listing boutique apartments for young professionals, QuickStay keeps every conversation and verification transparent.
+                </p>
 
-          <!-- Confirm Password -->
-          <div>
-            <label for="password_confirmation" class="block text-sm font-medium text-blue-100">Confirm Password</label>
-            <input id="password_confirmation" name="password_confirmation" type="password" required
-              class="mt-1 w-full rounded-lg border border-white/30 bg-white/10 text-white px-4 py-2 focus:ring-2 focus:ring-blue-400 focus:outline-none" />
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2 text-red-300" />
-          </div>
+                <ul class="space-y-3 text-sm text-forest-100">
+                    <li class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-moss-600/30 text-moss-400 flex items-center justify-center text-xs font-bold">✓</span>
+                        <span>Direct messaging between renters & property owners</span>
+                    </li>
+                    <li class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-moss-600/30 text-moss-400 flex items-center justify-center text-xs font-bold">✓</span>
+                        <span>Government ID review for every property host</span>
+                    </li>
+                    <li class="flex items-center gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-moss-600/30 text-moss-400 flex items-center justify-center text-xs font-bold">✓</span>
+                        <span>Live availability badges & verified resident ratings</span>
+                    </li>
+                </ul>
+            </div>
 
-          <!-- Submit -->
-          <div class="flex items-center justify-between pt-4">
-            <a href="{{ route('login') }}" class="text-sm text-blue-200 hover:underline">
-              Already registered?
-            </a>
-            <button type="submit"
-              class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition">
-              Register
-            </button>
-          </div>
-        </form>
-      </div>
+            <div class="relative z-10 text-xs text-forest-200/70">
+                © {{ date('Y') }} QuickStay
+            </div>
+        </div>
+
+        {{-- Right Registration Form --}}
+        <div class="lg:col-span-7 flex items-center justify-center p-6 sm:p-10 lg:p-12 bg-ivory-100">
+            <div class="w-full max-w-xl">
+                <div class="lg:hidden mb-6">
+                    <a href="{{ route('home') }}"><x-brand-logo /></a>
+                </div>
+
+                <div class="qs-card p-7 sm:p-9 space-y-6">
+                    <div>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-forest-900">Create your account</h1>
+                        <p class="text-sm text-slate-600 mt-1">Choose whether you are looking for a stay or hosting properties.</p>
+                    </div>
+
+                    @if ($errors->any())
+                        <div role="alert" class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-sm">
+                            <ul class="list-disc list-inside space-y-0.5">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @php
+                        $defaultRole = old('role', request('role') === 'owner' ? 'owner' : 'renter');
+                    @endphp
+
+                    <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data" class="space-y-5">
+                        @csrf
+
+                        {{-- Accessible Role Picker Cards --}}
+                        <fieldset>
+                            <legend class="block text-sm font-semibold text-forest-900 mb-2">I want to join as</legend>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 cursor-pointer transition bg-white hover:border-forest-400 has-[:checked]:border-forest-700 has-[:checked]:bg-forest-50">
+                                    <input type="radio" name="role" value="renter" class="mt-1 text-forest-700 focus:ring-forest-600" @checked($defaultRole === 'renter') required>
+                                    <span>
+                                        <span class="block font-bold text-sm text-forest-900">Renter</span>
+                                        <span class="block text-xs text-slate-600 mt-0.5">Browse stays, send inquiries, chat & rate.</span>
+                                    </span>
+                                </label>
+
+                                <label class="relative flex items-start gap-3 p-4 rounded-2xl border-2 cursor-pointer transition bg-white hover:border-forest-400 has-[:checked]:border-forest-700 has-[:checked]:bg-forest-50">
+                                    <input type="radio" name="role" value="owner" class="mt-1 text-forest-700 focus:ring-forest-600" @checked($defaultRole === 'owner') required>
+                                    <span>
+                                        <span class="block font-bold text-sm text-forest-900">Property Owner</span>
+                                        <span class="block text-xs text-slate-600 mt-0.5">Publish listings, track slots & reply to renters.</span>
+                                    </span>
+                                </label>
+                            </div>
+                        </fieldset>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="name" class="block text-sm font-semibold text-forest-900 mb-1.5">Full Name</label>
+                                <input id="name" name="name" type="text" value="{{ old('name') }}" required autocomplete="name" placeholder="Juan Dela Cruz"
+                                    class="w-full min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-forest-900 focus:border-forest-600 focus:ring-forest-600">
+                            </div>
+
+                            <div>
+                                <label for="email" class="block text-sm font-semibold text-forest-900 mb-1.5">Email Address</label>
+                                <input id="email" name="email" type="email" value="{{ old('email') }}" required autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="juan@example.com"
+                                    class="w-full min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-forest-900 focus:border-forest-600 focus:ring-forest-600">
+                            </div>
+                        </div>
+
+                        {{-- Owner-only ID & Phone Verification Fields --}}
+                        <div id="owner-fields" class="{{ $defaultRole === 'owner' ? 'grid' : 'hidden' }} grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-ivory-100 border border-ivory-200">
+                            <div>
+                                <label for="phone" class="block text-sm font-semibold text-forest-900 mb-1.5">Contact Phone</label>
+                                <input id="phone" name="phone" type="tel" value="{{ old('phone') }}" autocomplete="tel" placeholder="+63 917 000 0000"
+                                    class="w-full min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-forest-900 focus:border-forest-600 focus:ring-forest-600">
+                            </div>
+
+                            <div>
+                                <label for="valid_id" class="block text-sm font-semibold text-forest-900 mb-1.5">Government ID (JPG, PNG, PDF)</label>
+                                <input id="valid_id" name="valid_id" type="file" accept="image/*,.pdf"
+                                    class="w-full min-h-[46px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-forest-50 file:text-forest-800 hover:file:bg-forest-100">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="reg-password" class="block text-sm font-semibold text-forest-900 mb-1.5">Password</label>
+                                <div class="relative">
+                                    <input id="reg-password" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Min. 8 characters"
+                                        class="w-full min-h-[46px] px-4 pr-16 py-2.5 rounded-xl border border-slate-300 bg-white text-forest-900 focus:border-forest-600 focus:ring-forest-600">
+                                    <button type="button" data-toggle-password="reg-password" aria-pressed="false" aria-label="Show password"
+                                        class="absolute right-2 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-forest-900">
+                                        <span data-toggle-label>Show</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="password_confirmation" class="block text-sm font-semibold text-forest-900 mb-1.5">Confirm Password</label>
+                                <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" placeholder="Repeat password"
+                                    class="w-full min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-forest-900 focus:border-forest-600 focus:ring-forest-600">
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+                            <a href="{{ route('login') }}" class="text-sm font-semibold text-forest-700 hover:text-forest-900 hover:underline">
+                                Already registered? Sign in
+                            </a>
+                            <button type="submit" class="w-full sm:w-auto min-h-[48px] px-7 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-semibold text-sm shadow-sm transition">
+                                Create Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <!-- Script for showing owner fields -->
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const roleSelect = document.getElementById('role');
-      const ownerFields = document.getElementById('owner-fields');
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const roleInputs = document.querySelectorAll('input[name="role"]');
+            const ownerFields = document.getElementById('owner-fields');
+            const phoneInput = document.getElementById('phone');
+            const idInput = document.getElementById('valid_id');
 
-      roleSelect.addEventListener('change', () => {
-        if (roleSelect.value === 'owner') {
-          ownerFields.classList.remove('hidden');
-          ownerFields.classList.add('block');
-        } else {
-          ownerFields.classList.add('hidden');
-          ownerFields.classList.remove('block');
-        }
-      });
-    });
-  </script>
+            function syncRoleFields() {
+                const selected = document.querySelector('input[name="role"]:checked')?.value;
+                const isOwner = selected === 'owner';
+                ownerFields.classList.toggle('hidden', !isOwner);
+                ownerFields.classList.toggle('grid', isOwner);
+                if (phoneInput) phoneInput.required = isOwner;
+                if (idInput) idInput.required = isOwner;
+            }
 
-  <!-- Success Modal -->
-  @if (session('success'))
-  <div id="successModal" class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
-    <div class="bg-white rounded-2xl shadow-xl w-96 p-6 text-center space-y-4 animate-fade-in">
-      <div class="flex justify-center">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-green-500" fill="none" viewBox="0 0 24 24"
-          stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-        </svg>
-      </div>
-      <h2 class="text-xl font-semibold text-gray-800">Registration Successful!</h2>
-      <p class="text-gray-500 text-sm">{{ session('success') }}</p>
-      <button onclick="document.getElementById('successModal').remove()"
-        class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition">
-        Continue
-      </button>
-    </div>
-  </div>
-
-  <style>
-    @keyframes fade-in {
-      from {
-        opacity: 0;
-        transform: scale(0.95);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    .animate-fade-in {
-      animation: fade-in 0.3s ease-out;
-    }
-  </style>
-  @endif
-
-  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+            roleInputs.forEach((input) => input.addEventListener('change', syncRoleFields));
+            syncRoleFields();
+        });
+    </script>
 </x-guest-layout>

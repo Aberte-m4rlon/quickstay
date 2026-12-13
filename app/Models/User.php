@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -18,7 +17,14 @@ class User extends Authenticatable
         'role',
         'is_verified',
         'phone',
+        'contact_number',
         'valid_id',
+        'address',
+        'bio',
+        'profile_photo',
+        'avatar',
+        'veriff_session_id',
+        'email_verified_at',
     ];
 
     protected $hidden = [
@@ -28,53 +34,61 @@ class User extends Authenticatable
 
     protected $casts = [
         'email_verified_at' => 'datetime',
+        'is_verified' => 'boolean',
     ];
 
-    /* --------------------------------------------
-    | 🔹 RELATIONSHIPS
-    |---------------------------------------------*/
+    public function getAvatarUrlAttribute(): ?string
+    {
+        $photo = $this->avatar ?: $this->profile_photo;
+        if (!$photo) {
+            return null;
+        }
+        if (str_starts_with($photo, 'http://') || str_starts_with($photo, 'https://') || str_starts_with($photo, 'data:') || str_starts_with($photo, '/')) {
+            return $photo;
+        }
+        return asset('storage/' . ltrim($photo, '/'));
+    }
 
-    // ✅ Properties owned by this user (if owner)
+    public function getInitialsAttribute(): string
+    {
+        $words = preg_split('/\s+/', trim($this->name ?: 'U'));
+        $initials = '';
+        foreach (array_slice($words, 0, 2) as $word) {
+            $initials .= mb_strtoupper(mb_substr($word, 0, 1));
+        }
+        return $initials ?: 'U';
+    }
+
     public function properties()
     {
         return $this->hasMany(Property::class, 'owner_id');
     }
 
-    // ✅ Reviews written by this user
     public function reviews()
     {
         return $this->hasMany(Review::class);
     }
 
-    // ✅ Inquiries made by this user
     public function inquiries()
     {
         return $this->hasMany(Inquiry::class);
     }
 
-    // ✅ Feedbacks submitted by this user
     public function feedbacks()
     {
         return $this->hasMany(PropertyFeedback::class);
     }
 
-    /* --------------------------------------------
-    | 💬 MESSAGING RELATIONSHIPS
-    |---------------------------------------------*/
-
-    // ✅ Messages this user has SENT
     public function messagesSent()
     {
         return $this->hasMany(Message::class, 'user_id');
     }
 
-    // ✅ Messages this user has RECEIVED
     public function messagesReceived()
     {
         return $this->hasMany(Message::class, 'receiver_id');
     }
 
-    // ✅ Optional helper — all messages (sent + received)
     public function allMessages()
     {
         return $this->messagesSent->merge($this->messagesReceived);

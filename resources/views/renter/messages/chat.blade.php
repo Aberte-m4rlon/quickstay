@@ -1,57 +1,84 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Chat with {{ $owner->name }}</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-  <style>
-    body {
-      font-family: 'Poppins', sans-serif;
-      background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 2rem;
-    }
-    .bubble {
-      padding: 0.75rem 1rem;
-      border-radius: 1rem;
-      max-width: 70%;
-      word-wrap: break-word;
-    }
-  </style>
-</head>
-<body>
-  <div class="w-full max-w-2xl glass rounded-2xl p-6 bg-white/50 backdrop-blur-md">
-    <div class="flex justify-between items-center mb-6">
-      <h2 class="text-xl font-semibold text-gray-800">Chat with {{ $owner->name }}</h2>
-<a href="{{ route('renter.messages.index') }}" class="text-sm text-blue-600 hover:underline">← Back</a>
+@extends('layouts.renter')
+
+@section('title', 'Chat with ' . $owner->name . ' — QuickStay')
+@section('page-title', 'Chat with ' . $owner->name)
+
+@section('content')
+    <div class="max-w-4xl space-y-4">
+        <div class="flex items-center justify-between gap-3">
+            <a href="{{ route('renter.messages.index') }}" class="text-sm font-semibold text-forest-700 hover:text-forest-900">
+                ← All Conversations
+            </a>
+            <a href="{{ route('renter.properties.show', $property->id) }}" class="text-sm font-semibold text-forest-700 hover:underline">
+                View Listing
+            </a>
+        </div>
+
+        <div class="qs-card overflow-hidden">
+            {{-- Property Context Header --}}
+            <div class="p-4 sm:p-5 bg-forest-950 text-white flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3.5 min-w-0">
+                    <img src="{{ $property->display_image }}" alt="{{ $property->title }}" class="w-12 h-12 rounded-xl object-cover border border-white/20 shrink-0">
+                    <div class="min-w-0">
+                        <h1 class="font-bold text-base truncate">{{ $owner->name }}</h1>
+                        <p class="text-xs text-forest-200 truncate">{{ $property->title }} • ₱{{ number_format($property->price, 0) }}/mo</p>
+                    </div>
+                </div>
+                <x-status-badge :type="$property->status" />
+            </div>
+
+            {{-- Message Stream --}}
+            <div id="renterChatStream" class="p-5 sm:p-6 space-y-4 max-h-[55vh] overflow-y-auto bg-ivory-100">
+                @forelse($messages as $msg)
+                    @if($msg->user_id === auth()->id())
+                        <div class="flex justify-end">
+                            <div class="max-w-[78%] space-y-1 text-right">
+                                <div class="inline-block px-4 py-2.5 rounded-2xl rounded-br-sm bg-forest-700 text-white text-sm shadow-sm text-left">
+                                    {{ $msg->content }}
+                                </div>
+                                <div class="text-[11px] text-slate-500">{{ $msg->created_at?->format('M j, g:i A') }}</div>
+                            </div>
+                        </div>
+                    @else
+                        <div class="flex justify-start">
+                            <div class="max-w-[78%] space-y-1">
+                                <div class="inline-block px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-forest-900 text-sm shadow-sm">
+                                    {{ $msg->content }}
+                                </div>
+                                <div class="text-[11px] text-slate-500">{{ $owner->name }} • {{ $msg->created_at?->format('M j, g:i A') }}</div>
+                            </div>
+                        </div>
+                    @endif
+                @empty
+                    <div class="text-center py-10 text-sm text-slate-500">
+                        Say hello to {{ $owner->name }}! Ask about room availability, lease terms, or viewing schedules.
+                    </div>
+                @endforelse
+            </div>
+
+            {{-- Compose Box --}}
+            <form method="POST" action="{{ route('renter.messages.send') }}" class="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
+                @csrf
+                <input type="hidden" name="property_id" value="{{ $property->id }}">
+                <input type="hidden" name="receiver_id" value="{{ $owner->id }}">
+                <label for="renter-chat-input" class="visually-hidden">Message content</label>
+                <input
+                    id="renter-chat-input"
+                    type="text"
+                    name="content"
+                    required
+                    placeholder="Write a message to {{ $owner->name }}..."
+                    class="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-ivory-100 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
+                >
+                <button type="submit" class="min-h-[46px] px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition">
+                    Send
+                </button>
+            </form>
+        </div>
     </div>
 
-    <div class="space-y-3 mb-4 max-h-[60vh] overflow-y-auto">
-      @foreach($messages as $msg)
-        @if($msg->user_id === auth()->id())
-          <div class="flex justify-end">
-            <div class="bubble bg-blue-500 text-white shadow-sm">{{ $msg->content }}</div>
-          </div>
-        @else
-          <div class="flex justify-start">
-            <div class="bubble bg-gray-200 text-gray-800">{{ $msg->content }}</div>
-          </div>
-        @endif
-      @endforeach
-    </div>
-
-    <form method="POST" action="{{ route('renter.messages.send') }}" class="flex gap-3">
-      @csrf
-      <input type="hidden" name="property_id" value="{{ $property->id }}">
-      <input type="hidden" name="receiver_id" value="{{ $owner->id }}">
-      <input type="text" name="content" placeholder="Type your message..." class="flex-1 p-2 rounded-lg border border-gray-300 focus:outline-none focus:ring focus:ring-blue-300">
-      <button type="submit" class="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600">Send</button>
-    </form>
-  </div>
-</body>
-</html>
+    <script>
+        const stream = document.getElementById('renterChatStream');
+        if (stream) stream.scrollTop = stream.scrollHeight;
+    </script>
+@endsection

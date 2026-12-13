@@ -1,56 +1,21 @@
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ config('app.name', 'QuickStay') }}</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $title ?? config('app.name', 'QuickStay') }}</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Font Awesome (for social icons) -->
-  <script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
-
-  <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-  <style>
-    body {
-      font-family: 'Inter', sans-serif;
-      background-color: #f9fafb;
-      min-height: 100vh;
-    }
-
-    /* Optional: smooth gradient + pattern background */
-    .gradient-bg {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb, #60a5fa);
-    }
-
-    /* Decorative circles (subtle like Freepik template) */
-    .bg-pattern::before,
-    .bg-pattern::after {
-      content: "";
-      position: absolute;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.08);
-      filter: blur(50px);
-    }
-    .bg-pattern::before {
-      top: -100px;
-      left: -100px;
-      width: 300px;
-      height: 300px;
-    }
-    .bg-pattern::after {
-      bottom: -120px;
-      right: -120px;
-      width: 350px;
-      height: 350px;
-    }
-  </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-
-<body class="antialiased bg-pattern">
-  {{ $slot }}
+<body class="min-h-screen antialiased bg-ivory-100 text-forest-900">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <main id="main-content" tabindex="-1">
+        {{ $slot }}
+    </main>
 </body>
 </html>

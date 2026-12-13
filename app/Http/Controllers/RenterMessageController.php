@@ -2,66 +2,88 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Models\Message;
 use App\Models\Property;
 use App\Models\User;
+use Illuminate\Http\Request;
 
 class RenterMessageController extends Controller
 {
-    /**
-     * 📨 Show list of owners that the renter has chatted with.
-     */
     public function index()
     {
         $renterId = auth()->id();
 
-        // Get unique owners that this renter has chatted with
-        $owners = User::where('role', 'owner')
-            ->where(function ($query) use ($renterId) {
-                $query->whereHas('messagesSent', function ($q) use ($renterId) {
-                    $q->where('receiver_id', $renterId);
-                })
-                ->orWhereHas('messagesReceived', function ($q) use ($renterId) {
-                    $q->where('user_id', $renterId);
-                });
+        $messages = Message::with(['user', 'receiver', 'property.owner'])
+            ->where(function ($q) use ($renterId) {
+                $q->where('user_id', $renterId)
+                  ->orWhere('receiver_id', $renterId);
             })
-            ->distinct()
+            ->orderBy('created_at', 'asc')
             ->get();
 
-        return view('renter.messages.index', compact('owners'));
+        // Build threads grouped by property (falling back to owner's first property)
+        $threads = collect();
+        $grouped = $messages->groupBy(function ($m) use ($renterId) {
+            $otherId = $m->user_id === $renterId ? $m->receiver_id : $m->user_id;
+            return ($m->property_id ?: 'direct') . ':' . $otherId;
+        });
+
+        foreach ($grouped as $key => $msgs) {
+            $last = $msgs->last();
+            $otherId = $last->user_id === $renterId ? $last->receiver_id : $last->user_id;
+            $owner = User::find($otherId);
+            if (!$owner) {
+                continue;
+            }
+            $property = $msgs->pluck('property')->filter()->first()
+                ?? Property::where('owner_id', $owner->id)->first();
+            if (!$property) {
+                continue;
+            }
+
+            $threads->push([
+                'owner' => $owner,
+                'property' => $property,
+                'last_message' => $last,
+                'count' => $msgs->count(),
+                'unread_count' => $msgs->where('receiver_id', $renterId)->where('is_read', false)->count(),
+            ]);
+        }
+
+        $threads = $threads->sortByDesc(fn ($t) => optional($t['last_message'])->created_at)->values();
+
+        return view('renter.messages.index', compact('threads'));
     }
 
-    /**
-     * 💬 Open chat page for a specific property.
-     */
-   // RenterMessageController@chat
-public function chat(Property $property)
-{
-    // Get property owner
-    $owner = $property->owner;
+    public function chat(Property $property)
+    {
+        $property->load('owner');
+        $owner = $property->owner;
+        $renterId = auth()->id();
 
-    // Fetch messages between renter (auth user) and property owner
-    $messages = Message::where(function($q) use ($owner) {
-        $q->where('user_id', auth()->id())
-          ->where('receiver_id', $owner->id);
-    })->orWhere(function($q) use ($owner) {
-        $q->where('user_id', $owner->id)
-          ->where('receiver_id', auth()->id());
-    })->orderBy('created_at')->get();
+        $messages = Message::where(function ($q) use ($owner, $renterId) {
+            $q->where('user_id', $renterId)
+              ->where('receiver_id', $owner->id);
+        })->orWhere(function ($q) use ($owner, $renterId) {
+            $q->where('user_id', $owner->id)
+              ->where('receiver_id', $renterId);
+        })->orderBy('created_at', 'asc')->get();
 
-    return view('renter.messages.chat', compact('property', 'owner', 'messages'));
-}
+        // Mark unread messages from this owner as read
+        Message::where('user_id', $owner->id)
+            ->where('receiver_id', $renterId)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
 
-    /**
-     * 📨 Handle sending a new message.
-     */
+        return view('renter.messages.chat', compact('property', 'owner', 'messages'));
+    }
+
     public function send(Request $request)
     {
         $validated = $request->validate([
             'receiver_id' => 'required|exists:users,id',
             'property_id' => 'required|exists:properties,id',
-            'content' => 'required|string|max:1000',
+            'content' => 'required|string|max:1500',
         ]);
 
         Message::create([
@@ -69,8 +91,10 @@ public function chat(Property $property)
             'receiver_id' => $validated['receiver_id'],
             'property_id' => $validated['property_id'],
             'content' => $validated['content'],
+            'is_read' => false,
         ]);
 
-        return back()->with('success', 'Message sent successfully.');
+        return redirect()->route('renter.messages.chat', $validated['property_id'])
+            ->with('success', 'Message sent to property owner.');
     }
 }

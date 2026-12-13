@@ -16,6 +16,7 @@ class ProfileTest extends TestCase
 
         $response = $this
             ->actingAs($user)
+            ->followingRedirects()
             ->get('/profile');
 
         $response->assertOk();

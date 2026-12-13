@@ -15,8 +15,8 @@ return new class extends Migration {
             $table->string('address');
             $table->decimal('price', 10, 2);
             $table->integer('capacity')->default(1);
-            $table->double('latitude', 10, 7)->nullable();
-            $table->double('longitude', 10, 7)->nullable();
+            $table->decimal('latitude', 10, 7)->nullable();
+            $table->decimal('longitude', 10, 7)->nullable();
             $table->json('amenities')->nullable();
             $table->enum('status', ['available','full','partial'])->default('available');
             $table->boolean('is_verified')->default(false);

@@ -1,260 +1,196 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Owner Dashboard — QuickStay</title>
+@extends('layouts.owner')
 
-  <!-- TailwindCSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: { poppins: ['Poppins', 'sans-serif'] },
-          colors: {
-            primary: '#4F46E5',
-            blueglass: '#A7B3E9',
-            bluedeep: '#8A9BE0'
-          }
-        }
-      }
-    }
-  </script>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
-  
-  <style>
-    body {
-      background: linear-gradient(135deg, #cfd5f7 0%, #a7b3e9 40%, #8a9be0 100%);
-      font-family: 'Poppins', sans-serif;
-      min-height: 100vh;
-      color: #1e293b;
-      overflow-x: hidden;
-    }
+@section('title', 'Owner Dashboard — QuickStay')
+@section('page-title', 'Property Portfolio')
 
-    .glass-container {
-      backdrop-filter: blur(20px);
-      background: rgba(255, 255, 255, 0.15);
-      border-radius: 1.5rem;
-      padding: 2rem;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
+@section('topbar-actions')
+    <a href="{{ route('owner.properties.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px]">
+        <span>+ Add Property</span>
+    </a>
+@endsection
 
-    /* Headings */
-    h1 {
-      color: #111827;
-      text-shadow: 0 2px 6px rgba(255, 255, 255, 0.4);
-    }
+@section('content')
+    <div class="space-y-8">
+        {{-- Host Verification Status Banner --}}
+        @if(!auth()->user()->is_verified)
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="text-sm">
+                    <span class="font-bold">Host Verification Pending:</span>
+                    Your submitted ID is currently in the admin verification queue. You can still draft listings while waiting.
+                </div>
+                <x-status-badge type="pending" />
+            </div>
+        @endif
 
-    /* Cards */
-    .status-card {
-      background: rgba(255, 255, 255, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      backdrop-filter: blur(12px);
-      border-radius: 1rem;
-      transition: all 0.4s ease;
-    }
+        {{-- KPI Cards --}}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="qs-card p-5 border-t-4 border-emerald-600">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Available</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $available ?? 0 }}</div>
+                <div class="text-xs text-emerald-700 font-medium mt-1">Ready for move-in</div>
+            </div>
 
-    .status-card:hover {
-      transform: translateY(-5px) scale(1.02);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
-    }
+            <div class="qs-card p-5 border-t-4 border-amber-500">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Partial Slots</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $partial ?? 0 }}</div>
+                <div class="text-xs text-amber-700 font-medium mt-1">Shared / room openings</div>
+            </div>
 
-    /* Table */
-    table {
-      border-collapse: separate;
-      border-spacing: 0;
-      width: 100%;
-    }
+            <div class="qs-card p-5 border-t-4 border-rose-500">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Full</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $full ?? 0 }}</div>
+                <div class="text-xs text-slate-500 font-medium mt-1">Waitlist / occupied</div>
+            </div>
 
-    thead th {
-      background: rgba(255, 255, 255, 0.5);
-      text-transform: uppercase;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      color: #1f2937;
-      border-bottom: 1px solid rgba(0,0,0,0.05);
-    }
+            <div class="qs-card p-5 border-t-4 border-forest-700">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Unread / Inquiries</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ ($unreadMessages ?? 0) + ($newInquiriesCount ?? 0) }}</div>
+                <div class="text-xs text-forest-700 font-medium mt-1">{{ $unreadMessages ?? 0 }} unread chats • {{ $newInquiriesCount ?? 0 }} new inquiries</div>
+            </div>
+        </div>
 
-    tbody tr {
-      transition: background 0.3s ease, transform 0.3s ease;
-    }
+        {{-- My Properties Table --}}
+        <section class="space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div>
+                    <h1 class="text-xl font-bold text-forest-900">My Listed Properties ({{ $properties->count() }})</h1>
+                    <p class="text-sm text-slate-600">Manage monthly pricing, availability slots, and listing details.</p>
+                </div>
+                <span class="text-xs font-semibold text-forest-700 bg-forest-50 border border-forest-200 px-3 py-1 rounded-full self-start sm:self-auto">
+                    {{ $verifiedCount ?? 0 }} Verified on Marketplace
+                </span>
+            </div>
 
-    tbody tr:hover {
-      background: rgba(255, 255, 255, 0.5);
-      transform: scale(1.01);
-    }
+            <div tabindex="0" role="region" aria-label="My properties table" class="qs-table-wrap shadow-soft">
+                <table class="qs-table qs-table-responsive text-sm">
+                    <thead>
+                        <tr>
+                            <th scope="col">Property</th>
+                            <th scope="col">Type & Rate</th>
+                            <th scope="col">Availability</th>
+                            <th scope="col">Verification</th>
+                            <th scope="col">Rating</th>
+                            <th scope="col" class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($properties as $p)
+                            @php
+                                $avg = round((float) ($p->feedbacks->avg('rating') ?? 0), 1);
+                                $fbCount = $p->feedbacks->count();
+                            @endphp
+                            <tr>
+                                <th scope="row" class="font-normal text-left">
+                                    <div class="flex items-center gap-2.5">
+                                        <img src="{{ $p->display_image }}" alt="{{ $p->title }}" class="w-12 h-9 rounded-lg object-cover border border-slate-200 shrink-0">
+                                        <div class="min-w-0 max-w-[12.5rem]">
+                                            <div class="font-bold text-forest-900 leading-snug truncate">{{ $p->title }}</div>
+                                            <div class="text-xs text-slate-500 truncate">{{ $p->address }}</div>
+                                        </div>
+                                    </div>
+                                </th>
+                                <td data-label="Type & Rate" class="whitespace-nowrap">
+                                    <div class="font-mono font-bold text-forest-900">₱{{ number_format($p->price, 0) }}/mo</div>
+                                    <div class="text-xs text-slate-500">{{ $p->property_type ?? 'Apartment' }}</div>
+                                </td>
+                                <td data-label="Availability" class="whitespace-nowrap">
+                                    <form action="{{ route('owner.properties.status', $p->id) }}" method="POST" class="inline-flex items-center gap-1">
+                                        @csrf
+                                        <label for="status-{{ $p->id }}" class="visually-hidden">Availability status for {{ $p->title }}</label>
+                                        <select id="status-{{ $p->id }}" name="status" class="text-xs font-semibold rounded-lg border-slate-300 py-1 px-2 bg-white text-forest-900">
+                                            <option value="available" @selected($p->status === 'available')>Available</option>
+                                            <option value="partial" @selected($p->status === 'partial')>Partial</option>
+                                            <option value="full" @selected($p->status === 'full')>Full</option>
+                                        </select>
+                                        <button type="submit" class="px-2 py-1 rounded-lg bg-forest-50 hover:bg-forest-100 border border-forest-200 text-xs font-semibold text-forest-800">
+                                            Save
+                                        </button>
+                                    </form>
+                                </td>
+                                <td data-label="Verification" class="whitespace-nowrap">
+                                    <x-status-badge :type="$p->is_verified ? 'verified' : 'pending'" />
+                                </td>
+                                <td data-label="Rating" class="whitespace-nowrap">
+                                    @if($fbCount > 0)
+                                        <span class="font-semibold text-amber-700">★ {{ number_format($avg, 1) }}</span>
+                                        <span class="text-xs text-slate-500">({{ $fbCount }})</span>
+                                    @else
+                                        <span class="text-xs text-slate-400">No ratings</span>
+                                    @endif
+                                </td>
+                                <td data-label="Actions" class="text-right whitespace-nowrap">
+                                    <div class="inline-flex items-center gap-1.5">
+                                        <a href="{{ route('stays.show', $p->id) }}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+                                            Preview
+                                        </a>
+                                        <a href="{{ route('owner.properties.edit', $p->id) }}" class="px-2.5 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs font-semibold text-amber-900">
+                                            Edit
+                                        </a>
+                                        <button
+                                            type="button"
+                                            data-open-dialog="confirmActionModal"
+                                            data-form-action="{{ route('owner.properties.destroy', $p->id) }}"
+                                            data-dialog-title="Delete {{ $p->title }}?"
+                                            data-dialog-subtitle="This permanently removes the listing, its reviews, and its inquiries."
+                                            class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-xs font-semibold text-rose-800"
+                                        >
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="6" class="text-center py-12 text-slate-500">
+                                    You haven't listed a property yet. <a href="{{ route('owner.properties.create') }}" class="font-semibold text-forest-700 underline">Create your first listing</a>.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </section>
 
-    /* Buttons */
-    .btn {
-      border-radius: 0.75rem;
-      font-weight: 500;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
-      transition: all 0.3s ease;
-    }
+        {{-- Incoming Renter Inquiries --}}
+        <section class="space-y-3">
+            <div class="flex items-center justify-between">
+                <h2 class="text-xl font-bold text-forest-900">Recent Booking Inquiries</h2>
+                <a href="{{ route('owner.messages.index') }}" class="text-sm font-semibold text-forest-700 hover:underline">Open Messages →</a>
+            </div>
 
-    .btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-    }
-
-    footer {
-      margin-top: 3rem;
-      color: #334155;
-      font-size: 0.9rem;
-      letter-spacing: 0.02em;
-      animation: fadeIn 1.2s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(12px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Scrollbar */
-    ::-webkit-scrollbar { width: 8px; }
-    ::-webkit-scrollbar-thumb {
-      background: rgba(0, 0, 0, 0.2);
-      border-radius: 10px;
-    }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.35); }
-
-    @media (max-width: 768px) {
-      .glass-container { padding: 1.5rem; }
-      .header-actions { flex-direction: column; gap: 0.75rem; align-items: stretch; }
-      .header-actions a, .header-actions button { width: 100%; text-align: center; }
-    }
-  </style>
-</head>
-<body class="p-6">
-
-  <div class="max-w-7xl mx-auto glass-container">
-
-    <!-- Header -->
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
-      <div class="mb-4 sm:mb-0">
-        <h1 class="text-3xl font-bold">Owner Dashboard</h1>
-        <p class="text-gray-600">Welcome back, {{ auth()->user()->name }} 👋 Manage your properties here.</p>
-      </div>
-
-      <div class="flex items-center space-x-3 header-actions">
-        @php
-          $unreadCount = \App\Models\Message::whereIn('property_id', auth()->user()->properties->pluck('id'))
-                          ->where('is_read', false)
-                          ->count();
-        @endphp
-        <a href="{{ route('owner.profile.edit') }}" 
-          class="bg-indigo-600 text-white px-4 py-2 btn">
-          Profile
-        </a>
-
-<a href="{{ route('owner.messages.index') }}" 
-   class="relative bg-purple-600 text-white px-4 py-2 btn">
-   Messages
-   @if($unreadCount > 0)
-      <span class="absolute -top-2 -right-2 inline-flex items-center justify-center px-2 py-1 text-xs font-bold text-white bg-red-600 rounded-full">
-         {{ $unreadCount }}
-      </span>
-   @endif
-</a>
-
-
-        <form action="{{ route('logout') }}" method="POST">
-          @csrf
-          <button type="submit" class="bg-red-600 text-white px-4 py-2 btn">Logout</button>
-        </form>
-
-        <a href="{{ route('owner.properties.create') }}"
-           class="bg-blue-600 text-white px-4 py-2 btn">
-          + Add Property
-        </a>
-      </div>
+            @if($inquiries->isNotEmpty())
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    @foreach($inquiries as $inq)
+                        <div class="qs-card p-5 space-y-3">
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <div class="font-bold text-sm text-forest-900">{{ $inq->user->name ?? 'Renter' }}</div>
+                                    <div class="text-xs text-forest-700 font-medium">{{ $inq->property->title ?? 'Property' }} • {{ $inq->created_at?->diffForHumans() }}</div>
+                                </div>
+                                <x-status-badge :type="$inq->status" />
+                            </div>
+                            <p class="text-sm text-slate-700 bg-ivory-100 rounded-xl p-3 border border-ivory-200">{{ $inq->message }}</p>
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                                <form action="{{ route('owner.inquiries.status', $inq->id) }}" method="POST" class="inline-flex items-center gap-2">
+                                    @csrf
+                                    <label for="inq-status-{{ $inq->id }}" class="visually-hidden">Inquiry status</label>
+                                    <select id="inq-status-{{ $inq->id }}" name="status" class="text-xs rounded-lg border-slate-300 py-1 px-2">
+                                        <option value="new" @selected($inq->status === 'new')>New</option>
+                                        <option value="read" @selected($inq->status === 'read')>Viewed</option>
+                                        <option value="responded" @selected($inq->status === 'responded')>Responded</option>
+                                    </select>
+                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-forest-50 border border-forest-200 text-xs font-semibold text-forest-800 hover:bg-forest-100">Update</button>
+                                </form>
+                                <a href="{{ route('owner.messages.index', ['user' => $inq->user_id]) }}" class="text-xs font-semibold text-forest-700 hover:underline">
+                                    Reply in Chat →
+                                </a>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            @else
+                <div class="qs-card p-6 text-sm text-slate-500">No inquiries received yet.</div>
+            @endif
+        </section>
     </div>
-
-    <!-- Summary -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-10">
-      <div class="status-card border-t-4 border-green-600 shadow p-6 text-center">
-        <h2 class="text-lg font-semibold text-gray-700">Available</h2>
-        <p class="text-4xl font-bold text-green-700">{{ $available ?? 0 }}</p>
-      </div>
-
-      <div class="status-card border-t-4 border-yellow-500 shadow p-6 text-center">
-        <h2 class="text-lg font-semibold text-gray-700">Partial</h2>
-        <p class="text-4xl font-bold text-yellow-600">{{ $partial ?? 0 }}</p>
-      </div>
-
-      <div class="status-card border-t-4 border-red-500 shadow p-6 text-center">
-        <h2 class="text-lg font-semibold text-gray-700">Full</h2>
-        <p class="text-4xl font-bold text-red-600">{{ $full ?? 0 }}</p>
-      </div>
-    </div>
-
-    <!-- Property Table -->
-    <div class="rounded-xl overflow-hidden shadow-lg bg-white/40 backdrop-blur-xl border border-white/30">
-      <div class="flex justify-between items-center p-5 border-b border-white/40">
-        <h2 class="text-2xl font-semibold text-gray-700">My Properties</h2>
-        <span class="text-sm text-gray-600">Total: {{ $properties->count() }}</span>
-      </div>
-
-      <div class="overflow-x-auto">
-        <table class="min-w-full text-sm">
-          <thead>
-            <tr>
-              <th class="px-6 py-3 text-left">Title</th>
-              <th class="px-6 py-3 text-left">Address</th>
-              <th class="px-6 py-3 text-left">Status</th>
-              <th class="px-6 py-3 text-left">Verification</th>
-              <th class="px-6 py-3 text-left">Price</th>
-              <th class="px-6 py-3 text-center">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @forelse ($properties as $p)
-              <tr class="hover:bg-white/50 transition">
-                <td class="px-6 py-4 font-medium">{{ $p->title }}</td>
-                <td class="px-6 py-4 text-gray-600">{{ $p->address }}</td>
-                <td class="px-6 py-4">
-                  <form action="{{ route('owner.properties.status', $p->id) }}" method="POST" class="inline-block">
-                    @csrf
-                    <select name="status" onchange="this.form.submit()" class="rounded border-gray-300 px-2 py-1">
-                      <option value="available" {{ $p->status == 'available' ? 'selected' : '' }}>Available</option>
-                      <option value="partial" {{ $p->status == 'partial' ? 'selected' : '' }}>Partial</option>
-                      <option value="full" {{ $p->status == 'full' ? 'selected' : '' }}>Full</option>
-                    </select>
-                  </form>
-                </td>
-                <td class="px-6 py-4">
-                  @if($p->is_verified)
-                    <span class="px-3 py-1 bg-green-100 text-green-700 rounded-full text-xs font-semibold">Verified</span>
-                  @else
-                    <span class="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-xs font-semibold">Pending</span>
-                  @endif
-                </td>
-                <td class="px-6 py-4">₱{{ number_format($p->price, 2) }}</td>
-                <td class="px-6 py-4 text-center space-x-2">
-                  <a href="{{ route('owner.properties.edit', $p->id) }}" class="px-3 py-1 bg-yellow-400 text-white rounded hover:bg-yellow-500">Edit</a>
-                  <form action="{{ route('owner.properties.destroy', $p->id) }}" method="POST" class="inline" onsubmit="return confirm('Delete this property?');">
-                    @csrf
-                    @method('DELETE')
-                    <button class="px-3 py-1 bg-red-600 text-white rounded hover:bg-red-700">Delete</button>
-                  </form>
-                </td>
-              </tr>
-            @empty
-              <tr>
-                <td colspan="6" class="text-center py-6 text-gray-500">No properties found. Add one above.</td>
-              </tr>
-            @endforelse
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <footer class="mt-10 text-center text-gray-700 text-sm">
-      <p>© {{ date('Y') }} QuickStay Owner Dashboard — Manage your listings easily.</p>
-    </footer>
-  </div>
-
-</body>
-</html>
+@endsection

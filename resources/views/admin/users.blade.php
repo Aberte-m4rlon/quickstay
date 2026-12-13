@@ -1,141 +1,96 @@
 @extends('layouts.admin')
 
+@section('title', 'Users & Host Verification — QuickStay Admin')
+@section('page-title', 'User Directory & Host Verification')
+
 @section('content')
-    <style>
-        body {
-            background: linear-gradient(135deg, #cfd5f7 0%, #a7b3e9 40%, #8a9be0 100%);
-            font-family: 'Poppins', sans-serif;
-            min-height: 100vh;
-            color: #1e293b;
-            overflow-x: hidden;
-        }
-        .navbar {
-            position: fixed; top: 0; left: 0; width: 100%; height: 60px;
-            background: rgba(255, 255, 255, 0.3);
-            backdrop-filter: blur(15px);
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 0 1.5rem; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        .sidebar {
-            position: fixed; top: 0; left: -260px; width: 260px; height: 100%;
-            background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(20px);
-            border-right: 1px solid rgba(255, 255, 255, 0.3);
-            transition: left 0.4s ease; padding-top: 80px; z-index: 40;
-        }
-        .sidebar.active { left: 0; }
-        .sidebar ul { list-style: none; margin: 0; padding: 0; }
-        .sidebar ul li { margin: 1rem 0; }
-        .sidebar ul li a {
-            display: flex; align-items: center; gap: 0.75rem;
-            padding: 0.75rem 1.5rem; text-decoration: none;
-            color: #1e293b; font-weight: 500; transition: all 0.3s ease;
-        }
-        .sidebar ul li a:hover, .sidebar ul li a.active {
-            background: rgba(255,255,255,0.5);
-            border-radius: 0.75rem; transform: translateX(5px);
-        }
-        .sidebar svg { width: 20px; height: 20px; stroke-width: 2; }
-        .main-content { margin-top: 70px; transition: margin-left 0.4s ease; }
-        .sidebar.active ~ .main-content { margin-left: 260px; }
-        .max-w-7xl {
-            backdrop-filter: blur(20px); background: rgba(255,255,255,0.15);
-            border-radius: 1.5rem; padding: 2rem;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
-        }
-    </style>
-    {{-- === Navbar === --}}
-<nav class="navbar">
-    <button id="sidebarToggle" aria-label="Toggle Sidebar">
-        ☰
-    </button>
-    <h1>QuickStay Admin</h1>
-    <div></div>
-</nav>
+    <div class="space-y-6">
+        <div class="qs-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2">
+                @foreach(['all' => 'All Users', 'owner' => 'Owners', 'renter' => 'Renters', 'admin' => 'Admins'] as $key => $label)
+                    @php
+                        $active = ($key === 'all' && !request('role')) || request('role') === $key;
+                        $href = $key === 'all' ? route('admin.users') : route('admin.users', ['role' => $key]);
+                    @endphp
+                    <a href="{{ $href }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition {{ $active ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
+                        {{ $label }} ({{ $roleCounts[$key] ?? 0 }})
+                    </a>
+                @endforeach
+            </div>
 
-{{-- === Sidebar === --}}
-<div id="sidebar" class="sidebar">
-    <ul>
-        <li>
-            <a href="{{ route('admin.profile') }}" class="{{ request()->routeIs('admin.profile') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-width="2" d="M5.121 17.804A11.963 11.963 0 0112 15c2.21 0 4.27.597 6.121 1.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg> Profile
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.info') }}" class="{{ request()->routeIs('admin.info') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-width="2" d="M13 16h-1v-4h-1m2 0V9m0 0H8m4 0h4m1 0a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg> Info
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7m-9 2v8m-4 0h8" />
-                </svg> Dashboard
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.users') }}" class="{{ request()->routeIs('admin.users') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-width="2" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87M12 14a4 4 0 100-8 4 4 0 000 8z" />
-                </svg> Users
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.settings') }}" class="{{ request()->routeIs('admin.settings') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-width="2" d="M11 17a4 4 0 01-8 0v-7a4 4 0 018 0v7zm10-7a4 4 0 01-8 0v7a4 4 0 008 0v-7z" />
-                </svg> Settings
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.feedbacks') }}" class="{{ request()->routeIs('admin.feedbacks') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M21 16H3m18-8H3m18 8a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg> Feedbacks
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('logout') }}"
-               onclick="event.preventDefault(); document.getElementById('logout-form-sidebar').submit();">
-               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                   <path stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 11-4 0v-1" />
-               </svg> Logout
-            </a>
-            <form id="logout-form-sidebar" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
-        </li>
-    </ul>
-</div>
+            <search>
+                <form method="GET" action="{{ route('admin.users') }}" class="flex items-center gap-2">
+                    @if(request('role'))
+                        <input type="hidden" name="role" value="{{ request('role') }}">
+                    @endif
+                    <label for="admin-user-search" class="visually-hidden">Search users</label>
+                    <input id="admin-user-search" type="search" name="search" value="{{ request('search') }}" placeholder="Search name or email..."
+                        class="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm text-forest-900">
+                    <button type="submit" class="min-h-[40px] px-4 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold">Search</button>
+                </form>
+            </search>
+        </div>
 
+        <div tabindex="0" role="region" aria-label="Users table" class="qs-table-wrap shadow-soft">
+            <table class="qs-table qs-table-responsive text-sm">
+                <thead>
+                    <tr>
+                        <th scope="col">User</th>
+                        <th scope="col">Role</th>
+                        <th scope="col">Contact</th>
+                        <th scope="col">Listings</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($users as $user)
+                        <tr>
+                            <th scope="row" class="font-normal text-left">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-10 h-10 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                        {{ $user->initials }}
+                                    </div>
+                                    <div>
+                                        <div class="font-bold text-forest-900">{{ $user->name }}</div>
+                                        <div class="text-xs text-slate-500">{{ $user->email }}</div>
+                                    </div>
+                                </div>
+                            </th>
+                            <td data-label="Role">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-ivory-200 text-forest-900 capitalize">
+                                    {{ $user->role ?? 'renter' }}
+                                </span>
+                            </td>
+                            <td data-label="Contact" class="text-xs text-slate-600">
+                                {{ $user->phone ?: ($user->contact_number ?: '—') }}
+                            </td>
+                            <td data-label="Listings" class="font-mono font-semibold text-forest-900">
+                                {{ $user->properties_count ?? 0 }}
+                            </td>
+                            <td data-label="Status">
+                                <x-status-badge :type="$user->is_verified ? 'verified' : 'pending'" />
+                            </td>
+                            <td data-label="Action" class="text-right">
+                                <form action="{{ route('admin.users.verify', $user->id) }}" method="POST" class="inline">
+                                    @csrf
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition {{ $user->is_verified ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50' : 'border-forest-700 bg-forest-700 text-white hover:bg-forest-800' }}">
+                                        {{ $user->is_verified ? 'Set Pending' : 'Verify Account' }}
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="text-center py-10 text-slate-500">No users found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
 
-{{-- Overlay --}}
-<div id="sidebarOverlay" class="sidebar-overlay"></div>
-<div class="dashboard-card shadow p-6 rounded-xl">
-    <h2 class="text-2xl font-semibold mb-6 text-gray-700">All Users</h2>
-
-    <table class="min-w-full text-left border-collapse">
-        <thead>
-            <tr>
-                <th class="px-4 py-2 text-gray-700 font-semibold">Name</th>
-                <th class="px-4 py-2 text-gray-700 font-semibold">Email</th>
-                <th class="px-4 py-2 text-gray-700 font-semibold">Role</th>
-            </tr>
-        </thead>
-        <tbody>
-            @foreach($users as $user)
-            <tr class="hover:bg-gray-50 transition">
-                <td class="px-4 py-2">{{ $user->name }}</td>
-                <td class="px-4 py-2">{{ $user->email }}</td>
-                <td class="px-4 py-2 capitalize">{{ $user->role ?? 'N/A' }}</td>
-            </tr>
-            @endforeach
-        </tbody>
-    </table>
-
-    <div class="mt-4">
-        {{ $users->links() }}
+        <div>
+            {{ $users->links() }}
+        </div>
     </div>
-</div>
 @endsection

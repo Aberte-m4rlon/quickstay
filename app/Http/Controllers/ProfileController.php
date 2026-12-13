@@ -2,75 +2,104 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SupabaseStorageService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
-    public function index() {
-        return view('admin.profile'); // or 'admin.info', 'admin.users'
-    }
-    public function edit(Request $request)
+    public function index()
     {
-        return view('admin.profile.edit', ['user' => $request->user()]);
+        return view('admin.profile', ['user' => auth()->user()]);
     }
 
-    public function update(Request $request)
+    public function edit(Request $request)
     {
         $user = $request->user();
 
-        // Accept either contact_number or phone, and either profile_photo or avatar.
-        $rules = [
+        return match ($user->role) {
+            'admin' => view('admin.profile', compact('user')),
+            'owner' => view('owner.profile', compact('user')),
+            default => view('renter.profile', compact('user')),
+        };
+    }
+
+    public function update(Request $request, SupabaseStorageService $storage): RedirectResponse
+    {
+        $user = $request->user();
+
+        $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'contact_number' => ['nullable', 'string', 'max:20'],
             'phone' => ['nullable', 'string', 'max:20'],
             'address' => ['nullable', 'string', 'max:255'],
+            'bio' => ['nullable', 'string', 'max:800'],
             'password' => ['nullable', 'confirmed', 'min:8'],
-            'profile_photo' => ['nullable', 'image', 'max:2048'],
-            'avatar' => ['nullable', 'image', 'max:2048'],
-        ];
+            'profile_photo' => ['nullable', 'image', 'max:3072'],
+            'avatar' => ['nullable', 'image', 'max:3072'],
+        ]);
 
-        $validated = $request->validate($rules);
+        if ($validated['email'] !== $user->email) {
+            $user->email_verified_at = null;
+        }
 
-        $data = [];
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
 
-        // Basic fields
-        $data['name'] = $validated['name'];
-        $data['email'] = $validated['email'];
-
-        // Normalize phone/contact number into a single DB field `contact_number`
         if (!empty($validated['phone'])) {
-            $data['contact_number'] = $validated['phone'];
+            $user->phone = $validated['phone'];
+            $user->contact_number = $validated['phone'];
         } elseif (!empty($validated['contact_number'])) {
-            $data['contact_number'] = $validated['contact_number'];
+            $user->contact_number = $validated['contact_number'];
+            $user->phone = $validated['contact_number'];
         }
 
-        // Address (if present)
         if (array_key_exists('address', $validated)) {
-            $data['address'] = $validated['address'];
+            $user->address = $validated['address'];
+        }
+        if (array_key_exists('bio', $validated)) {
+            $user->bio = $validated['bio'];
         }
 
-        // Handle avatar/profile photo upload (prefer profile_photo, then avatar)
         if ($request->hasFile('profile_photo')) {
-            $path = $request->file('profile_photo')->store('profile_photos', 'public');
-            // Save public URL so views using auth()->user()->avatar work
-            $data['avatar'] = Storage::url($path);
+            $url = $storage->upload($request->file('profile_photo'), 'profile_photos', true);
+            $user->profile_photo = $url;
+            $user->avatar = $url;
         } elseif ($request->hasFile('avatar')) {
-            $path = $request->file('avatar')->store('profile_photos', 'public');
-            $data['avatar'] = Storage::url($path);
+            $url = $storage->upload($request->file('avatar'), 'profile_photos', true);
+            $user->profile_photo = $url;
+            $user->avatar = $url;
         }
 
-        // Password handling (hash if provided)
         if (!empty($validated['password'])) {
-            $data['password'] = Hash::make($validated['password']);
+            $user->password = Hash::make($validated['password']);
         }
 
-        // Update user with collected data
-        $user->update($data);
+        $user->save();
 
         return redirect()->route('profile.edit')->with('success', 'Profile updated successfully!');
+    }
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $request->validateWithBag('userDeletion', [
+            'password' => ['required', 'current_password'],
+        ]);
+
+        $user = $request->user();
+
+        Auth::logout();
+
+        $user->delete();
+
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return Redirect::to('/');
     }
 }

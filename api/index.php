@@ -16,8 +16,8 @@ if (getenv('VERCEL')) {
         }
     }
 
-    $setEnv = static function (string $key, string $val): void {
-        if (getenv($key) === false || getenv($key) === '') {
+    $setEnv = static function (string $key, string $val, bool $force = false): void {
+        if ($force || getenv($key) === false || getenv($key) === '') {
             putenv("$key=$val");
             $_ENV[$key] = $val;
             $_SERVER[$key] = $val;
@@ -39,9 +39,29 @@ if (getenv('VERCEL')) {
     $setEnv('APP_ROUTES_CACHE', '/tmp/quickstay/bootstrap/cache/routes-v7.php');
     $setEnv('APP_EVENTS_CACHE', '/tmp/quickstay/bootstrap/cache/events.php');
 
-    if (!getenv('DB_CONNECTION') || getenv('DB_CONNECTION') === 'sqlite') {
-        $setEnv('DB_CONNECTION', 'sqlite');
-        $setEnv('DB_DATABASE', '/tmp/quickstay/database.sqlite');
+    // Prefer Supabase / PostgreSQL whenever any valid Postgres connection env var is present
+    $postgresUrl = null;
+    foreach (['SUPABASE_DB_URL', 'SUPABASE_DATABASE_URL', 'DATABASE_URL', 'POSTGRES_URL', 'DB_URL'] as $envKey) {
+        $candidate = getenv($envKey);
+        if (is_string($candidate) && (str_starts_with($candidate, 'postgres://') || str_starts_with($candidate, 'postgresql://'))) {
+            $postgresUrl = $candidate;
+            break;
+        }
+    }
+
+    $hasPostgresHost = getenv('DB_HOST') && getenv('DB_HOST') !== '127.0.0.1';
+    $hasPostgresPassword = getenv('DB_PASSWORD') !== false && getenv('DB_PASSWORD') !== '';
+
+    if ($postgresUrl || ($hasPostgresHost && $hasPostgresPassword)) {
+        $setEnv('DB_CONNECTION', 'pgsql', true);
+        if ($postgresUrl) {
+            $setEnv('DB_URL', $postgresUrl, true);
+        }
+        $setEnv('DB_SSLMODE', 'require');
+    } else {
+        // Ephemeral fallback when Supabase DB password/URI has not been added on Vercel yet
+        $setEnv('DB_CONNECTION', 'sqlite', true);
+        $setEnv('DB_DATABASE', '/tmp/quickstay/database.sqlite', true);
     }
 
     $_SERVER['SCRIPT_NAME'] = '/index.php';
@@ -58,17 +78,32 @@ $app = require_once __DIR__ . '/../bootstrap/app.php';
 if (getenv('VERCEL')) {
     $app->useStoragePath('/tmp/quickstay/storage');
 
-    if (getenv('DB_CONNECTION') === 'sqlite') {
+    $dbConnection = getenv('DB_CONNECTION');
+    $bootMarker = '/tmp/quickstay/.db_bootstrapped';
+
+    if ($dbConnection === 'sqlite') {
         $dbFile = getenv('DB_DATABASE') ?: '/tmp/quickstay/database.sqlite';
         if (!file_exists($dbFile) || filesize($dbFile) === 0) {
             @touch($dbFile);
             try {
                 $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
                 $kernel->call('migrate', ['--force' => true]);
-                $kernel->call('db:seed', ['--class' => 'UserTableSeeder', '--force' => true]);
+                $kernel->call('db:seed', ['--force' => true]);
             } catch (\Throwable $e) {
                 error_log('QuickStay SQLite init warning: ' . $e->getMessage());
             }
+        }
+    } elseif ($dbConnection === 'pgsql' && !file_exists($bootMarker)) {
+        try {
+            $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+            $schema = $app->make('db')->connection('pgsql')->getSchemaBuilder();
+            if (!$schema->hasTable('users') || !$schema->hasTable('properties')) {
+                $kernel->call('migrate', ['--force' => true]);
+                $kernel->call('db:seed', ['--force' => true]);
+            }
+            @touch($bootMarker);
+        } catch (\Throwable $e) {
+            error_log('QuickStay Supabase PostgreSQL bootstrap warning: ' . $e->getMessage());
         }
     }
 }

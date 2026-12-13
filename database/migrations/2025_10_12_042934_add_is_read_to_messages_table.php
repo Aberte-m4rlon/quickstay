@@ -1,22 +1,22 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-   /* public function up(): void
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
     {
-        Schema::table('messages', function (Blueprint $table) {
-            $table->boolean('is_read')->default(false)->after('content');
-        });
+        // is_read is already created in 2025_10_12_023833_create_messages_table.php
     }
 
+    /**
+     * Reverse the migrations.
+     */
     public function down(): void
     {
-        Schema::table('messages', function (Blueprint $table) {
-            $table->dropColumn('is_read');
-        });
-    }*/
+        // No-op
+    }
 };

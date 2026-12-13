@@ -3,32 +3,95 @@
 namespace App\Http\Controllers\Renter;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Models\Inquiry;
+use App\Models\Message;
 use App\Models\Property;
-use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+
 class SearchController extends Controller
 {
     public function index(Request $request)
-{
-    $query = Property::query();
+    {
+        $query = Property::with(['owner', 'feedbacks'])
+            ->where('is_verified', true);
 
-    if ($search = $request->input('search')) {
-        $query->where(function ($q) use ($search) {
-            $q->where('title', 'like', "%{$search}%")
-              ->orWhere('address', 'like', "%{$search}%");
-        });
+        if ($search = trim((string) $request->input('search', ''))) {
+            $op = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $query->where(function ($q) use ($search, $op) {
+                $q->where('title', $op, "%{$search}%")
+                  ->orWhere('address', $op, "%{$search}%")
+                  ->orWhere('city', $op, "%{$search}%")
+                  ->orWhere('property_type', $op, "%{$search}%")
+                  ->orWhere('description', $op, "%{$search}%");
+            });
+        }
+
+        if ($status = $request->input('status')) {
+            if (in_array($status, ['available', 'partial', 'full'], true)) {
+                $query->where('status', $status);
+            }
+        }
+
+        if ($type = $request->input('type')) {
+            if ($type !== 'all') {
+                $query->where('property_type', $type);
+            }
+        }
+
+        if ($maxPrice = $request->input('max_price')) {
+            if (is_numeric($maxPrice) && (float) $maxPrice > 0) {
+                $query->where('price', '<=', (float) $maxPrice);
+            }
+        }
+
+        $sort = $request->input('sort', 'featured');
+        match ($sort) {
+            'price_asc' => $query->orderBy('price', 'asc'),
+            'price_desc' => $query->orderBy('price', 'desc'),
+            'newest' => $query->latest(),
+            default => $query->orderByDesc('is_featured')->latest(),
+        };
+
+        $properties = $query->get();
+
+        $featuredProperties = Property::with(['owner', 'feedbacks'])
+            ->where('is_verified', true)
+            ->orderByDesc('is_featured')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        $propertyTypes = Property::where('is_verified', true)
+            ->distinct()
+            ->pluck('property_type')
+            ->filter()
+            ->values();
+
+        $myInquiries = Inquiry::with('property')
+            ->where('user_id', auth()->id())
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $unreadMessagesCount = Message::where('receiver_id', auth()->id())
+            ->where('is_read', false)
+            ->count();
+
+        return view('renter.dashboard', compact(
+            'properties',
+            'featuredProperties',
+            'propertyTypes',
+            'myInquiries',
+            'unreadMessagesCount'
+        ));
     }
 
-    $properties = $query->orderBy('created_at', 'desc')->get();
-
-    // ✅ Add this line to define $users
-    $users = User::where('id', '!=', auth()->id())->get();
-
-    return view('renter.dashboard', compact('properties', 'users'));
-}
-    public function show($id)   
+    public function show($id)
     {
-        $property = Property::with('owner')->findOrFail($id);
+        $property = Property::with(['owner', 'feedbacks.user', 'images', 'roommates'])
+            ->findOrFail($id);
+
         return view('renter.show', compact('property'));
     }
 }

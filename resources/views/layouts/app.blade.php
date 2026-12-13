@@ -1,144 +1,83 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>QuickStay</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>@yield('title', config('app.name', 'QuickStay') . ' — Verified Urban Stays')</title>
 
-  {{-- Tailwind --}}
-  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
 
-  <style>
-    :root {
-      --forest-dark: #0F1E0F;
-      --forest-mid: #1E441E;
-      --forest-light: #3E702B;
-      --lime: #A6C64E;
-      --leaf: #608F3D;
-      --text-light: #E6EED8;
-      --text-muted: #BFD6B2;
-    }
-
-    body {
-      font-family: 'Poppins', system-ui, sans-serif;
-      background: radial-gradient(circle at 20% 20%, var(--forest-mid), var(--forest-dark));
-      color: var(--text-light);
-      min-height: 100vh;
-    }
-
-    nav {
-      backdrop-filter: blur(20px);
-      background: linear-gradient(to right, rgba(15,30,15,0.85), rgba(30,68,30,0.85));
-      border-bottom: 1px solid rgba(166,198,78,0.2);
-    }
-
-    .nav-link {
-      color: var(--text-light);
-      transition: 0.2s ease;
-    }
-
-    .nav-link:hover {
-      color: var(--lime);
-    }
-
-    .btn-outline {
-      border: 1px solid var(--lime);
-      color: var(--lime);
-      padding: 0.3rem 0.8rem;
-      border-radius: 0.375rem;
-      transition: 0.2s;
-    }
-
-    .btn-outline:hover {
-      background-color: var(--lime);
-      color: var(--forest-dark);
-    }
-
-    .alert-success {
-      background: rgba(166,198,78,0.15);
-      color: var(--lime);
-      border-left: 4px solid var(--lime);
-    }
-
-    main {
-      backdrop-filter: blur(10px);
-      background: rgba(15,30,15,0.35);
-      border-radius: 1rem;
-      padding: 2rem;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
-      margin-bottom: 3rem;
-    }
-
-    @media (max-width: 640px) {
-      main {
-        padding: 1rem;
-      }
-    }
-  </style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
+<body class="min-h-screen flex flex-col bg-ivory-100 text-forest-900 antialiased">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
 
-<body class="overflow-x-hidden">
+    <header class="sticky top-0 z-40 qs-glass-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <a href="{{ route('home') }}" class="rounded-lg">
+                <x-brand-logo />
+            </a>
 
-  {{-- Responsive Navbar --}}
-  <nav class="shadow-sm p-4 sticky top-0 z-50">
-    <div class="container mx-auto flex justify-between items-center px-4 md:px-0">
-      {{-- Hamburger Button (mobile) --}}
-      <button id="menu-toggle" class="text-lime-300 focus:outline-none md:hidden">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none"
-          viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-            d="M4 6h16M4 12h16m-7 6h7" />
-        </svg>
-      </button>
+            <nav aria-label="Primary" class="hidden md:flex items-center gap-6 text-sm font-semibold text-forest-800">
+                <a href="{{ route('home') }}#listings" class="hover:text-forest-600 transition">Explore Stays</a>
+                <a href="{{ route('home') }}#how-it-works" class="hover:text-forest-600 transition">How It Works</a>
+                @auth
+                    <a href="{{ route('dashboard') }}" class="hover:text-forest-600 transition">My Dashboard</a>
+                @else
+                    <a href="{{ route('register') }}?role=owner" class="hover:text-forest-600 transition">List a Property</a>
+                @endauth
+            </nav>
 
-      {{-- Desktop Links --}}
-      <div class="hidden md:flex space-x-6 items-center">
-        @auth
-          @if(auth()->user()->role === 'admin')
-            <a href="{{ route('admin.dashboard') }}" class="nav-link text-sm">Admin</a>
-          @endif
-          @if(auth()->user()->role === 'owner')
-            <a href="{{ route('owner.dashboard') }}" class="nav-link text-sm">Owner</a>
-          @endif
-        @else
-          <a href="{{ route('login') }}" class="nav-link text-sm">Login</a>
-          <a href="{{ route('register') }}" class="nav-link text-sm">Register</a>
-        @endauth
-      </div>
-    </div>
+            <div class="flex items-center gap-3">
+                @auth
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px]">
+                        <span>Dashboard</span>
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl text-sm font-semibold text-forest-800 hover:bg-forest-50 transition min-h-[40px] inline-flex items-center">
+                        Sign In
+                    </a>
+                    <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px] inline-flex items-center">
+                        Get Started
+                    </a>
+                @endauth
+            </div>
+        </div>
+    </header>
 
-    {{-- Mobile Menu --}}
-    <div id="mobile-menu" class="hidden md:hidden flex flex-col mt-3 space-y-3 px-6 bg-opacity-80 pb-4">
-      @auth
-        @if(auth()->user()->role === 'admin')
-          <a href="{{ route('admin.dashboard') }}" class="nav-link text-sm block">Admin</a>
+    <main id="main-content" tabindex="-1" class="flex-1">
+        @if(session('success'))
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+                <div role="status" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-medium shadow-sm">
+                    <svg class="w-5 h-5 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                    <span>{{ session('success') }}</span>
+                </div>
+            </div>
         @endif
-        @if(auth()->user()->role === 'owner')
-          <a href="{{ route('owner.dashboard') }}" class="nav-link text-sm block">Owner</a>
-        @endif
-      @else
-        <a href="{{ route('login') }}" class="nav-link text-sm block">Login</a>
-        <a href="{{ route('register') }}" class="nav-link text-sm block">Register</a>
-      @endauth
-    </div>
-  </nav>
 
-  {{-- Main content --}}
-  <main class="container mx-auto mt-10 px-4 md:px-0">
-    @if(session('success'))
-      <div class="alert-success p-3 rounded mb-6">
-        {{ session('success') }}
-      </div>
-    @endif
+        @yield('content')
+    </main>
 
-    @yield('content')
-  </main>
-
-  {{-- Simple JS for toggle --}}
-  <script>
-    document.getElementById('menu-toggle').addEventListener('click', () => {
-      document.getElementById('mobile-menu').classList.toggle('hidden');
-    });
-  </script>
+    <footer class="bg-forest-950 text-forest-100 mt-16 border-t border-forest-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+            <div>
+                <x-brand-logo :dark="true" />
+                <p class="text-sm text-forest-200/80 mt-2 max-w-md">
+                    Verified boarding houses, co-living suites, and urban studios across Metro Manila and Cebu.
+                </p>
+            </div>
+            <div class="text-sm text-forest-200/75 flex flex-wrap gap-6">
+                <a href="{{ route('home') }}#listings" class="hover:text-white transition">Browse Stays</a>
+                <a href="{{ route('login') }}" class="hover:text-white transition">Sign In</a>
+                <a href="{{ route('register') }}" class="hover:text-white transition">Create Account</a>
+                <span>© {{ date('Y') }} QuickStay</span>
+            </div>
+        </div>
+    </footer>
 </body>
 </html>

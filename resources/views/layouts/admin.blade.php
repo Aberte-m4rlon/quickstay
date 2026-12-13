@@ -1,125 +1,52 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>QuickStay Admin</title>
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <style>
-        body {
-            background: linear-gradient(135deg, #cfd5f7 0%, #a7b3e9 40%, #8a9be0 100%);
-            font-family: 'Poppins', sans-serif;
-            min-height: 100vh;
-            color: #1e293b;
-            overflow-x: hidden;
-        }
-        .navbar {
-            position: fixed; top: 0; left: 0; width: 100%; height: 60px;
-            background: rgba(255, 255, 255, 0.3);
-            backdrop-filter: blur(15px);
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 0 1.5rem; z-index: 50; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-        }
-        .sidebar {
-            position: fixed; top: 0; left: -260px; width: 260px; height: 100%;
-            background: rgba(255, 255, 255, 0.25); backdrop-filter: blur(20px);
-            border-right: 1px solid rgba(255, 255, 255, 0.3);
-            transition: left 0.4s ease; padding-top: 80px; z-index: 40;
-        }
-        .sidebar.active { left: 0; }
-        .sidebar ul { list-style: none; margin: 0; padding: 0; }
-        .sidebar ul li { margin: 1rem 0; }
-        .sidebar ul li a {
-            display: flex; align-items: center; gap: 0.75rem;
-            padding: 0.75rem 1.5rem; text-decoration: none;
-            color: #1e293b; font-weight: 500; transition: all 0.3s ease;
-        }
-        .sidebar ul li a:hover, .sidebar ul li a.active {
-            background: rgba(255,255,255,0.5);
-            border-radius: 0.75rem; transform: translateX(5px);
-        }
-        .sidebar svg { width: 20px; height: 20px; stroke-width: 2; }
-        .main-content { margin-top: 70px; transition: margin-left 0.4s ease; }
-        .sidebar.active ~ .main-content { margin-left: 260px; }
-        .max-w-7xl {
-            backdrop-filter: blur(20px); background: rgba(255,255,255,0.15);
-            border-radius: 1.5rem; padding: 2rem;
-            box-shadow: 0 12px 40px rgba(0,0,0,0.08);
-        }
-    </style>
-</head>
-<body>
+@extends('layouts.workspace')
 
-{{-- Navbar --}}
-<nav class="navbar">
-    <button id="sidebarToggle" aria-label="Toggle Sidebar">☰</button>
-    <h1>QuickStay Admin</h1>
-    <div></div>
-</nav>
+@section('sidebar-links')
+    @php
+        $linkCls = fn ($active) => $active
+            ? 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-forest-700 text-white shadow-sm'
+            : 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-forest-200 hover:bg-forest-900 hover:text-white transition';
+    @endphp
 
-{{-- Sidebar --}}
-<div id="sidebar" class="sidebar">
-    <ul>
-        <li>
-            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path d="M3 12l9-9 9 9v9a1 1 0 01-1 1h-5a1 1 0 01-1-1v-5H9v5a1 1 0 01-1 1H3v-9z"/>
-                </svg> Dashboard
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.profile') }}" class="{{ request()->routeIs('admin.profile') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path d="M5.121 17.804A11.963 11.963 0 0112 15c2.21 0 4.27.597 6.121 1.804M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                </svg> Profile
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.info') }}" class="{{ request()->routeIs('admin.info') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path d="M13 16h-1v-4h-1m2-4h.01M21 12A9 9 0 113 12a9 9 0 0118 0z"/>
-                </svg> Info
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.users') }}" class="{{ request()->routeIs('admin.users') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87M12 14a4 4 0 100-8 4 4 0 000 8z"/>
-                </svg> Users
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.settings') }}" class="{{ request()->routeIs('admin.settings') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path d="M10.325 4.317a1 1 0 011.35-.936l.094.032a1 1 0 01.63.773l.012.09.001.01.003.017a1 1 0 01-.879 1.096 4.992 4.992 0 00-4.266 4.894 5.002 5.002 0 004.85 4.998 1 1 0 01.987.888l.007.1-.001.04a1 1 0 01-.756.964l-.098.021-.094.012a1 1 0 01-.998-.779A7 7 0 1110.325 4.317z"/>
-                </svg> Settings
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.feedbacks') }}" class="{{ request()->routeIs('admin.feedbacks') ? 'active' : '' }}">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path d="M7 8h10M7 12h6m-6 4h8m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-4l-4 4z"/>
-                </svg> Feedbacks
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('logout') }}"
-               onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a2 2 0 11-4 0v-1"/>
-                </svg> Logout
-            </a>
-            <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">@csrf</form>
-        </li>
-    </ul>
-</div>
+    <a href="{{ route('admin.dashboard') }}" class="{{ $linkCls(request()->routeIs('admin.dashboard') || request()->routeIs('admin.properties')) }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-2a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z" />
+        </svg>
+        <span>Overview & Properties</span>
+    </a>
 
+    <a href="{{ route('admin.users') }}" class="{{ $linkCls(request()->routeIs('admin.users')) }}" @if(request()->routeIs('admin.users')) aria-current="page" @endif>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Users & Verification</span>
+    </a>
 
+    <a href="{{ route('admin.feedbacks') }}" class="{{ $linkCls(request()->routeIs('admin.feedbacks')) }}" @if(request()->routeIs('admin.feedbacks')) aria-current="page" @endif>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+        </svg>
+        <span>Reviews & Feedback</span>
+    </a>
 
-<script>
-const sidebar = document.getElementById('sidebar');
-const sidebarToggle = document.getElementById('sidebarToggle');
-sidebarToggle.addEventListener('click', () => sidebar.classList.toggle('active'));
-</script>
-</body>
-</html>
+    <a href="{{ route('admin.info') }}" class="{{ $linkCls(request()->routeIs('admin.info')) }}" @if(request()->routeIs('admin.info')) aria-current="page" @endif>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+        </svg>
+        <span>System & Supabase</span>
+    </a>
+
+    <a href="{{ route('admin.profile') }}" class="{{ $linkCls(request()->routeIs('admin.profile')) }}" @if(request()->routeIs('admin.profile')) aria-current="page" @endif>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5.121 17.804A11.963 11.963 0 0112 15c2.21 0 4.27.597 6.121 1.804M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Profile</span>
+    </a>
+
+    <a href="{{ route('admin.settings') }}" class="{{ $linkCls(request()->routeIs('admin.settings')) }}" @if(request()->routeIs('admin.settings')) aria-current="page" @endif>
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <circle cx="12" cy="12" r="3" />
+        </svg>
+        <span>Account Settings</span>
+    </a>
+@endsection

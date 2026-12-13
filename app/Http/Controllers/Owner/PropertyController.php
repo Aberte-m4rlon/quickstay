@@ -3,102 +3,188 @@
 namespace App\Http\Controllers\Owner;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inquiry;
+use App\Models\Message;
 use App\Models\Property;
+use App\Services\SupabaseStorageService;
 use Illuminate\Http\Request;
 
 class PropertyController extends Controller
 {
-    // ✅ Show Owner Dashboard
     public function index()
     {
         $user = auth()->user();
-        $properties = Property::where('owner_id', $user->id)->latest()->get();
+        $properties = Property::with('feedbacks')
+            ->where('owner_id', $user->id)
+            ->latest()
+            ->get();
 
         $available = $properties->where('status', 'available')->count();
         $partial = $properties->where('status', 'partial')->count();
         $full = $properties->where('status', 'full')->count();
+        $verifiedCount = $properties->where('is_verified', true)->count();
 
-        return view('owner.dashboard', compact('properties', 'available', 'partial', 'full'));
+        $propertyIds = $properties->pluck('id');
+
+        $unreadMessages = Message::whereIn('property_id', $propertyIds)
+            ->where('receiver_id', $user->id)
+            ->where('is_read', false)
+            ->count();
+
+        $inquiries = Inquiry::with(['user', 'property'])
+            ->whereIn('property_id', $propertyIds)
+            ->latest()
+            ->take(10)
+            ->get();
+
+        $newInquiriesCount = $inquiries->where('status', 'new')->count();
+
+        return view('owner.dashboard', compact(
+            'properties',
+            'available',
+            'partial',
+            'full',
+            'verifiedCount',
+            'unreadMessages',
+            'inquiries',
+            'newInquiriesCount'
+        ));
     }
 
-    // ✅ Create Property Form
     public function create()
     {
         return view('owner.properties.create');
     }
 
-    // ✅ Store Property
-    public function store(Request $request)
+    public function store(Request $request, SupabaseStorageService $storage)
     {
-        $request->validate([
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
+            'property_type' => 'nullable|string|max:100',
             'address' => 'required|string|max:255',
-            'price' => 'required|numeric',
-            'status' => 'required|string',
-            'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'city' => 'nullable|string|max:120',
+            'price' => 'required|numeric|min:0',
+            'capacity' => 'nullable|integer|min:1|max:50',
+            'available_rooms' => 'nullable|integer|min:0|max:50',
+            'status' => 'required|in:available,partial,full',
+            'description' => 'nullable|string|max:3000',
+            'rules' => 'nullable|string|max:1500',
+            'amenities' => 'nullable|array',
+            'amenities.*' => 'string|max:80',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
-        $path = null;
+        $imageUrl = '/images/properties/studio-bgc.jpg';
         if ($request->hasFile('image')) {
-            $path = $request->file('image')->store('properties', 'public');
+            $imageUrl = $storage->upload($request->file('image'), 'properties', true);
         }
 
-        \App\Models\Property::create([
+        Property::create([
             'owner_id' => auth()->id(),
-            'title' => $request->title,
-            'address' => $request->address,
-            'description' => $request->description,
-            'price' => $request->price,
-            'status' => $request->status,
-            'is_verified' => false, // admin verifies later
-            'image_url' => $path ? "/storage/$path" : null,
+            'title' => $validated['title'],
+            'property_type' => $validated['property_type'] ?? 'Apartment',
+            'address' => $validated['address'],
+            'city' => $validated['city'] ?? null,
+            'description' => $validated['description'] ?? null,
+            'rules' => $validated['rules'] ?? null,
+            'amenities' => $validated['amenities'] ?? [],
+            'price' => $validated['price'],
+            'capacity' => $validated['capacity'] ?? 1,
+            'available_rooms' => $validated['available_rooms'] ?? ($validated['status'] === 'full' ? 0 : 1),
+            'status' => $validated['status'],
+            'is_verified' => false,
+            'image_url' => $imageUrl,
         ]);
 
         return redirect()->route('owner.dashboard')
-            ->with('success', 'Property added successfully!');
+            ->with('success', 'Property added! It is now queued for admin verification.');
     }
 
-
-    // ✅ Edit Form
     public function edit($id)
     {
-        $property = Property::findOrFail($id);
+        $property = Property::where('owner_id', auth()->id())->findOrFail($id);
         return view('owner.properties.edit', compact('property'));
     }
 
-    // ✅ Update Property
-    public function update(Request $request, $id)
+    public function update(Request $request, $id, SupabaseStorageService $storage)
     {
-        $request->validate([
+        $property = Property::where('owner_id', auth()->id())->findOrFail($id);
+
+        $validated = $request->validate([
             'title' => 'required|string|max:255',
+            'property_type' => 'nullable|string|max:100',
             'address' => 'required|string|max:255',
+            'city' => 'nullable|string|max:120',
             'price' => 'required|numeric|min:0',
+            'capacity' => 'nullable|integer|min:1|max:50',
+            'available_rooms' => 'nullable|integer|min:0|max:50',
             'status' => 'required|in:available,partial,full',
+            'description' => 'nullable|string|max:3000',
+            'rules' => 'nullable|string|max:1500',
+            'amenities' => 'nullable|array',
+            'amenities.*' => 'string|max:80',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
 
-        $property = Property::findOrFail($id);
-        $property->update($request->only(['title', 'address', 'price', 'status']));
+        if ($request->hasFile('image')) {
+            $validated['image_url'] = $storage->upload($request->file('image'), 'properties', true);
+        }
+
+        $property->update([
+            'title' => $validated['title'],
+            'property_type' => $validated['property_type'] ?? $property->property_type,
+            'address' => $validated['address'],
+            'city' => $validated['city'] ?? $property->city,
+            'price' => $validated['price'],
+            'capacity' => $validated['capacity'] ?? $property->capacity,
+            'available_rooms' => $validated['available_rooms'] ?? $property->available_rooms,
+            'status' => $validated['status'],
+            'description' => $validated['description'] ?? $property->description,
+            'rules' => $validated['rules'] ?? $property->rules,
+            'amenities' => $request->has('amenities') ? ($validated['amenities'] ?? []) : $property->amenities,
+            'image_url' => $validated['image_url'] ?? $property->image_url,
+        ]);
 
         return redirect()->route('owner.dashboard')->with('success', 'Property updated successfully!');
     }
 
-    // ✅ Delete Property
     public function destroy($id)
     {
-        $property = Property::findOrFail($id);
+        $property = Property::where('owner_id', auth()->id())->findOrFail($id);
         $property->delete();
 
         return redirect()->route('owner.dashboard')->with('success', 'Property deleted successfully!');
     }
 
-    // ✅ Update Status (Available / Partial / Full)
     public function updateStatus(Request $request, $id)
     {
-        $property = Property::findOrFail($id);
+        $request->validate([
+            'status' => 'required|in:available,partial,full',
+        ]);
+
+        $property = Property::where('owner_id', auth()->id())->findOrFail($id);
         $property->status = $request->status;
+        if ($request->status === 'full') {
+            $property->available_rooms = 0;
+        }
         $property->save();
 
-        return redirect()->route('owner.dashboard')->with('success', 'Status updated successfully!');
+        return redirect()->route('owner.dashboard')->with('success', 'Availability status updated.');
+    }
+
+    public function updateInquiryStatus(Request $request, $inquiryId)
+    {
+        $request->validate([
+            'status' => 'required|in:new,read,responded',
+        ]);
+
+        $inquiry = Inquiry::whereHas('property', function ($q) {
+            $q->where('owner_id', auth()->id());
+        })->findOrFail($inquiryId);
+
+        $inquiry->status = $request->status;
+        $inquiry->save();
+
+        return redirect()->back()->with('success', 'Inquiry status updated.');
     }
 }

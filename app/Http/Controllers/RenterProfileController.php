@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\SupabaseStorageService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class RenterProfileController extends Controller
 {
@@ -13,24 +16,37 @@ class RenterProfileController extends Controller
         return view('renter.profile', compact('user'));
     }
 
-    public function update(Request $request)
+    public function update(Request $request, SupabaseStorageService $storage)
     {
         $user = Auth::user();
 
-        $request->validate([
-            'name'  => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $user->id,
-            'profile_photo' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
+            'phone' => ['nullable', 'string', 'max:30'],
+            'address' => ['nullable', 'string', 'max:255'],
+            'bio' => ['nullable', 'string', 'max:800'],
+            'profile_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'password' => ['nullable', 'confirmed', 'min:8'],
         ]);
 
         if ($request->hasFile('profile_photo')) {
-            $filename = time().'.'.$request->profile_photo->getClientOriginalExtension();
-            $path = $request->file('profile_photo')->storeAs('profile_photos', $filename, 'public');
-            $user->profile_photo = $path;
+            $url = $storage->upload($request->file('profile_photo'), 'profile_photos', true);
+            $user->profile_photo = $url;
+            $user->avatar = $url;
         }
 
-        $user->name  = $request->name;
-        $user->email = $request->email;
+        $user->name = $validated['name'];
+        $user->email = $validated['email'];
+        $user->phone = $validated['phone'] ?? $user->phone;
+        $user->contact_number = $validated['phone'] ?? $user->contact_number;
+        $user->address = $validated['address'] ?? $user->address;
+        $user->bio = $validated['bio'] ?? $user->bio;
+
+        if (!empty($validated['password'])) {
+            $user->password = Hash::make($validated['password']);
+        }
+
         $user->save();
 
         return redirect()->back()->with('success', 'Profile updated successfully!');

@@ -35,9 +35,16 @@ return [
         ],
     ],
     'veriff' => [
-    'api_key' => env('VERIFF_API_KEY'),
-    'base_url' => env('VERIFF_API_URL', 'https://api.veriff.me/v1'),
-],
+        'api_key' => env('VERIFF_API_KEY'),
+        'base_url' => env('VERIFF_API_URL', 'https://api.veriff.me/v1'),
+    ],
 
+    'supabase' => [
+        'url' => env('SUPABASE_URL'),
+        'anon_key' => env('SUPABASE_ANON_KEY'),
+        'service_role_key' => env('SUPABASE_SERVICE_ROLE_KEY'),
+        'bucket' => env('SUPABASE_STORAGE_BUCKET', 'quickstay-media'),
+        'db_url' => env('SUPABASE_DB_URL', env('DATABASE_URL', env('DB_URL'))),
+    ],
 
 ];

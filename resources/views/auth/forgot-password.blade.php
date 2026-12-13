@@ -1,25 +1,41 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
+<x-guest-layout title="Forgot Password — QuickStay">
+    <div class="min-h-screen flex items-center justify-center p-6 bg-ivory-100">
+        <div class="w-full max-w-md space-y-6">
+            <div class="text-center">
+                <a href="{{ route('home') }}" class="inline-block"><x-brand-logo size="lg" /></a>
+            </div>
+
+            <div class="qs-card p-7 sm:p-8 space-y-5">
+                <div>
+                    <h1 class="text-2xl font-bold text-forest-900">Reset your password</h1>
+                    <p class="text-sm text-slate-600 mt-1">
+                        Enter your account email and we will send you a reset link.
+                    </p>
+                </div>
+
+                @if (session('status'))
+                    <div role="status" class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-medium">
+                        {{ session('status') }}
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('password.email') }}" class="space-y-4">
+                    @csrf
+                    <div>
+                        <label for="email" class="block text-sm font-semibold text-forest-900 mb-1.5">Email address</label>
+                        <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email"
+                            class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-forest-900">
+                        <x-input-error :messages="$errors->get('email')" class="mt-2" />
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <a href="{{ route('login') }}" class="text-sm font-semibold text-forest-700 hover:underline">← Back to Sign In</a>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition">
+                            Send Reset Link
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
     </div>
-
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('password.email') }}">
-        @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
-    </form>
 </x-guest-layout>

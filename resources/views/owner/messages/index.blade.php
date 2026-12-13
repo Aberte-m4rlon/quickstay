@@ -1,163 +1,123 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Owner Conversations</title>
+@extends('layouts.owner')
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      background: linear-gradient(135deg, #0f5132 0%, #198754 100%);
-      font-family: 'Poppins', sans-serif;
-      min-height: 100vh;
-    }
+@section('title', 'Owner Messages — QuickStay')
+@section('page-title', 'Renter Inbox')
 
-    .glass-card {
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 4px 25px rgba(0, 0, 0, 0.2);
-    }
+@section('content')
+    <div class="space-y-4">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold text-forest-900">Conversations</h1>
+                <p class="text-sm text-slate-600">Reply directly to prospective and current renters.</p>
+            </div>
+        </div>
 
-    .conversation-scroll {
-      height: 420px;
-      overflow-y: auto;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 1rem;
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
+        @if($threads->isEmpty())
+            <div class="qs-card p-10 text-center space-y-2">
+                <h2 class="text-lg font-bold text-forest-900">No messages yet</h2>
+                <p class="text-sm text-slate-600">When renters message you about a listing, their threads will appear here.</p>
+            </div>
+        @else
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {{-- Left Thread List --}}
+                <aside class="lg:col-span-4 qs-card p-3 space-y-1.5">
+                    @foreach($threads as $thread)
+                        @php
+                            $isActive = $activeThread && $activeThread['partner_id'] === $thread['partner_id'];
+                        @endphp
+                        <a href="{{ route('owner.messages.index', ['user' => $thread['partner_id']]) }}"
+                           class="block p-3.5 rounded-xl transition {{ $isActive ? 'bg-forest-700 text-white shadow-sm' : 'hover:bg-ivory-100 text-forest-900' }}">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-sm truncate">{{ $thread['partner']->name }}</span>
+                                @if($thread['unread_count'] > 0 && !$isActive)
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-forest-950">{{ $thread['unread_count'] }}</span>
+                                @endif
+                            </div>
+                            @if($thread['property'])
+                                <div class="text-xs {{ $isActive ? 'text-forest-200' : 'text-forest-700' }} truncate mt-0.5">
+                                    {{ $thread['property']->title }}
+                                </div>
+                            @endif
+                            <p class="text-xs {{ $isActive ? 'text-forest-100/80' : 'text-slate-500' }} truncate mt-1">
+                                {{ $thread['last_message']->content ?? '' }}
+                            </p>
+                        </a>
+                    @endforeach
+                </aside>
 
-    .message-owner {
-      background: linear-gradient(135deg, #00b96b 0%, #00693e 100%);
-      box-shadow: 0 2px 8px rgba(0, 128, 0, 0.3);
-    }
-
-    .message-renter {
-      background: rgba(255, 255, 255, 0.8);
-      color: #064e3b;
-    }
-
-    .btn-green {
-      background: linear-gradient(135deg, #00b96b 0%, #009e56 100%);
-      transition: all 0.25s ease-in-out;
-    }
-
-    .btn-green:hover {
-      filter: brightness(1.1);
-      transform: translateY(-2px);
-    }
-  </style>
-</head>
-
-<body class="text-gray-50">
-  <div class="min-h-screen flex items-start justify-center py-10 px-4">
-    <div class="w-full max-w-6xl">
-
-      <header class="mb-8 text-center">
-        <h1 class="text-4xl font-bold">💬 Owner Conversations</h1>
-        <p class="text-sm text-green-200 mt-2">Manage chats with your renters</p>
-      </header>
-
-      <!-- Back Button -->
-      <button onclick="history.back()"
-        class="absolute top-6 left-6 w-10 h-10 rounded-full flex items-center justify-center shadow-md hover:scale-105 transition-transform"
-        title="Back">
-        <span class="text-lg font-bold">←</span>
-      </button>
-
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <!-- LEFT SIDEBAR -->
-        <aside class="col-span-1 glass-card rounded-2xl p-5">
-          <h2 class="text-lg font-semibold mb-4 text-green-100">Active Conversations</h2>
-
-          @if($renterIds->isEmpty())
-            <p class="text-sm text-gray-200">No renter conversations yet.</p>
-          @else
-            <ul class="space-y-3">
-              @foreach($renterIds as $renterId)
-                @php
-                  $repMsg = $messages->firstWhere(function($m) use ($renterId, $ownerId) {
-                      return $m->user_id == $renterId || $m->receiver_id == $renterId;
-                  });
-                  $renterName = optional($repMsg->user)->name ?? 'Renter #' . $renterId;
-                  $count = $messages->filter(function($m) use ($renterId, $ownerId) {
-                      return $m->user_id == $renterId || $m->receiver_id == $renterId;
-                  })->count();
-                @endphp
-                <li>
-                  <a href="#conversation-{{ $renterId }}" class="block glass-card px-4 py-3 rounded-xl hover:bg-green-800/30 transition-all duration-300">
-                    <div class="flex justify-between items-center">
-                      <div>
-                        <div class="font-semibold text-green-50">{{ $renterName }}</div>
-                        <div class="text-xs text-green-200">Messages: {{ $count }}</div>
-                      </div>
-                      <span class="text-green-300 text-lg">→</span>
-                    </div>
-                  </a>
-                </li>
-              @endforeach
-            </ul>
-          @endif
-        </aside>
-
-        <!-- RIGHT CONVERSATION PANELS -->
-        <main class="col-span-2 space-y-6">
-          @foreach($renterIds as $renterId)
-            @php
-              $conversation = $messages->filter(function($m) use ($renterId, $ownerId) {
-                  return ($m->user_id == $ownerId && $m->receiver_id == $renterId)
-                      || ($m->user_id == $renterId && $m->receiver_id == $ownerId);
-              })->sortBy('created_at')->values();
-              $renterName = optional($conversation->first()->user)->name ?? 'Renter #' . $renterId;
-            @endphp
-
-            <section id="conversation-{{ $renterId }}" class="glass-card rounded-2xl p-6">
-              <div class="flex justify-between items-center mb-4">
-                <h3 class="text-xl font-semibold text-green-100">{{ $renterName }}</h3>
-                <div class="text-sm text-green-200">{{ $conversation->count() }} message{{ $conversation->count() > 1 ? 's' : '' }}</div>
-              </div>
-
-              <div class="conversation-scroll p-4 mb-4">
-                @forelse($conversation as $msg)
-                  @if($msg->user_id == $ownerId)
-                    <div class="flex justify-end mb-3">
-                      <div class="max-w-[75%] text-right">
-                        <div class="inline-block message-owner text-white px-4 py-2 rounded-2xl break-words">
-                          {{ $msg->content }}
+                {{-- Right Active Chat Window --}}
+                <section class="lg:col-span-8 qs-card overflow-hidden">
+                    @if($activeThread)
+                        <div class="p-4 sm:p-5 bg-forest-950 text-white flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-moss-600 text-white font-bold flex items-center justify-center shrink-0">
+                                    {{ $activeThread['partner']->initials }}
+                                </div>
+                                <div>
+                                    <h2 class="font-bold text-base">{{ $activeThread['partner']->name }}</h2>
+                                    <p class="text-xs text-forest-200">
+                                        {{ $activeThread['property'] ? $activeThread['property']->title : $activeThread['partner']->email }}
+                                    </p>
+                                </div>
+                            </div>
+                            @if($activeThread['property'])
+                                <a href="{{ route('owner.properties.edit', $activeThread['property']->id) }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20">
+                                    Edit Listing
+                                </a>
+                            @endif
                         </div>
-                        <div class="text-xs text-green-200 mt-1">{{ $msg->created_at->format('Y-m-d H:i') }}</div>
-                      </div>
-                    </div>
-                  @else
-                    <div class="flex justify-start mb-3">
-                      <div class="max-w-[75%]">
-                        <div class="inline-block message-renter px-4 py-2 rounded-2xl break-words shadow">
-                          {{ $msg->content }}
-                        </div>
-                        <div class="text-xs text-green-900 mt-1">{{ $msg->created_at->format('Y-m-d H:i') }}</div>
-                      </div>
-                    </div>
-                  @endif
-                @empty
-                  <p class="text-sm text-gray-300">No messages yet.</p>
-                @endforelse
-              </div>
 
-              {{-- REPLY FORM --}}
-              <form class="flex gap-2" method="POST" action="{{ route('owner.messages.send') }}">
-                @csrf
-                <input type="hidden" name="receiver_id" value="{{ $renterId }}">
-                <input type="text" name="content" placeholder="Type your reply..."
-                       class="flex-1 px-4 py-2 rounded-xl bg-white/40 text-gray-900 placeholder-gray-700 focus:outline-none focus:ring-2 focus:ring-green-400" required>
-                <button type="submit" class="btn-green px-4 py-2 rounded-xl text-white font-semibold">Send</button>
-              </form>
-            </section>
-          @endforeach
-        </main>
-      </div>
+                        <div id="ownerChatStream" class="p-5 space-y-4 max-h-[52vh] overflow-y-auto bg-ivory-100">
+                            @foreach($activeThread['messages'] as $msg)
+                                @if($msg->user_id === $ownerId)
+                                    <div class="flex justify-end">
+                                        <div class="max-w-[78%] space-y-1 text-right">
+                                            <div class="inline-block px-4 py-2.5 rounded-2xl rounded-br-sm bg-forest-700 text-white text-sm shadow-sm text-left">
+                                                {{ $msg->content }}
+                                            </div>
+                                            <div class="text-[11px] text-slate-500">{{ $msg->created_at?->format('M j, g:i A') }}</div>
+                                        </div>
+                                    </div>
+                                @else
+                                    <div class="flex justify-start">
+                                        <div class="max-w-[78%] space-y-1">
+                                            <div class="inline-block px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-forest-900 text-sm shadow-sm">
+                                                {{ $msg->content }}
+                                            </div>
+                                            <div class="text-[11px] text-slate-500">{{ $activeThread['partner']->name }} • {{ $msg->created_at?->format('M j, g:i A') }}</div>
+                                        </div>
+                                    </div>
+                                @endif
+                            @endforeach
+                        </div>
+
+                        <form method="POST" action="{{ route('owner.messages.send') }}" class="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
+                            @csrf
+                            <input type="hidden" name="receiver_id" value="{{ $activeThread['partner_id'] }}">
+                            @if($activeThread['property'])
+                                <input type="hidden" name="property_id" value="{{ $activeThread['property']->id }}">
+                            @endif
+                            <label for="owner-reply-input" class="visually-hidden">Reply message</label>
+                            <input
+                                id="owner-reply-input"
+                                type="text"
+                                name="content"
+                                required
+                                placeholder="Reply to {{ $activeThread['partner']->name }}..."
+                                class="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-ivory-100 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
+                            >
+                            <button type="submit" class="min-h-[46px] px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition">
+                                Send
+                            </button>
+                        </form>
+                    @endif
+                </section>
+            </div>
+        @endif
     </div>
-  </div>
-</body>
-</html>
+
+    <script>
+        const ownerStream = document.getElementById('ownerChatStream');
+        if (ownerStream) ownerStream.scrollTop = ownerStream.scrollHeight;
+    </script>
+@endsection
