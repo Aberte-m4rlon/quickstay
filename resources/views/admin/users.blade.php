@@ -12,7 +12,7 @@
                         $active = ($key === 'all' && !request('role')) || request('role') === $key;
                         $href = $key === 'all' ? route('admin.users') : route('admin.users', ['role' => $key]);
                     @endphp
-                    <a href="{{ $href }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ $active ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
+                    <a href="{{ $href }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-semibold border transition active:scale-95 {{ $active ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100' }}">
                         {{ $label }} ({{ $roleCounts[$key] ?? 0 }})
                     </a>
                 @endforeach
@@ -25,8 +25,8 @@
                     @endif
                     <label for="admin-user-search" class="visually-hidden">Search users</label>
                     <input id="admin-user-search" type="search" name="search" value="{{ request('search') }}" placeholder="Search name or email..."
-                        class="flex-1 min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm text-forest-900">
-                    <button type="submit" class="qs-shine shrink-0 whitespace-nowrap min-h-[40px] px-4 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold active:scale-95 transition">Search</button>
+                        class="min-w-0 flex-1 min-h-[40px] px-3.5 py-1.5 rounded-full border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                    <button type="submit" class="qs-shine qs-btn-gold shrink-0 whitespace-nowrap min-h-[40px] px-4 py-1.5 rounded-full text-xs">Search</button>
                 </form>
             </search>
         </div>
@@ -49,27 +49,27 @@
                             <th scope="row" class="font-normal text-left">
                                 <div class="flex items-center gap-3">
                                     @if($user->avatar_url)
-                                        <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0">
+                                        <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-10 h-10 rounded-full object-cover border border-beige-200 shrink-0">
                                     @else
-                                        <div class="w-10 h-10 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center shrink-0">
+                                        <div class="w-10 h-10 rounded-full bg-charcoal-900 text-gold-400 text-xs font-bold flex items-center justify-center shrink-0">
                                             {{ $user->initials }}
                                         </div>
                                     @endif
                                     <div class="min-w-0">
-                                        <div class="font-bold text-forest-900 truncate">{{ $user->name }}</div>
-                                        <div class="text-xs text-slate-500 truncate">{{ $user->email }}</div>
+                                        <div class="font-bold text-charcoal-900 truncate">{{ $user->name }}</div>
+                                        <div class="text-xs text-taupe-500 truncate">{{ $user->email }}</div>
                                     </div>
                                 </div>
                             </th>
                             <td data-label="Role">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-ivory-200 text-forest-900 capitalize">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-cream-100 border border-beige-200 text-charcoal-900 capitalize">
                                     {{ $user->role ?? 'renter' }}
                                 </span>
                             </td>
-                            <td data-label="Contact" class="text-xs text-slate-600">
+                            <td data-label="Contact" class="text-xs text-taupe-600">
                                 {{ $user->phone ?: ($user->contact_number ?: '—') }}
                             </td>
-                            <td data-label="Listings" class="font-mono font-semibold text-forest-900">
+                            <td data-label="Listings" class="font-mono font-semibold text-charcoal-900">
                                 {{ $user->properties_count ?? 0 }}
                             </td>
                             <td data-label="Status">
@@ -77,13 +77,14 @@
                             </td>
                             <td data-label="Action" class="text-right whitespace-nowrap">
                                 @if($user->id === auth()->id())
-                                    <span class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold border border-forest-200 bg-forest-50 text-forest-800">
-                                        Current Admin
+                                    <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border border-gold-300 bg-gold-50 text-charcoal-900">
+                                        <x-icon name="shield-check" class="w-3.5 h-3.5 text-gold-600" />
+                                        <span>Current Admin</span>
                                     </span>
                                 @else
                                     <form action="{{ route('admin.users.verify', $user->id) }}" method="POST" class="inline">
                                         @csrf
-                                        <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition {{ $user->is_verified ? 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50' : 'border-forest-700 bg-forest-700 text-white hover:bg-forest-800' }}">
+                                        <button type="submit" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition {{ $user->is_verified ? 'border-beige-200 bg-white text-charcoal-800 hover:bg-cream-100' : 'qs-btn-gold' }}">
                                             {{ $user->is_verified ? 'Set Pending' : 'Verify Account' }}
                                         </button>
                                     </form>
@@ -92,7 +93,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center py-10 text-slate-500">No users found.</td>
+                            <td colspan="6" class="text-center py-10 text-taupe-500">No users found.</td>
                         </tr>
                     @endforelse
                 </tbody>

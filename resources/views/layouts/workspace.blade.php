@@ -8,11 +8,11 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-ivory-100 text-forest-900 antialiased">
+<body class="min-h-screen bg-ivory-100 text-charcoal-900 antialiased">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
     @php
@@ -23,115 +23,155 @@
             'owner' => 'Property Host',
             default => 'Renter Hub',
         };
+        $profileRoute = match($role) {
+            'admin' => route('admin.profile'),
+            'owner' => route('owner.profile.edit'),
+            default => route('renter.profile.edit'),
+        };
     @endphp
 
     <div class="min-h-screen flex">
-        {{-- Persistent Desktop Sidebar --}}
-        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-forest-950 text-ivory-100 border-r border-forest-800 sticky top-0 h-screen overflow-y-auto">
-            <div class="p-6 border-b border-forest-800/80">
+        {{-- Persistent Desktop Sidebar (>= lg) --}}
+        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-cream-100 text-charcoal-900 border-r border-beige-200 sticky top-0 h-screen overflow-y-auto">
+            <div class="p-6 border-b border-beige-200">
                 <a href="{{ route('home') }}" class="inline-block rounded-lg">
-                    <x-brand-logo :dark="true" size="lg" />
+                    <x-brand-logo />
                 </a>
             </div>
 
-            <div class="px-5 py-5 border-b border-forest-800/80">
-                <div class="flex items-center gap-3 p-3 rounded-2xl bg-forest-900/90 border border-forest-700/60">
+            <div class="px-4 py-4 border-b border-beige-200">
+                <a href="{{ $profileRoute }}" class="flex items-center gap-3 p-3 rounded-2xl bg-white border border-beige-200 shadow-sm hover:border-gold-400 transition">
                     @if($authUser->avatar_url)
-                        <img src="{{ $authUser->avatar_url }}" alt="{{ $authUser->name }}" class="w-11 h-11 rounded-full object-cover ring-2 ring-moss-500/50 shrink-0">
+                        <img src="{{ $authUser->avatar_url }}" alt="{{ $authUser->name }}" class="w-10 h-10 rounded-full object-cover ring-2 ring-gold-300 shrink-0">
                     @else
-                        <div class="w-11 h-11 rounded-full bg-moss-600 text-white font-bold flex items-center justify-center shrink-0">
+                        <div class="w-10 h-10 rounded-full bg-gold-100 border border-gold-300 text-gold-700 font-bold flex items-center justify-center shrink-0">
                             {{ $authUser->initials }}
                         </div>
                     @endif
                     <div class="min-w-0">
-                        <div class="font-semibold text-sm text-white truncate">{{ $authUser->name }}</div>
-                        <div class="text-xs text-moss-400 font-medium">{{ $roleLabel }}</div>
+                        <div class="font-bold text-sm text-charcoal-900 truncate">{{ $authUser->name }}</div>
+                        <div class="text-xs text-gold-700 font-semibold">{{ $roleLabel }}</div>
                     </div>
-                </div>
+                </a>
             </div>
 
             <nav aria-label="Workspace navigation" class="flex-1 p-4 space-y-1.5">
                 @yield('sidebar-links')
             </nav>
 
-            <div class="p-4 border-t border-forest-800/80 space-y-2">
-                <a href="{{ route('home') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-forest-200 hover:bg-forest-900 hover:text-white transition">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-                    </svg>
+            <div class="p-4 border-t border-beige-200 space-y-1.5">
+                <a href="{{ route('home') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-charcoal-800 hover:bg-white hover:shadow-sm transition">
+                    <x-icon name="home" class="w-4 h-4 text-gold-600" />
                     <span>Public Site</span>
                 </a>
-                <button type="button" data-open-dialog="logoutConfirmModal" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-300 hover:bg-rose-950/60 hover:text-rose-200 transition">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                    </svg>
+                <button type="button" data-open-dialog="logoutConfirmModal" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-danger-700 hover:bg-danger-50 transition">
+                    <x-icon name="log-out" class="w-4 h-4" />
                     <span>Sign Out</span>
                 </button>
             </div>
         </aside>
 
-        {{-- Mobile Native <dialog> Navigation Drawer --}}
-        <dialog id="mobileNavDrawer" class="qs-drawer lg:hidden" aria-label="Navigation menu">
-            <div class="qs-drawer-panel flex flex-col justify-between">
-                <div>
-                    <div class="p-5 flex items-center justify-between border-b border-forest-800">
-                        <x-brand-logo :dark="true" />
-                        <button id="mobileDrawerCloseBtn" type="button" aria-label="Close navigation menu" class="w-10 h-10 rounded-xl bg-forest-900 text-white flex items-center justify-center hover:bg-forest-800" autofocus>
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-                            </svg>
-                        </button>
-                    </div>
-                    <nav aria-label="Mobile navigation" class="p-4 space-y-1.5">
-                        @yield('sidebar-links')
-                    </nav>
-                </div>
-                <div class="p-4 border-t border-forest-800 space-y-2">
-                    <a href="{{ route('home') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-forest-200 hover:bg-forest-900">Public Site</a>
-                    <button type="button" data-open-dialog="logoutConfirmModal" class="w-full text-left flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-rose-300 hover:bg-rose-950/60">Sign Out</button>
-                </div>
-            </div>
-        </dialog>
-
         {{-- Right Main Workspace Area --}}
         <div class="flex-1 min-w-0 flex flex-col">
-            <header data-site-header data-scrolled="false" class="sticky top-0 z-30 qs-glass-header relative">
+            <header data-site-header data-scrolled="false" class="sticky top-0 z-30 qs-header relative">
                 <div class="qs-scroll-progress" aria-hidden="true"></div>
-                <div class="px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
+                <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                    {{-- Mobile Brand Logo on Left (< lg); Desktop Page Title on Left (>= lg) --}}
                     <div class="flex items-center gap-3 min-w-0">
-                        <a href="{{ route('home') }}" class="lg:hidden rounded-lg transition-transform active:scale-95 shrink-0" aria-label="QuickStay Home">
-                            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-forest-600 to-forest-900 text-white flex items-center justify-center shadow-sm">
-                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
-                                </svg>
-                            </span>
+                        <a href="{{ route('home') }}" class="lg:hidden rounded-xl transition-transform active:scale-95 shrink-0" aria-label="QuickStay Home">
+                            <x-brand-logo size="sm" />
                         </a>
-                        <div class="min-w-0">
-                            <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-forest-600">{{ $roleLabel }}</div>
-                            <div class="font-bold text-sm sm:text-lg text-forest-900 truncate">@yield('page-title', 'Dashboard')</div>
+                        <div class="hidden lg:block min-w-0">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-gold-700">{{ $roleLabel }}</div>
+                            <div class="font-display font-bold text-lg text-charcoal-900 truncate">@yield('page-title', 'Dashboard')</div>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-2 sm:gap-3">
-                        @yield('topbar-actions')
+                    {{-- Right Actions: Mobile = Strictly Account Icon + Role CTA only (NO HAMBURGER); Desktop = Topbar actions + Account Dropdown --}}
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                        <div class="hidden sm:flex items-center gap-2">
+                            @yield('topbar-actions')
+                        </div>
+
+                        {{-- Mobile Quick Account Icon + Sign Out / Primary CTA (Strictly Zero Hamburger) --}}
+                        <a href="{{ $profileRoute }}" aria-label="My Profile" class="lg:hidden w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
+                            @if($authUser->avatar_url)
+                                <img src="{{ $authUser->avatar_url }}" alt="{{ $authUser->name }}" class="w-full h-full rounded-full object-cover">
+                            @else
+                                <x-icon name="user" class="w-4 h-4 text-charcoal-800" />
+                            @endif
+                        </a>
+
+                        @if($role === 'owner')
+                            <a href="{{ route('owner.properties.create') }}" class="lg:hidden qs-shine qs-btn-gold px-3.5 py-2 rounded-full text-xs whitespace-nowrap min-h-[38px] inline-flex items-center gap-1">
+                                <x-icon name="plus" class="w-3.5 h-3.5" />
+                                <span>Add Stay</span>
+                            </a>
+                        @else
+                            <button type="button" data-open-dialog="logoutConfirmModal" class="lg:hidden px-3 py-2 rounded-full border border-beige-200 bg-white hover:bg-danger-50 text-xs font-semibold text-charcoal-800 hover:text-danger-700 whitespace-nowrap min-h-[38px] inline-flex items-center gap-1.5 transition active:scale-95">
+                                <x-icon name="log-out" class="w-3.5 h-3.5" />
+                                <span>Sign Out</span>
+                            </button>
+                        @endif
+
+                        {{-- Desktop Account Dropdown (>= lg) --}}
+                        <div class="hidden lg:block">
+                            <x-dropdown align="right" width="56">
+                                <x-slot name="trigger">
+                                    <button type="button" class="inline-flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-sm font-semibold text-charcoal-900 shadow-sm transition">
+                                        @if($authUser->avatar_url)
+                                            <img src="{{ $authUser->avatar_url }}" alt="{{ $authUser->name }}" class="w-7 h-7 rounded-full object-cover">
+                                        @else
+                                            <span class="w-7 h-7 rounded-full bg-gold-100 text-gold-700 text-xs font-bold flex items-center justify-center">
+                                                {{ $authUser->initials }}
+                                            </span>
+                                        @endif
+                                        <span class="max-w-[8rem] truncate">{{ $authUser->name }}</span>
+                                        <x-icon name="chevron-down" class="w-4 h-4 text-taupe-500" />
+                                    </button>
+                                </x-slot>
+                                <x-slot name="content">
+                                    <x-dropdown-link :href="$profileRoute">
+                                        <x-icon name="user" class="w-4 h-4 text-gold-600" />
+                                        <span>My Profile</span>
+                                    </x-dropdown-link>
+                                    <x-dropdown-link :href="route('home')">
+                                        <x-icon name="home" class="w-4 h-4 text-taupe-500" />
+                                        <span>Public Directory</span>
+                                    </x-dropdown-link>
+                                    <div class="border-t border-beige-100 my-1"></div>
+                                    <button type="button" data-open-dialog="logoutConfirmModal" class="flex items-center gap-2.5 w-full px-4 py-2.5 text-start text-sm font-semibold text-danger-700 hover:bg-danger-50 transition">
+                                        <x-icon name="log-out" class="w-4 h-4" />
+                                        <span>Sign Out</span>
+                                    </button>
+                                </x-slot>
+                            </x-dropdown>
+                        </div>
                     </div>
                 </div>
             </header>
 
-            <main id="main-content" tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8 max-w-7xl w-full mx-auto">
+            <main id="main-content" tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 max-w-7xl w-full mx-auto">
+                {{-- Mobile Compact Section Title Banner --}}
+                <div class="lg:hidden mb-4">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-gold-700">{{ $roleLabel }}</div>
+                    <h1 class="font-display font-extrabold text-xl text-charcoal-900">@yield('page-title', 'Dashboard')</h1>
+                </div>
+
                 @if(session('success'))
-                    <div role="status" class="mb-6 flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-medium shadow-sm">
-                        <svg class="w-5 h-5 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                        </svg>
+                    <div role="status" class="mb-6 flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-success-50 border border-success-200 text-success-800 text-sm font-medium shadow-sm">
+                        <x-icon name="check-circle-2" class="w-5 h-5 text-success-600" />
                         <span>{{ session('success') }}</span>
                     </div>
                 @endif
 
                 @if($errors->any())
-                    <div role="alert" class="mb-6 px-4 py-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 text-sm shadow-sm">
-                        <div class="font-semibold mb-1">Please fix the following:</div>
-                        <ul class="list-disc list-inside space-y-0.5">
+                    <div role="alert" class="mb-6 px-4 py-3.5 rounded-2xl bg-danger-50 border border-danger-200 text-danger-800 text-sm shadow-sm">
+                        <div class="font-semibold flex items-center gap-2 mb-1">
+                            <x-icon name="alert-circle" class="w-4 h-4 text-danger-600" />
+                            <span>Please fix the following:</span>
+                        </div>
+                        <ul class="list-disc list-inside space-y-0.5 pl-1">
                             @foreach($errors->all() as $error)
                                 <li>{{ $error }}</li>
                             @endforeach
@@ -142,10 +182,8 @@
                 @yield('content')
             </main>
 
-            <button type="button" data-back-to-top aria-label="Back to top" class="qs-back-to-top w-11 h-11 rounded-full bg-forest-900/90 hover:bg-forest-800 text-white border border-moss-500/40 shadow-elevated flex items-center justify-center backdrop-blur-md active:scale-90 transition">
-                <svg class="w-5 h-5 text-moss-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
-                </svg>
+            <button type="button" data-back-to-top aria-label="Back to top" class="qs-back-to-top w-11 h-11 rounded-full bg-charcoal-900 hover:bg-charcoal-800 text-ivory-100 border border-gold-500/50 shadow-elevated flex items-center justify-center active:scale-90 transition">
+                <x-icon name="arrow-up" class="w-5 h-5 text-gold-400" />
             </button>
 
             @hasSection('mobile-dock')
@@ -157,15 +195,22 @@
     {{-- Shared Logout Confirmation Native <dialog> --}}
     <dialog id="logoutConfirmModal" class="qs-dialog" closedby="any" aria-labelledby="logoutModalTitle">
         <div class="p-6">
-            <h1 id="logoutModalTitle" class="text-xl font-bold text-forest-900">Sign out of QuickStay?</h1>
-            <p class="text-sm text-slate-600 mt-2">You can sign back in anytime with your email and password.</p>
-            <div class="mt-6 flex items-center justify-end gap-3">
-                <button type="button" data-close-dialog autofocus class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 min-h-[42px]">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-danger-50 border border-danger-200 text-danger-600 flex items-center justify-center shrink-0">
+                    <x-icon name="log-out" class="w-5 h-5" />
+                </div>
+                <div>
+                    <h1 id="logoutModalTitle" class="text-lg font-bold text-charcoal-900">Sign out of QuickStay?</h1>
+                    <p class="text-xs text-taupe-500 mt-0.5">You can sign back in anytime with your email and password.</p>
+                </div>
+            </div>
+            <div class="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-beige-100">
+                <button type="button" data-close-dialog autofocus class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">
                     Cancel
                 </button>
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm min-h-[42px]">
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 text-white text-sm font-semibold shadow-sm min-h-[42px]">
                         Yes, Sign Out
                     </button>
                 </form>
@@ -176,15 +221,22 @@
     {{-- Shared Delete / Action Confirmation Native <dialog> --}}
     <dialog id="confirmActionModal" class="qs-dialog" closedby="any" aria-labelledby="confirmActionTitle">
         <div class="p-6">
-            <h1 id="confirmActionTitle" data-dialog-title-target class="text-xl font-bold text-forest-900">Confirm action</h1>
-            <p data-dialog-subtitle-target class="text-sm text-slate-600 mt-2">Are you sure you want to proceed?</p>
-            <form method="POST" action="" class="mt-6 flex items-center justify-end gap-3">
+            <div class="flex items-start gap-3">
+                <div class="w-10 h-10 rounded-xl bg-danger-50 border border-danger-200 text-danger-600 flex items-center justify-center shrink-0">
+                    <x-icon name="trash-2" class="w-5 h-5" />
+                </div>
+                <div>
+                    <h1 id="confirmActionTitle" data-dialog-title-target class="text-lg font-bold text-charcoal-900">Confirm action</h1>
+                    <p data-dialog-subtitle-target class="text-sm text-taupe-600 mt-1">Are you sure you want to proceed?</p>
+                </div>
+            </div>
+            <form method="POST" action="" class="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-beige-100">
                 @csrf
                 @method('DELETE')
-                <button type="button" data-close-dialog autofocus class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 min-h-[42px]">
+                <button type="button" data-close-dialog autofocus class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">
                     Cancel
                 </button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm min-h-[42px]">
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 text-white text-sm font-semibold shadow-sm min-h-[42px]">
                     Confirm Delete
                 </button>
             </form>

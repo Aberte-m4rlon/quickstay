@@ -1,77 +1,67 @@
 @extends('layouts.app')
 
+@section('title', 'My Profile — QuickStay')
+
 @section('content')
-<div class="max-w-3xl mx-auto py-8 px-6">
-    <h1 class="text-3xl font-bold mb-6 text-gray-800">My Profile</h1>
+<div class="max-w-3xl mx-auto py-8 px-4 sm:px-6">
+    <h1 class="font-display text-2xl sm:text-3xl font-extrabold mb-6 text-charcoal-900">My Profile</h1>
 
-    {{-- Success Message --}}
-    @if (session('success'))
-        <div class="mb-4 p-4 bg-green-100 text-green-800 rounded-lg shadow">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    {{-- Profile Card --}}
-    <div class="bg-white shadow rounded-lg p-6">
-        <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data">
+    <div class="qs-card p-6 sm:p-8">
+        <form action="{{ route('profile.update') }}" method="POST" enctype="multipart/form-data" class="space-y-6">
             @csrf
-            @method('PUT')
+            @method('PATCH')
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                {{-- Profile Picture --}}
-                <div class="sm:col-span-2 text-center">
-                    @if ($user->profile_photo)
-                        <img src="{{ asset('storage/' . $user->profile_photo) }}" class="w-32 h-32 rounded-full mx-auto mb-3 object-cover">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center gap-5 p-4 rounded-2xl bg-ivory-100 border border-beige-200">
+                    @if ($user->avatar_url)
+                        <img id="sharedAvatarPreview" src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover border-2 border-white shadow shrink-0">
                     @else
-                        <img src="https://via.placeholder.com/150x150?text=Profile" class="w-32 h-32 rounded-full mx-auto mb-3 object-cover">
+                        <div class="relative w-20 h-20 shrink-0">
+                            <img id="sharedAvatarPreview" src="" alt="Preview" class="hidden absolute inset-0 z-10 w-20 h-20 rounded-full object-cover border-2 border-white shadow">
+                            <div class="w-20 h-20 rounded-full bg-charcoal-900 text-gold-400 text-2xl font-bold flex items-center justify-center shadow">
+                                {{ $user->initials }}
+                            </div>
+                        </div>
                     @endif
-
-                    <label class="block">
-                        <span class="text-gray-700 font-medium">Profile Photo</span>
-                        <input type="file" name="profile_photo" class="mt-2 block w-full text-sm text-gray-600 border border-gray-300 rounded-lg p-2">
-                        @error('profile_photo')
-                            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-                        @enderror
+                    <label class="block flex-1 min-w-0">
+                        <span class="block text-sm font-semibold text-charcoal-900 mb-1.5">Profile Photo</span>
+                        <input type="file" name="profile_photo" accept="image/*" data-image-preview-input="sharedAvatarPreview" class="w-full text-xs text-taupe-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gold-500 file:text-charcoal-900 hover:file:bg-gold-400">
+                        <x-input-error :messages="$errors->get('profile_photo')" class="mt-1" />
                     </label>
                 </div>
 
-                {{-- Name --}}
                 <div>
-                    <label class="block text-gray-700 font-medium">Name</label>
-                    <input type="text" name="name" value="{{ old('name', $user->name) }}" class="w-full border-gray-300 rounded-lg p-2 mt-1">
-                    @error('name') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
+                    <label for="name" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Name</label>
+                    <input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" required class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                    <x-input-error :messages="$errors->get('name')" class="mt-1" />
                 </div>
 
-                {{-- Email --}}
                 <div>
-                    <label class="block text-gray-700 font-medium">Email</label>
-                    <input type="email" name="email" value="{{ old('email', $user->email) }}" class="w-full border-gray-300 rounded-lg p-2 mt-1">
-                    @error('email') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
+                    <label for="email" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Email</label>
+                    <input id="email" type="email" name="email" value="{{ old('email', $user->email) }}" required class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                    <x-input-error :messages="$errors->get('email')" class="mt-1" />
                 </div>
 
-                {{-- Contact Number --}}
                 <div class="sm:col-span-2">
-                    <label class="block text-gray-700 font-medium">Contact Number</label>
-                    <input type="text" name="contact_number" value="{{ old('contact_number', $user->contact_number) }}" class="w-full border-gray-300 rounded-lg p-2 mt-1">
-                    @error('contact_number') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
+                    <label for="contact_number" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Contact Number</label>
+                    <input id="contact_number" type="text" name="contact_number" value="{{ old('contact_number', $user->contact_number) }}" class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                    <x-input-error :messages="$errors->get('contact_number')" class="mt-1" />
                 </div>
 
-                {{-- Password --}}
                 <div>
-                    <label class="block text-gray-700 font-medium">New Password</label>
-                    <input type="password" name="password" class="w-full border-gray-300 rounded-lg p-2 mt-1">
-                    @error('password') <p class="text-red-600 text-sm mt-1">{{ $message }}</p> @enderror
+                    <label for="password" class="block text-sm font-semibold text-charcoal-900 mb-1.5">New Password</label>
+                    <input id="password" type="password" name="password" class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                    <x-input-error :messages="$errors->get('password')" class="mt-1" />
                 </div>
 
-                {{-- Confirm Password --}}
                 <div>
-                    <label class="block text-gray-700 font-medium">Confirm Password</label>
-                    <input type="password" name="password_confirmation" class="w-full border-gray-300 rounded-lg p-2 mt-1">
+                    <label for="password_confirmation" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Confirm Password</label>
+                    <input id="password_confirmation" type="password" name="password_confirmation" class="w-full min-h-[44px] px-4 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                 </div>
             </div>
 
-            <div class="mt-6 text-right">
-                <button type="submit" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 shadow">
+            <div class="flex justify-end pt-3 border-t border-beige-100">
+                <button type="submit" class="qs-shine qs-btn-gold px-6 py-2.5 rounded-full text-sm shadow-sm">
                     Update Profile
                 </button>
             </div>

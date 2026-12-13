@@ -7,41 +7,64 @@
     <div class="space-y-8">
         {{-- Summary KPI Grid --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div data-reveal data-reveal-delay="0" class="qs-card qs-card-hover p-5 border-t-4 border-emerald-600">
-                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Verified Properties</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $verified ?? 0 }}">{{ $verified ?? 0 }}</div>
-                <div class="text-xs text-emerald-700 font-medium mt-1">Live on marketplace</div>
+            <div data-reveal data-reveal-delay="0" class="qs-card qs-card-hover p-5 flex items-start justify-between gap-3">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Verified Properties</div>
+                    <div class="text-3xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ $verified ?? 0 }}">{{ $verified ?? 0 }}</div>
+                    <div class="text-xs text-success-700 font-semibold mt-1">Live on marketplace</div>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-success-50 border border-success-200 text-success-700 flex items-center justify-center shrink-0">
+                    <x-icon name="shield-check" class="w-4 h-4" />
+                </span>
             </div>
 
-            <div data-reveal data-reveal-delay="60" class="qs-card qs-card-hover p-5 border-t-4 border-amber-500">
-                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Approval</div>
-                <div class="text-3xl font-extrabold font-mono text-amber-800 mt-1" data-count-to="{{ $pending ?? 0 }}">{{ $pending ?? 0 }}</div>
-                <div class="text-xs text-amber-700 font-medium mt-1">Awaiting review</div>
+            <div data-reveal data-reveal-delay="60" class="qs-card qs-card-hover p-5 flex items-start justify-between gap-3">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Pending Approval</div>
+                    <div class="text-3xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ $pending ?? 0 }}">{{ $pending ?? 0 }}</div>
+                    <div class="text-xs text-gold-700 font-semibold mt-1">Awaiting review</div>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-gold-50 border border-gold-200 text-gold-700 flex items-center justify-center shrink-0">
+                    <x-icon name="clock" class="w-4 h-4" />
+                </span>
             </div>
 
-            <div data-reveal data-reveal-delay="120" class="qs-card qs-card-hover p-5 border-t-4 border-forest-700">
-                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Registered Owners</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $owners ?? 0 }}">{{ $owners ?? 0 }}</div>
-                <div class="text-xs text-slate-500 font-medium mt-1">{{ $pendingOwners ?? 0 }} pending ID check</div>
+            <div data-reveal data-reveal-delay="120" class="qs-card qs-card-hover p-5 flex items-start justify-between gap-3">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Registered Owners</div>
+                    <div class="text-3xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ $owners ?? 0 }}">{{ $owners ?? 0 }}</div>
+                    <div class="text-xs text-taupe-500 font-medium mt-1">{{ $pendingOwners ?? 0 }} pending ID check</div>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-cream-100 border border-beige-200 text-charcoal-900 flex items-center justify-center shrink-0">
+                    <x-icon name="users" class="w-4 h-4 text-gold-600" />
+                </span>
             </div>
 
-            <div data-reveal data-reveal-delay="180" class="qs-card qs-card-hover p-5 border-t-4 border-sky-600">
-                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Renters & Rating</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $renters ?? 0 }}">{{ $renters ?? 0 }}</div>
-                <div class="text-xs text-amber-700 font-medium mt-1">{{ number_format($averageRating ?? 0, 1) }}★ avg ({{ $totalFeedbacks ?? 0 }} reviews)</div>
+            <div data-reveal data-reveal-delay="180" class="qs-card qs-card-hover p-5 flex items-start justify-between gap-3">
+                <div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Renters &amp; Rating</div>
+                    <div class="text-3xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ $renters ?? 0 }}">{{ $renters ?? 0 }}</div>
+                    <div class="text-xs text-gold-700 font-semibold mt-1 inline-flex items-center gap-1">
+                        <x-icon name="star" class="w-3.5 h-3.5 text-gold-500 fill-gold-400" />
+                        <span>{{ number_format($averageRating ?? 0, 1) }} avg ({{ $totalFeedbacks ?? 0 }} reviews)</span>
+                    </div>
+                </div>
+                <span class="w-9 h-9 rounded-xl bg-gold-50 border border-gold-200 text-gold-600 flex items-center justify-center shrink-0">
+                    <x-icon name="star" class="w-4 h-4 fill-gold-400" />
+                </span>
             </div>
         </div>
 
         {{-- Filter & Search Bar --}}
         <section data-reveal class="qs-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('admin.dashboard') }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ !request('verification') ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
+                <a href="{{ route('admin.dashboard') }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-semibold border transition active:scale-95 {{ !request('verification') ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100' }}">
                     All Properties
                 </a>
-                <a href="{{ route('admin.dashboard', ['verification' => 'pending']) }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'pending' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-900 border-amber-200 hover:bg-amber-50' }}">
+                <a href="{{ route('admin.dashboard', ['verification' => 'pending']) }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'pending' ? 'bg-gold-500 text-charcoal-900 border-gold-600' : 'bg-white text-charcoal-900 border-beige-200 hover:bg-gold-50' }}">
                     Pending Review ({{ $pending ?? 0 }})
                 </a>
-                <a href="{{ route('admin.dashboard', ['verification' => 'verified']) }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'verified' ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
+                <a href="{{ route('admin.dashboard', ['verification' => 'verified']) }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'verified' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100' }}">
                     Verified ({{ $verified ?? 0 }})
                 </a>
             </div>
@@ -53,8 +76,8 @@
                     @endif
                     <label for="admin-prop-search" class="visually-hidden">Search properties</label>
                     <input id="admin-prop-search" type="search" name="search" value="{{ request('search') }}" placeholder="Search title, city, address..."
-                        class="flex-1 min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm text-forest-900">
-                    <button type="submit" class="qs-shine shrink-0 whitespace-nowrap min-h-[40px] px-4 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold active:scale-95 transition">Search</button>
+                        class="min-w-0 flex-1 min-h-[40px] px-3.5 py-1.5 rounded-full border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                    <button type="submit" class="qs-shine qs-btn-gold shrink-0 whitespace-nowrap min-h-[40px] px-4 py-1.5 rounded-full text-xs">Search</button>
                 </form>
             </search>
         </section>
@@ -62,8 +85,8 @@
         {{-- Properties Moderation Table --}}
         <section class="space-y-3">
             <div class="flex items-center justify-between">
-                <h1 class="text-xl font-bold text-forest-900">All Properties ({{ $properties->count() }})</h1>
-                <span class="text-xs text-slate-500">Total Inquiries: {{ $totalInquiries ?? 0 }}</span>
+                <h1 class="font-display text-xl font-extrabold text-charcoal-900">All Properties ({{ $properties->count() }})</h1>
+                <span class="text-xs font-medium text-taupe-500">Total Inquiries: {{ $totalInquiries ?? 0 }}</span>
             </div>
 
             <div tabindex="0" role="region" aria-label="All properties moderation table" class="qs-table-wrap shadow-soft">
@@ -87,16 +110,16 @@
                             <tr>
                                 <th scope="row" class="font-normal text-left">
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ $property->display_image }}" alt="{{ $property->title }}" class="w-12 h-9 rounded-lg object-cover border border-slate-200 shrink-0">
+                                        <img src="{{ $property->display_image }}" alt="{{ $property->title }}" class="w-12 h-9 rounded-lg object-cover border border-beige-200 shrink-0">
                                         <div class="min-w-0 max-w-[14rem]">
-                                            <div class="font-bold text-forest-900 leading-snug truncate">{{ $property->title }}</div>
-                                            <div class="text-xs text-slate-500 truncate">{{ $property->address }}</div>
+                                            <div class="font-bold text-charcoal-900 leading-snug truncate">{{ $property->title }}</div>
+                                            <div class="text-xs text-taupe-500 truncate">{{ $property->address }}</div>
                                         </div>
                                     </div>
                                 </th>
                                 <td data-label="Owner">
-                                    <div class="font-medium text-forest-900 whitespace-nowrap">{{ $property->owner->name ?? 'Unknown' }}</div>
-                                    <div class="text-xs text-slate-500 whitespace-nowrap">{{ $property->owner?->is_verified ? 'ID Verified' : 'ID Pending' }}</div>
+                                    <div class="font-semibold text-charcoal-900 whitespace-nowrap">{{ $property->owner->name ?? 'Unknown' }}</div>
+                                    <div class="text-xs text-taupe-500 whitespace-nowrap">{{ $property->owner?->is_verified ? 'ID Verified' : 'ID Pending' }}</div>
                                 </td>
                                 <td data-label="Status" class="whitespace-nowrap">
                                     <div class="flex flex-wrap items-center gap-1.5">
@@ -104,14 +127,17 @@
                                         <x-status-badge :type="$property->is_verified ? 'verified' : 'pending'" />
                                     </div>
                                 </td>
-                                <td data-label="Rate &amp; Rating" class="whitespace-nowrap">
-                                    <div class="font-mono font-bold text-forest-900">₱{{ number_format($property->price, 0) }}/mo</div>
+                                <td data-label="Rate & Rating" class="whitespace-nowrap">
+                                    <div class="font-mono font-bold text-charcoal-900">₱{{ number_format($property->price, 0) }}/mo</div>
                                     <div class="text-xs mt-0.5">
                                         @if($totalFb > 0)
-                                            <span class="font-semibold text-amber-700">★ {{ number_format($avgRating, 1) }}</span>
-                                            <span class="text-slate-500">({{ $totalFb }})</span>
+                                            <span class="inline-flex items-center gap-1 font-semibold text-charcoal-900">
+                                                <x-icon name="star" class="w-3.5 h-3.5 text-gold-500 fill-gold-400" />
+                                                <span>{{ number_format($avgRating, 1) }}</span>
+                                            </span>
+                                            <span class="text-taupe-500">({{ $totalFb }})</span>
                                         @else
-                                            <span class="text-slate-400">No ratings</span>
+                                            <span class="text-taupe-400">No ratings</span>
                                         @endif
                                     </div>
                                 </td>
@@ -120,14 +146,14 @@
                                         @if(!$property->is_verified)
                                             <form action="{{ route('admin.properties.approve', $property->id) }}" method="POST">
                                                 @csrf
-                                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold shadow-sm">
+                                                <button type="submit" class="qs-btn-gold px-3 py-1.5 rounded-full text-xs shadow-sm">
                                                     Approve
                                                 </button>
                                             </form>
                                         @else
                                             <form action="{{ route('admin.properties.reject', $property->id) }}" method="POST">
                                                 @csrf
-                                                <button type="submit" class="px-3 py-1.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-semibold">
+                                                <button type="submit" class="px-3 py-1.5 rounded-full border border-beige-200 bg-cream-100 hover:bg-cream-200 text-charcoal-900 text-xs font-semibold">
                                                     Unverify
                                                 </button>
                                             </form>
@@ -139,7 +165,7 @@
                                             data-form-action="{{ route('admin.properties.destroy', $property->id) }}"
                                             data-dialog-title="Remove {{ $property->title }}?"
                                             data-dialog-subtitle="This permanently deletes the listing from Supabase."
-                                            class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 text-xs font-semibold"
+                                            class="px-3 py-1.5 rounded-full bg-danger-50 hover:bg-danger-100 border border-danger-200 text-danger-700 text-xs font-semibold"
                                         >
                                             Delete
                                         </button>
@@ -148,7 +174,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center py-10 text-slate-500">No properties match your filter.</td>
+                                <td colspan="5" class="text-center py-10 text-taupe-500">No properties match your filter.</td>
                             </tr>
                         @endforelse
                     </tbody>

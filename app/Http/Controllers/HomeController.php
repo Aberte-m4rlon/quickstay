@@ -46,7 +46,7 @@ class HomeController extends Controller
             }
         }
 
-        if ($isAuthenticated && ($maxPrice = $request->input('max_price'))) {
+        if ($maxPrice = $request->input('max_price')) {
             if (is_numeric($maxPrice) && (float) $maxPrice > 0) {
                 $query->where('price', '<=', (float) $maxPrice);
             }
@@ -60,7 +60,7 @@ class HomeController extends Controller
             ($request->filled('city') && $request->input('city') !== 'all') ||
             ($request->filled('type') && $request->input('type') !== 'all') ||
             $request->filled('status') ||
-            ($isAuthenticated && $request->filled('max_price'))
+            $request->filled('max_price')
         );
 
         $carouselProperties = $hasActiveFilter
@@ -79,10 +79,12 @@ class HomeController extends Controller
         $propertyTypes = Property::where('is_verified', true)->distinct()->pluck('property_type')->filter()->values();
         $cities = Property::where('is_verified', true)->whereNotNull('city')->distinct()->orderBy('city')->pluck('city')->filter()->values();
 
+        $avgRatingRaw = PropertyFeedback::avg('rating');
         $stats = [
             'verified_stays' => Property::where('is_verified', true)->count(),
             'cities' => $cities->count(),
-            'avg_rating' => round((float) (PropertyFeedback::avg('rating') ?? 4.8), 1),
+            'avg_rating' => $avgRatingRaw !== null ? round((float) $avgRatingRaw, 1) : 0.0,
+            'total_reviews' => PropertyFeedback::count(),
             'verified_owners' => User::where('role', 'owner')->where('is_verified', true)->count(),
         ];
 

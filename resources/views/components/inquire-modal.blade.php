@@ -1,17 +1,27 @@
 <dialog id="inquireModal" class="qs-dialog" closedby="any" aria-labelledby="inquireModalTitle">
     <div class="p-6 sm:p-7">
         <div class="flex items-start justify-between gap-3">
-            <div>
-                <h1 id="inquireModalTitle" data-dialog-title-target class="text-xl font-bold text-forest-900">Send Inquiry</h1>
-                <p data-dialog-subtitle-target class="text-xs font-medium text-forest-600 mt-1"></p>
+            <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gold-50 border border-gold-200 text-gold-600 flex items-center justify-center shrink-0">
+                    <x-icon name="calendar" class="w-5 h-5" />
+                </div>
+                <div class="min-w-0">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">
+                        Viewing &amp; Booking Inquiry
+                    </span>
+                    <h1 id="inquireModalTitle" data-dialog-title-target class="text-lg sm:text-xl font-bold text-charcoal-900 mt-1">Send Inquiry</h1>
+                    <p data-dialog-subtitle-target class="text-xs font-medium text-taupe-500 mt-0.5"></p>
+                </div>
             </div>
-            <button type="button" data-close-dialog aria-label="Close modal" class="w-9 h-9 rounded-xl bg-ivory-100 hover:bg-ivory-200 text-forest-900 flex items-center justify-center transition">✕</button>
+            <button type="button" data-close-dialog aria-label="Close modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0 transition">
+                <x-icon name="x" class="w-4 h-4" />
+            </button>
         </div>
 
         <form method="POST" action="" class="mt-5 space-y-4">
             @csrf
             <div>
-                <label for="inquiry-message" class="block text-sm font-semibold text-forest-900 mb-1.5">Your Message to the Owner</label>
+                <label for="inquiry-message" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Your Message to the Owner</label>
                 <textarea
                     id="inquiry-message"
                     name="message"
@@ -19,16 +29,17 @@
                     required
                     autofocus
                     placeholder="Hi! I'm interested in viewing this unit and checking move-in availability..."
-                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
+                    class="w-full rounded-xl border border-beige-200 bg-ivory-50 px-4 py-3 text-sm text-charcoal-900 placeholder:text-taupe-400 focus:border-gold-500 focus:ring-gold-500 transition"
                 ></textarea>
             </div>
 
-            <div class="flex items-center justify-end gap-3 pt-2">
-                <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50 min-h-[44px] transition active:scale-95">
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[44px] transition active:scale-95">
                     Cancel
                 </button>
-                <button type="submit" class="qs-shine px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm min-h-[44px] transition active:scale-95">
-                    Send Inquiry
+                <button type="submit" class="qs-shine qs-btn-gold inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm shadow-sm min-h-[44px]">
+                    <x-icon name="send" class="w-4 h-4" />
+                    <span>Send Inquiry</span>
                 </button>
             </div>
         </form>

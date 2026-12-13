@@ -32,41 +32,38 @@
 @section('content')
 <div class="{{ $isWrapperPublic ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8' : '' }} space-y-6 sm:space-y-8">
     @if($isGuest)
-        <div data-reveal class="p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 text-xs sm:text-sm text-amber-950">
-                <span class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950 font-bold text-[11px] sm:text-xs uppercase tracking-wide shrink-0">
-                    Guest Preview
+        <div data-reveal class="p-4 rounded-2xl bg-cream-100 border border-beige-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3 text-xs sm:text-sm text-charcoal-800">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-100 border border-gold-300 text-charcoal-900 font-bold text-[11px] uppercase tracking-wider shrink-0">
+                    <x-icon name="eye" class="w-3.5 h-3.5 text-gold-700" />
+                    <span>Guest Preview</span>
                 </span>
                 <span>You have limited preview access. Sign in to unlock the exact street address, full photo gallery, housemates, resident reviews, and direct owner chat.</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <a href="{{ route('login') }}" class="flex-1 sm:flex-none text-center px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold transition active:scale-95">
+                <a href="{{ route('login') }}" class="flex-1 sm:flex-none text-center px-4 py-2 rounded-full qs-btn-dark text-xs whitespace-nowrap">
                     Sign In
                 </a>
-                <a href="{{ route('register') }}" class="flex-1 sm:flex-none text-center px-4 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-xs font-semibold transition active:scale-95">
-                    Register
+                <a href="{{ route('register') }}" class="flex-1 sm:flex-none text-center px-4 py-2 rounded-full qs-btn-gold text-xs whitespace-nowrap">
+                    Join Free
                 </a>
             </div>
         </div>
     @endif
 
-    {{-- Breadcrumb / Back + Interactive Actions --}}
+    {{-- Top Navigation & Actions Row --}}
     <div class="flex flex-wrap items-center justify-between gap-3 qs-hero-anim" style="--qs-delay: 0ms">
-        <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') }}"
-           class="group inline-flex items-center gap-2 text-sm font-semibold text-forest-700 hover:text-forest-900">
-            <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+        <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') . '#listings' }}"
+           class="group inline-flex items-center gap-2 text-sm font-semibold text-charcoal-800 hover:text-gold-700 transition">
+            <x-icon name="arrow-left" class="w-4 h-4 text-gold-600 group-hover:-translate-x-0.5 transition-transform" />
             <span>Back to listings</span>
         </a>
 
         <div class="flex flex-wrap items-center gap-2">
             <button type="button"
                 data-copy-link="{{ route('stays.show', $property->id) }}"
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-forest-300 text-xs font-semibold text-forest-800 shadow-sm transition active:scale-95">
-                <svg class="w-3.5 h-3.5 text-forest-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                </svg>
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-beige-200 hover:bg-cream-100 text-xs font-semibold text-charcoal-900 shadow-sm transition active:scale-95">
+                <x-icon name="share-2" class="w-3.5 h-3.5 text-gold-600" />
                 <span data-copy-label>Share</span>
             </button>
 
@@ -75,10 +72,8 @@
                     data-favorite-btn="{{ $property->id }}"
                     data-stay-title="{{ $property->title }}"
                     aria-pressed="false"
-                    class="qs-heart-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-rose-200 text-xs font-semibold text-forest-800 shadow-sm transition active:scale-95">
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                    </svg>
+                    class="qs-heart-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-beige-200 hover:bg-danger-50 text-xs font-semibold text-charcoal-900 shadow-sm transition active:scale-95">
+                    <x-icon name="heart" class="w-3.5 h-3.5" />
                     <span>Save</span>
                 </button>
             @endauth
@@ -88,15 +83,29 @@
         </div>
     </div>
 
-    {{-- Adaptive Photo Showcase --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 qs-hero-anim" style="--qs-delay: 70ms">
-        <div class="lg:col-span-8 rounded-2xl sm:rounded-3xl overflow-hidden bg-ivory-200 aspect-[16/10] border border-slate-200 shadow-soft relative">
+    {{-- Photo Gallery with Click-to-Enlarge Lightbox --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 qs-hero-anim" style="--qs-delay: 60ms">
+        <div class="lg:col-span-8 rounded-2xl sm:rounded-3xl overflow-hidden bg-cream-200 aspect-[16/10] border border-beige-200 shadow-soft relative group">
             <img id="mainPropertyPhoto" src="{{ $property->display_image }}" alt="{{ $property->title }}" fetchpriority="high" class="w-full h-full object-cover">
-            {{-- Mobile Price Overlay Pill (< lg) --}}
-            <div class="lg:hidden absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-forest-950/90 backdrop-blur-md text-white font-mono font-bold text-sm shadow">
-                ₱{{ number_format($property->price, 0) }}<span class="text-xs font-normal text-forest-200">/mo</span>
+
+            <button
+                type="button"
+                data-main-zoom-trigger
+                data-open-dialog="imagePreviewModal"
+                data-dialog-image="{{ $property->display_image }}"
+                data-dialog-title="{{ $property->title }}"
+                aria-label="Enlarge property photo"
+                class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-charcoal-900 border border-beige-200 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm opacity-90 hover:opacity-100 transition"
+            >
+                <x-icon name="camera" class="w-3.5 h-3.5 text-gold-600" />
+                <span>View Photo</span>
+            </button>
+
+            <div class="lg:hidden absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-charcoal-950/90 text-ivory-100 font-mono font-bold text-sm shadow">
+                ₱{{ number_format($property->price, 0) }}<span class="text-xs font-sans font-normal text-ivory-200/80">/mo</span>
             </div>
         </div>
+
         <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3.5 sm:gap-4">
             @foreach($gallery->take(2) as $gIdx => $photoUrl)
                 @if($isGuest && $gIdx > 0)
@@ -104,16 +113,17 @@
                         data-open-dialog="guestAuthModal"
                         data-dialog-title="Sign in to view full gallery"
                         data-dialog-subtitle="Create a free QuickStay account to inspect every room photo for {{ $property->title }}."
-                        class="relative rounded-2xl overflow-hidden border-2 border-dashed border-forest-300 aspect-[16/10] bg-forest-950 text-left group active:scale-[0.98] transition">
+                        class="relative rounded-2xl overflow-hidden border border-dashed border-gold-400 aspect-[16/10] bg-charcoal-900 text-left group active:scale-[0.98] transition">
                         <img src="{{ $photoUrl }}" alt="" class="w-full h-full object-cover opacity-40 blur-[2px] group-hover:scale-105 transition duration-500">
-                        <span class="absolute inset-0 flex flex-col items-center justify-center p-3 text-center text-white bg-forest-950/50">
-                            <span class="px-3 py-1 rounded-full bg-white/95 text-forest-900 text-xs font-bold shadow">
-                                🔒 Sign in for full gallery
+                        <span class="absolute inset-0 flex flex-col items-center justify-center p-3 text-center text-white bg-charcoal-950/50">
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white text-charcoal-900 text-xs font-bold shadow">
+                                <x-icon name="lock" class="w-3.5 h-3.5 text-gold-600" />
+                                <span>Sign in for gallery</span>
                             </span>
                         </span>
                     </button>
                 @else
-                    <button type="button" data-swap-photo="{{ $photoUrl }}" class="qs-shine rounded-2xl overflow-hidden border-2 border-transparent hover:border-forest-600 focus-visible:border-forest-700 aspect-[16/10] bg-ivory-200 transition text-left active:scale-[0.98]">
+                    <button type="button" data-swap-photo="{{ $photoUrl }}" class="qs-shine rounded-2xl overflow-hidden border border-beige-200 hover:border-gold-500 focus-visible:border-gold-500 aspect-[16/10] bg-cream-200 transition text-left active:scale-[0.98]">
                         <img src="{{ $photoUrl }}" alt="{{ $property->title }} photo {{ $gIdx + 1 }}" class="w-full h-full object-cover">
                     </button>
                 @endif
@@ -121,54 +131,57 @@
         </div>
     </div>
 
-    {{-- Two-Column Detail + Action Sidebar --}}
+    {{-- Two-Column Detail + Booking Card --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
-        {{-- Main Details --}}
         <div class="lg:col-span-8 space-y-6 min-w-0">
-            <div data-reveal class="qs-card p-5 sm:p-8 space-y-5">
+            <div data-reveal class="qs-card p-5 sm:p-8 space-y-6">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-forest-50 text-forest-800 text-xs font-semibold mb-2">
+                        <span class="inline-flex items-center px-3 py-1 rounded-full bg-gold-50 border border-gold-200 text-gold-700 text-xs font-bold mb-2">
                             {{ $property->property_type ?? 'Apartment' }}
                         </span>
-                        <h1 class="text-2xl sm:text-3xl font-extrabold text-forest-900">{{ $property->title }}</h1>
-                        <p class="text-sm text-slate-600 mt-1 flex items-center gap-1.5">
-                            <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
-                                <circle cx="12" cy="11" r="2.2" />
-                            </svg>
+                        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">{{ $property->title }}</h1>
+                        <p class="text-sm text-taupe-500 mt-1 flex items-center gap-1.5">
+                            <x-icon name="map-pin" class="w-4 h-4 text-gold-600" />
                             <span>{{ $locationLabel }}</span>
                         </p>
                     </div>
 
-                    <div class="px-4 py-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-right">
-                        <div class="flex items-center gap-1.5 font-bold text-amber-900">
-                            <span class="text-amber-500 text-lg" aria-hidden="true">★</span>
+                    <div class="px-4 py-2.5 rounded-2xl bg-gold-50 border border-gold-200 text-right">
+                        <div class="flex items-center gap-1.5 font-bold text-charcoal-900">
+                            <x-icon name="star" class="w-4 h-4 text-gold-500 fill-gold-400" />
                             <span>{{ $avg > 0 ? number_format($avg, 1) : 'New' }}</span>
-                            <span class="text-xs font-normal text-amber-800">({{ $totalReviews }} {{ Str::plural('review', $totalReviews) }})</span>
+                            <span class="text-xs font-medium text-taupe-500">({{ $totalReviews }} {{ Str::plural('review', $totalReviews) }})</span>
                         </div>
                     </div>
                 </div>
 
                 {{-- Capacity Metrics --}}
-                <dl class="grid grid-cols-3 gap-2 sm:gap-4 pt-4 border-t border-slate-100">
-                    <div class="p-2.5 sm:p-3.5 rounded-xl bg-ivory-100 min-w-0">
-                        <dt class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Monthly Rate</dt>
-                        <dd class="text-sm sm:text-lg font-bold font-mono text-forest-900 mt-0.5 truncate">₱{{ number_format($property->price, 0) }}</dd>
+                <dl class="grid grid-cols-3 gap-2.5 sm:gap-4 pt-4 border-t border-beige-100">
+                    <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
+                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Monthly Rate</dt>
+                        <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">₱{{ number_format($property->price, 0) }}</dd>
                     </div>
-                    <div class="p-2.5 sm:p-3.5 rounded-xl bg-ivory-100 min-w-0">
-                        <dt class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Capacity</dt>
-                        <dd class="text-sm sm:text-lg font-bold font-mono text-forest-900 mt-0.5 truncate">{{ $property->capacity ?? 1 }} {{ Str::plural('guest', $property->capacity ?? 1) }}</dd>
+                    <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
+                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Capacity</dt>
+                        <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">{{ $property->capacity ?? 1 }} {{ Str::plural('guest', $property->capacity ?? 1) }}</dd>
                     </div>
-                    <div class="p-2.5 sm:p-3.5 rounded-xl bg-ivory-100 min-w-0">
-                        <dt class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Open Units</dt>
-                        <dd class="text-xs sm:text-lg font-bold font-mono text-forest-900 mt-0.5 truncate">{{ $isGuest ? 'Members 🔒' : (($property->available_rooms ?? 0) . ' open') }}</dd>
+                    <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
+                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Open Units</dt>
+                        <dd class="text-xs sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate flex items-center gap-1">
+                            @if($isGuest)
+                                <x-icon name="lock" class="w-3.5 h-3.5 text-gold-600" />
+                                <span>Members</span>
+                            @else
+                                <span>{{ ($property->available_rooms ?? 0) . ' open' }}</span>
+                            @endif
+                        </dd>
                     </div>
                 </dl>
 
                 <div class="space-y-2 pt-2">
-                    <h2 class="text-lg font-bold text-forest-900">About this stay</h2>
-                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed {{ $isGuest ? 'qs-teaser-fade' : '' }}">
+                    <h2 class="font-display text-lg font-bold text-charcoal-900">About this stay</h2>
+                    <p class="text-sm sm:text-base text-charcoal-700 leading-relaxed {{ $isGuest ? 'qs-teaser-fade' : '' }}">
                         {{ $isGuest
                             ? Str::limit($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.', 165)
                             : ($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.') }}
@@ -177,13 +190,11 @@
 
                 @if(count($visibleAmenities) > 0)
                     <div class="space-y-3 pt-2">
-                        <h2 class="text-lg font-bold text-forest-900">{{ $isGuest ? 'Included Amenities (Preview)' : 'Included Amenities' }}</h2>
+                        <h2 class="font-display text-lg font-bold text-charcoal-900">{{ $isGuest ? 'Included Amenities (Preview)' : 'Included Amenities' }}</h2>
                         <ul class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                             @foreach($visibleAmenities as $item)
-                                <li class="flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl bg-ivory-100 border border-ivory-200 text-xs sm:text-sm font-medium text-forest-900 transition hover:-translate-y-0.5 hover:border-forest-300">
-                                    <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                                    </svg>
+                                <li class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-ivory-100 border border-beige-200 text-xs sm:text-sm font-medium text-charcoal-900 transition hover:border-gold-400">
+                                    <x-icon name="check" class="w-4 h-4 text-success-600" />
                                     <span>{{ $item }}</span>
                                 </li>
                             @endforeach
@@ -193,8 +204,9 @@
                                         data-open-dialog="guestAuthModal"
                                         data-dialog-title="Unlock all amenities"
                                         data-dialog-subtitle="Sign in to view all {{ count($amenities) }} included amenities and full unit specs."
-                                        class="w-full h-full flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-forest-50 border border-dashed border-slate-300 text-xs font-semibold text-forest-800 transition active:scale-95">
-                                        <span>+{{ $lockedAmenitiesCount }} more 🔒</span>
+                                        class="w-full h-full flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-dashed border-gold-400 text-xs font-semibold text-charcoal-900 transition">
+                                        <x-icon name="lock" class="w-3.5 h-3.5 text-gold-600" />
+                                        <span>+{{ $lockedAmenitiesCount }} more</span>
                                     </button>
                                 </li>
                             @endif
@@ -203,33 +215,39 @@
                 @endif
 
                 @if($isGuest)
-                    <div class="p-5 rounded-2xl bg-ivory-100 border border-dashed border-forest-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="p-5 rounded-2xl bg-cream-100 border border-dashed border-gold-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <div class="text-xs font-bold uppercase tracking-wider text-forest-700">Members-Only Details 🔒</div>
-                            <h2 class="text-base font-bold text-forest-900 mt-0.5">House Rules, Exact Address & Housemate Roster</h2>
-                            <p class="text-xs text-slate-600 mt-1">For resident privacy and host safety, full lease terms and current roommate profiles require sign-in.</p>
+                            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold-700">
+                                <x-icon name="lock" class="w-3.5 h-3.5" />
+                                <span>Members-Only Details</span>
+                            </div>
+                            <h2 class="text-base font-bold text-charcoal-900 mt-1">House Rules, Exact Address &amp; Housemate Roster</h2>
+                            <p class="text-xs text-taupe-600 mt-1">For resident privacy and host safety, full lease terms and current roommate profiles require sign-in.</p>
                         </div>
-                        <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold shrink-0 text-center transition active:scale-95">
+                        <a href="{{ route('login') }}" class="qs-btn-gold px-5 py-2.5 rounded-full text-xs shrink-0 text-center">
                             Sign In to View
                         </a>
                     </div>
                 @else
                     @if(!empty($property->rules))
-                        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">
-                            <h2 class="text-sm font-bold text-amber-950">House Rules & Lease Terms</h2>
-                            <p class="text-sm text-amber-900">{{ $property->rules }}</p>
+                        <div class="p-4 rounded-2xl bg-gold-50/70 border border-gold-200 space-y-1">
+                            <h2 class="text-sm font-bold text-charcoal-900 flex items-center gap-1.5">
+                                <x-icon name="file-text" class="w-4 h-4 text-gold-600" />
+                                <span>House Rules &amp; Lease Terms</span>
+                            </h2>
+                            <p class="text-sm text-charcoal-800">{{ $property->rules }}</p>
                         </div>
                     @endif
 
                     @if($property->roommates->isNotEmpty())
                         <div class="space-y-3 pt-2">
-                            <h2 class="text-lg font-bold text-forest-900">Current Housemates</h2>
+                            <h2 class="font-display text-lg font-bold text-charcoal-900">Current Housemates</h2>
                             <div class="flex flex-wrap gap-2.5">
                                 @foreach($property->roommates as $mate)
-                                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-forest-50 border border-forest-100 text-sm">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                                        <span class="font-medium text-forest-900">{{ $mate->name }}</span>
-                                        <span class="text-xs text-forest-700">• {{ $mate->status }}</span>
+                                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-success-50 border border-success-200 text-sm">
+                                        <span class="w-2 h-2 rounded-full bg-success-600" aria-hidden="true"></span>
+                                        <span class="font-semibold text-charcoal-900">{{ $mate->name }}</span>
+                                        <span class="text-xs text-success-700">&bull; {{ $mate->status }}</span>
                                     </div>
                                 @endforeach
                             </div>
@@ -240,10 +258,13 @@
 
             {{-- Feedbacks & Reviews --}}
             <section data-reveal class="qs-card p-5 sm:p-8 space-y-6">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xl font-bold text-forest-900">Resident Reviews ({{ $totalReviews }})</h2>
+                <div class="flex items-center justify-between gap-3">
+                    <h2 class="font-display text-xl font-bold text-charcoal-900">Resident Reviews ({{ $totalReviews }})</h2>
                     @if($avg > 0)
-                        <span class="text-sm font-bold text-amber-700">{{ number_format($avg, 1) }} / 5.0 average</span>
+                        <span class="inline-flex items-center gap-1 text-sm font-bold text-charcoal-900 px-3 py-1 rounded-full bg-gold-50 border border-gold-200">
+                            <x-icon name="star" class="w-4 h-4 text-gold-500 fill-gold-400" />
+                            <span>{{ number_format($avg, 1) }} / 5.0</span>
+                        </span>
                     @endif
                 </div>
 
@@ -256,87 +277,92 @@
                             $rNameParts = preg_split('/\s+/', trim((string) ($teaserReview->user->name ?? 'Resident')));
                             $rShortName = $rNameParts[0] . (count($rNameParts) > 1 ? ' ' . mb_substr(end($rNameParts), 0, 1) . '.' : '');
                         @endphp
-                        <article class="p-4 rounded-2xl bg-ivory-100 border border-ivory-200 space-y-2">
+                        <article class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-2">
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-2.5">
-                                    <div class="w-9 h-9 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center">
+                                    <div class="w-9 h-9 rounded-full bg-charcoal-900 text-ivory-100 text-xs font-bold flex items-center justify-center">
                                         {{ $teaserReview->user?->initials ?? 'R' }}
                                     </div>
                                     <div>
-                                        <div class="font-semibold text-sm text-forest-900">{{ $rShortName }} <span class="text-xs font-normal text-slate-500">• Verified Resident</span></div>
-                                        <div class="text-xs text-slate-500">Preview excerpt</div>
+                                        <div class="font-semibold text-sm text-charcoal-900">{{ $rShortName }} <span class="text-xs font-normal text-taupe-500">&bull; Verified Resident</span></div>
+                                        <div class="text-xs text-taupe-500">Preview excerpt</div>
                                     </div>
                                 </div>
-                                <div class="text-amber-500 text-sm font-bold" aria-label="{{ $teaserReview->rating }} out of 5 stars">
+                                <div class="flex items-center gap-0.5 text-gold-500" aria-label="{{ $teaserReview->rating }} out of 5 stars">
                                     @for($i = 1; $i <= 5; $i++)
-                                        <span>{{ $i <= $teaserReview->rating ? '★' : '☆' }}</span>
+                                        <x-icon name="star" class="w-4 h-4 {{ $i <= $teaserReview->rating ? 'text-gold-500 fill-gold-400' : 'text-beige-300' }}" />
                                     @endfor
                                 </div>
                             </div>
-                            <p class="text-sm text-slate-700 leading-relaxed">{{ Str::limit($teaserReview->comment, 100) }}</p>
+                            <p class="text-sm text-charcoal-700 leading-relaxed">{{ Str::limit($teaserReview->comment, 100) }}</p>
                         </article>
                     @endif
 
-                    <div class="p-5 rounded-2xl bg-forest-50 border border-forest-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="p-5 rounded-2xl bg-cream-100 border border-beige-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
-                            <div class="font-bold text-sm text-forest-900">Read all {{ $totalReviews }} resident reviews & leave feedback 🔒</div>
-                            <p class="text-xs text-slate-600 mt-0.5">Sign in with a free QuickStay account to read unredacted resident experiences and submit ratings.</p>
+                            <div class="font-bold text-sm text-charcoal-900 flex items-center gap-1.5">
+                                <x-icon name="lock" class="w-4 h-4 text-gold-600" />
+                                <span>Read all {{ $totalReviews }} resident reviews &amp; leave feedback</span>
+                            </div>
+                            <p class="text-xs text-taupe-600 mt-0.5">Sign in with a free QuickStay account to read unredacted resident experiences and submit ratings.</p>
                         </div>
-                        <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold shrink-0 text-center transition active:scale-95">
+                        <a href="{{ route('login') }}" class="qs-btn-gold px-4 py-2.5 rounded-full text-xs shrink-0 text-center">
                             Sign In to Unlock Reviews
                         </a>
                     </div>
                 @else
                     <div class="space-y-4">
                         @forelse($property->feedbacks as $f)
-                            <article class="p-4 rounded-2xl bg-ivory-100 border border-ivory-200 space-y-2">
+                            <article class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-2">
                                 <div class="flex items-center justify-between gap-3">
                                     <div class="flex items-center gap-2.5">
-                                        <div class="w-9 h-9 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center">
+                                        <div class="w-9 h-9 rounded-full bg-charcoal-900 text-ivory-100 text-xs font-bold flex items-center justify-center">
                                             {{ $f->user?->initials ?? 'R' }}
                                         </div>
                                         <div>
-                                            <div class="font-semibold text-sm text-forest-900">{{ $f->user->name ?? 'Verified Resident' }}</div>
-                                            <div class="text-xs text-slate-500">{{ $f->created_at?->diffForHumans() }}</div>
+                                            <div class="font-semibold text-sm text-charcoal-900">{{ $f->user->name ?? 'Verified Resident' }}</div>
+                                            <div class="text-xs text-taupe-500">{{ $f->created_at?->diffForHumans() }}</div>
                                         </div>
                                     </div>
-                                    <div class="text-amber-500 text-sm font-bold" aria-label="{{ $f->rating }} out of 5 stars">
+                                    <div class="flex items-center gap-0.5" aria-label="{{ $f->rating }} out of 5 stars">
                                         @for($i = 1; $i <= 5; $i++)
-                                            <span>{{ $i <= $f->rating ? '★' : '☆' }}</span>
+                                            <x-icon name="star" class="w-4 h-4 {{ $i <= $f->rating ? 'text-gold-500 fill-gold-400' : 'text-beige-300' }}" />
                                         @endfor
                                     </div>
                                 </div>
-                                <p class="text-sm text-slate-700 leading-relaxed">{{ $f->comment }}</p>
+                                <p class="text-sm text-charcoal-700 leading-relaxed">{{ $f->comment }}</p>
                             </article>
                         @empty
-                            <p class="text-sm text-slate-500 italic">No resident feedback posted yet. Be the first to share your experience!</p>
+                            <p class="text-sm text-taupe-500 italic">No resident feedback posted yet. Be the first to share your experience!</p>
                         @endforelse
                     </div>
 
-                    <div class="pt-6 border-t border-slate-200">
-                        <h3 class="text-lg font-bold text-forest-900 mb-3">Leave Feedback</h3>
+                    <div class="pt-6 border-t border-beige-200">
+                        <h3 class="font-display text-lg font-bold text-charcoal-900 mb-3">Leave Feedback</h3>
                         <form action="{{ route('property.feedback.store', $property->id) }}" method="POST" class="space-y-4">
                             @csrf
                             <fieldset>
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <legend class="block text-sm font-semibold text-forest-900">Your Rating</legend>
-                                    <span data-rating-mood class="text-xs font-semibold text-amber-700"></span>
+                                    <legend class="block text-sm font-semibold text-charcoal-900">Your Rating</legend>
+                                    <span data-rating-mood class="text-xs font-semibold text-gold-700"></span>
                                 </div>
                                 <div class="qs-stars-input">
                                     @for($i = 5; $i >= 1; $i--)
                                         <input type="radio" id="star-{{ $i }}" name="rating" value="{{ $i }}" required>
-                                        <label for="star-{{ $i }}" aria-label="{{ $i }} {{ Str::plural('star', $i) }}">★</label>
+                                        <label for="star-{{ $i }}" aria-label="{{ $i }} {{ Str::plural('star', $i) }}">
+                                            <x-icon name="star" class="w-6 h-6" />
+                                        </label>
                                     @endfor
                                 </div>
                             </fieldset>
 
                             <div>
-                                <label for="feedback-comment" class="block text-sm font-semibold text-forest-900 mb-1.5">Your Review</label>
+                                <label for="feedback-comment" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Your Review</label>
                                 <textarea id="feedback-comment" name="comment" rows="3" required placeholder="Share what stood out about the space, Wi-Fi, and host..."
-                                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"></textarea>
+                                    class="w-full rounded-xl border border-beige-200 bg-white px-4 py-3 text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"></textarea>
                             </div>
 
-                            <button type="submit" class="qs-shine px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[44px] active:scale-95">
+                            <button type="submit" class="qs-shine qs-btn-gold px-6 py-2.5 rounded-full text-sm shadow-sm min-h-[44px]">
                                 Submit Feedback
                             </button>
                         </form>
@@ -345,45 +371,46 @@
             </section>
         </div>
 
-        {{-- Right Sticky Booking & Host Card (Desktop Sticky, Inline on Mobile) --}}
+        {{-- Right Sticky Booking & Host Sidebar --}}
         <aside id="stayBookingCard" data-reveal class="lg:col-span-4 space-y-6 lg:sticky lg:top-24 min-w-0">
             <div class="qs-card p-6 space-y-5">
-                <div class="flex items-baseline justify-between border-b border-slate-100 pb-4">
+                <div class="flex items-baseline justify-between border-b border-beige-100 pb-4">
                     <div>
-                        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Monthly Rent</div>
-                        <div class="text-3xl font-extrabold font-mono text-forest-900">₱{{ number_format($property->price, 0) }}</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Monthly Rent</div>
+                        <div class="text-3xl font-extrabold font-mono text-charcoal-900">₱{{ number_format($property->price, 0) }}</div>
                     </div>
                     <x-status-badge :type="$property->status" />
                 </div>
 
                 {{-- Interactive Move-In Cashout Estimator --}}
                 <div x-data="{ term: 2, utils: false, base: {{ (int) round($property->price) }} }"
-                     class="p-3.5 rounded-2xl bg-ivory-100 border border-ivory-200 space-y-3">
+                     class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Move-In Estimator</span>
-                        <span class="font-mono text-sm font-extrabold text-forest-900" x-text="'₱' + (base * term + (utils ? 1500 : 0)).toLocaleString()"></span>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Move-In Estimator</span>
+                        <span class="font-mono text-sm font-extrabold text-charcoal-900" x-text="'₱' + (base * term + (utils ? 1500 : 0)).toLocaleString()"></span>
                     </div>
                     <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
-                        <button type="button" @click="term = 1" :class="term === 1 ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-800 border-slate-200 hover:bg-forest-50'" class="px-2 py-1.5 rounded-lg border transition active:scale-95">1 Adv</button>
-                        <button type="button" @click="term = 2" :class="term === 2 ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-800 border-slate-200 hover:bg-forest-50'" class="px-2 py-1.5 rounded-lg border transition active:scale-95">1 Adv + 1 Dep</button>
-                        <button type="button" @click="term = 3" :class="term === 3 ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-800 border-slate-200 hover:bg-forest-50'" class="px-2 py-1.5 rounded-lg border transition active:scale-95">1 Adv + 2 Dep</button>
+                        <button type="button" @click="term = 1" :class="term === 1 ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100'" class="px-2 py-1.5 rounded-lg border transition active:scale-95">1 Adv</button>
+                        <button type="button" @click="term = 2" :class="term === 2 ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100'" class="px-2 py-1.5 rounded-lg border transition active:scale-95">1 Adv + 1 Dep</button>
+                        <button type="button" @click="term = 3" :class="term === 3 ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100'" class="px-2 py-1.5 rounded-lg border transition active:scale-95">1 Adv + 2 Dep</button>
                     </div>
-                    <label class="flex items-center justify-between gap-2 text-xs text-slate-700 cursor-pointer pt-0.5">
-                        <span>Est. water & electricity share</span>
-                        <input type="checkbox" x-model="utils" class="rounded border-slate-300 text-forest-700 focus:ring-forest-600">
+                    <label class="flex items-center justify-between gap-2 text-xs text-charcoal-700 cursor-pointer pt-0.5">
+                        <span>Est. water &amp; electricity share</span>
+                        <input type="checkbox" x-model="utils" class="rounded border-beige-300 text-gold-600 focus:ring-gold-500">
                     </label>
                 </div>
 
                 {{-- Host Summary --}}
-                <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-ivory-100 border border-ivory-200">
-                    <div class="w-11 h-11 rounded-full bg-forest-800 text-white font-bold flex items-center justify-center shrink-0">
+                <div class="flex items-center gap-3 p-3.5 rounded-2xl bg-ivory-100 border border-beige-200">
+                    <div class="w-11 h-11 rounded-full bg-charcoal-900 text-gold-400 font-bold flex items-center justify-center shrink-0">
                         {{ $property->owner?->initials ?? 'H' }}
                     </div>
                     <div class="min-w-0">
-                        <div class="font-bold text-sm text-forest-900 truncate">{{ $ownerDisplayName }}</div>
-                        <div class="text-xs text-forest-700 flex items-center gap-1">
+                        <div class="font-bold text-sm text-charcoal-900 truncate">{{ $ownerDisplayName }}</div>
+                        <div class="text-xs flex items-center gap-1 {{ $property->owner?->is_verified ? 'text-success-700 font-semibold' : 'text-taupe-500' }}">
                             @if($property->owner?->is_verified)
-                                <span>✓ ID-Verified Host</span>
+                                <x-icon name="shield-check" class="w-3.5 h-3.5 text-success-600" />
+                                <span>ID-Verified Host</span>
                             @else
                                 <span>Registered Host</span>
                             @endif
@@ -394,50 +421,53 @@
                 @auth
                     @if(auth()->user()->role === 'renter')
                         <a href="{{ route('renter.messages.chat', $property->id) }}"
-                           class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                            </svg>
+                           class="qs-shine qs-btn-dark w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center gap-2 shadow-sm">
+                            <x-icon name="message-circle" class="w-4 h-4 text-gold-400" />
                             <span>Message Owner Directly</span>
                         </a>
 
-                        <form action="{{ route('renter.inquiries.store', $property->id) }}" method="POST" class="space-y-3 pt-3 border-t border-slate-100">
+                        <form action="{{ route('renter.inquiries.store', $property->id) }}" method="POST" class="space-y-3 pt-3 border-t border-beige-100">
                             @csrf
-                            <label for="sidebar-inquiry" class="block text-sm font-semibold text-forest-900">Send Viewing Inquiry</label>
+                            <label for="sidebar-inquiry" class="block text-sm font-semibold text-charcoal-900">Send Viewing Inquiry</label>
                             <textarea id="sidebar-inquiry" name="message" rows="3" required placeholder="Share your target move-in date or questions..."
-                                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"></textarea>
-                            <button type="submit" class="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-ivory-200 hover:bg-forest-100 text-forest-900 text-sm font-semibold transition active:scale-95">
-                                Send Booking Inquiry
+                                class="w-full rounded-xl border border-beige-200 bg-white px-3.5 py-2.5 text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"></textarea>
+                            <button type="submit" class="qs-shine qs-btn-gold w-full min-h-[44px] px-4 py-2.5 rounded-full text-sm flex items-center justify-center gap-2">
+                                <x-icon name="send" class="w-4 h-4" />
+                                <span>Send Booking Inquiry</span>
                             </button>
                         </form>
                     @elseif(auth()->user()->role === 'owner' && auth()->id() === $property->owner_id)
                         <div class="space-y-2.5 pt-2">
-                            <a href="{{ route('owner.properties.edit', $property->id) }}" class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition active:scale-95">
-                                Edit This Listing
+                            <a href="{{ route('owner.properties.edit', $property->id) }}" class="qs-shine qs-btn-gold w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center gap-2 shadow-sm">
+                                <x-icon name="pencil" class="w-4 h-4" />
+                                <span>Edit This Listing</span>
                             </a>
-                            <a href="{{ route('owner.dashboard') }}" class="w-full min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-ivory-100 text-forest-900 text-sm font-semibold flex items-center justify-center transition">
+                            <a href="{{ route('owner.dashboard') }}" class="qs-btn-cream w-full min-h-[44px] px-5 py-2.5 rounded-full text-sm flex items-center justify-center">
                                 Back to Host Portfolio
                             </a>
                         </div>
                     @elseif(auth()->user()->role === 'admin')
-                        <a href="{{ route('admin.dashboard') }}" class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition active:scale-95">
+                        <a href="{{ route('admin.dashboard') }}" class="qs-shine qs-btn-gold w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center shadow-sm">
                             Open Admin Moderation
                         </a>
                     @else
-                        <a href="{{ route('dashboard') }}" class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition active:scale-95">
+                        <a href="{{ route('dashboard') }}" class="qs-shine qs-btn-gold w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center shadow-sm">
                             Open My Dashboard
                         </a>
                     @endif
                 @else
                     <div class="space-y-3 pt-2">
-                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
-                            <div class="font-semibold text-forest-900">🔒 Actions locked in Guest Mode:</div>
-                            <div>Direct host messaging, viewing inquiries, & real-time slot reservations require an account.</div>
+                        <div class="p-3.5 rounded-2xl bg-cream-100 border border-beige-200 text-xs text-taupe-600 space-y-1">
+                            <div class="font-bold text-charcoal-900 flex items-center gap-1.5">
+                                <x-icon name="lock" class="w-3.5 h-3.5 text-gold-600" />
+                                <span>Actions locked in Guest Mode</span>
+                            </div>
+                            <div>Direct host messaging, viewing inquiries, &amp; full inspection require an account.</div>
                         </div>
-                        <a href="{{ route('login') }}" class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition active:scale-95">
-                            Sign In to Inquire & Chat
+                        <a href="{{ route('login') }}" class="qs-shine qs-btn-gold w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center shadow-sm">
+                            Sign In to Inquire &amp; Chat
                         </a>
-                        <a href="{{ route('register') }}" class="w-full min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-ivory-100 text-forest-900 text-sm font-semibold flex items-center justify-center transition active:scale-95">
+                        <a href="{{ route('register') }}" class="qs-btn-cream w-full min-h-[44px] px-5 py-2.5 rounded-full text-sm flex items-center justify-center">
                             Create Free Renter Account
                         </a>
                     </div>
@@ -450,43 +480,41 @@
 @if($isGuest)
     <x-guest-auth-modal />
 @endif
+<x-image-preview-modal />
 @endsection
 
 @if($isWrapperPublic)
 @section('mobile-dock')
-    {{-- Mobile-Only Bottom Navigation + Action Dock (< md/lg) --}}
     <nav data-mobile-dock aria-label="Stay bottom navigation" class="md:hidden qs-mobile-dock flex items-center justify-between gap-2.5 px-3 py-2">
         <a href="{{ route('home') }}#listings" class="qs-dock-item px-2.5 shrink-0" aria-label="Back to stays">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+            <x-icon name="arrow-left" class="w-5 h-5" />
             <span>Stays</span>
         </a>
         <div class="min-w-0 flex-1 pl-1">
-            <div class="text-[10px] uppercase tracking-wider text-forest-200/80 font-semibold">Monthly Rate</div>
-            <div class="text-sm sm:text-base font-extrabold font-mono text-white truncate">₱{{ number_format($property->price, 0) }}<span class="text-xs font-normal text-forest-200">/mo</span></div>
+            <div class="text-[10px] uppercase tracking-wider text-taupe-500 font-bold">Monthly Rate</div>
+            <div class="text-sm font-extrabold font-mono text-charcoal-900 truncate">₱{{ number_format($property->price, 0) }}<span class="text-xs font-sans font-normal text-taupe-500">/mo</span></div>
         </div>
         @if($isGuest)
-            <a href="{{ route('login') }}" class="px-3 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold whitespace-nowrap active:scale-95 transition">
+            <a href="{{ route('login') }}" class="px-3.5 py-2 rounded-full qs-btn-dark text-xs whitespace-nowrap">
                 Sign In
             </a>
             <button type="button"
                 data-open-dialog="guestAuthModal"
                 data-dialog-title="Unlock Host Chat & Booking"
                 data-dialog-subtitle="Sign in to message {{ $ownerDisplayName }}, inspect the full gallery & rules, and reserve {{ $property->title }}."
-                class="qs-shine min-h-[40px] px-3.5 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold whitespace-nowrap active:scale-95 transition">
-                Unlock 🔒
+                class="qs-shine qs-btn-gold min-h-[40px] px-3.5 py-2 rounded-full text-xs whitespace-nowrap inline-flex items-center gap-1">
+                <x-icon name="lock" class="w-3.5 h-3.5" />
+                <span>Unlock</span>
             </button>
         @elseif(auth()->check() && auth()->user()->role === 'owner' && auth()->id() === $property->owner_id)
-            <a href="{{ route('owner.properties.edit', $property->id) }}" class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold flex items-center justify-center whitespace-nowrap active:scale-95 transition">
+            <a href="{{ route('owner.properties.edit', $property->id) }}" class="qs-shine qs-btn-gold min-h-[40px] px-4 py-2 rounded-full text-xs flex items-center justify-center whitespace-nowrap">
                 Edit Listing
             </a>
         @else
-            <a href="{{ route('dashboard') }}" class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold flex items-center justify-center whitespace-nowrap active:scale-95 transition">
+            <a href="{{ route('dashboard') }}" class="qs-shine qs-btn-gold min-h-[40px] px-4 py-2 rounded-full text-xs flex items-center justify-center whitespace-nowrap">
                 My Dashboard
             </a>
         @endif
     </nav>
 @endsection
 @endif
-

@@ -7,15 +7,18 @@
     <div class="space-y-4">
         <div class="flex items-center justify-between">
             <div>
-                <h1 class="text-2xl font-bold text-forest-900">Conversations</h1>
-                <p class="text-sm text-slate-600">Reply directly to prospective and current renters.</p>
+                <h1 class="font-display text-2xl font-extrabold text-charcoal-900">Conversations</h1>
+                <p class="text-sm text-taupe-500">Reply directly to prospective and current renters.</p>
             </div>
         </div>
 
         @if($threads->isEmpty())
-            <div class="qs-card p-10 text-center space-y-2">
-                <h2 class="text-lg font-bold text-forest-900">No messages yet</h2>
-                <p class="text-sm text-slate-600">When renters message you about a listing, their threads will appear here.</p>
+            <div class="qs-card p-10 text-center space-y-3">
+                <div class="w-12 h-12 rounded-2xl bg-cream-100 border border-beige-200 text-gold-600 flex items-center justify-center mx-auto">
+                    <x-icon name="message-circle" class="w-6 h-6" />
+                </div>
+                <h2 class="text-lg font-bold text-charcoal-900">No messages yet</h2>
+                <p class="text-sm text-taupe-500">When renters message you about a listing, their threads will appear here.</p>
             </div>
         @else
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -26,19 +29,19 @@
                             $isActive = $activeThread && $activeThread['partner_id'] === $thread['partner_id'];
                         @endphp
                         <a href="{{ route('owner.messages.index', ['user' => $thread['partner_id']]) }}"
-                           class="block p-3.5 rounded-xl transition {{ $isActive ? 'bg-forest-700 text-white shadow-sm' : 'hover:bg-ivory-100 text-forest-900' }}">
+                           class="block p-3.5 rounded-xl transition {{ $isActive ? 'bg-charcoal-900 text-ivory-100 shadow-sm' : 'hover:bg-cream-100 text-charcoal-900' }}">
                             <div class="flex items-center justify-between gap-2">
                                 <span class="font-bold text-sm truncate">{{ $thread['partner']->name }}</span>
                                 @if($thread['unread_count'] > 0 && !$isActive)
-                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-forest-950">{{ $thread['unread_count'] }}</span>
+                                    <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-gold-400 text-charcoal-900">{{ $thread['unread_count'] }}</span>
                                 @endif
                             </div>
                             @if($thread['property'])
-                                <div class="text-xs {{ $isActive ? 'text-forest-200' : 'text-forest-700' }} truncate mt-0.5">
+                                <div class="text-xs {{ $isActive ? 'text-gold-400' : 'text-gold-700' }} truncate mt-0.5">
                                     {{ $thread['property']->title }}
                                 </div>
                             @endif
-                            <p class="text-xs {{ $isActive ? 'text-forest-100/80' : 'text-slate-500' }} truncate mt-1">
+                            <p class="text-xs {{ $isActive ? 'text-ivory-200/80' : 'text-taupe-500' }} truncate mt-1">
                                 {{ $thread['last_message']->content ?? '' }}
                             </p>
                         </a>
@@ -48,20 +51,20 @@
                 {{-- Right Active Chat Window --}}
                 <section class="lg:col-span-8 qs-card overflow-hidden">
                     @if($activeThread)
-                        <div class="p-4 sm:p-5 bg-forest-950 text-white flex items-center justify-between gap-4 qs-spotlight">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-moss-600 text-white font-bold flex items-center justify-center shrink-0">
+                        <div class="p-4 sm:p-5 bg-charcoal-900 text-ivory-100 flex items-center justify-between gap-4">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 rounded-full bg-gold-500 text-charcoal-900 font-bold flex items-center justify-center shrink-0">
                                     {{ $activeThread['partner']->initials }}
                                 </div>
-                                <div>
-                                    <h2 class="font-bold text-base">{{ $activeThread['partner']->name }}</h2>
-                                    <p class="text-xs text-forest-200">
+                                <div class="min-w-0">
+                                    <h2 class="font-bold text-base text-white truncate">{{ $activeThread['partner']->name }}</h2>
+                                    <p class="text-xs text-ivory-200/80 truncate">
                                         {{ $activeThread['property'] ? $activeThread['property']->title : $activeThread['partner']->email }}
                                     </p>
                                 </div>
                             </div>
                             @if($activeThread['property'])
-                                <a href="{{ route('owner.properties.edit', $activeThread['property']->id) }}" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20">
+                                <a href="{{ route('owner.properties.edit', $activeThread['property']->id) }}" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-charcoal-800 hover:bg-charcoal-700 border border-gold-400/30 text-gold-300 shrink-0">
                                     Edit Listing
                                 </a>
                             @endif
@@ -72,19 +75,19 @@
                                 @if($msg->user_id === $ownerId)
                                     <div class="flex justify-end">
                                         <div class="max-w-[78%] space-y-1 text-right">
-                                            <div class="inline-block px-4 py-2.5 rounded-2xl rounded-br-sm bg-forest-700 text-white text-sm shadow-sm text-left">
+                                            <div class="inline-block px-4 py-2.5 rounded-2xl rounded-br-sm bg-charcoal-900 text-ivory-100 text-sm shadow-sm text-left">
                                                 {{ $msg->content }}
                                             </div>
-                                            <div class="text-[11px] text-slate-500">{{ $msg->created_at?->format('M j, g:i A') }}</div>
+                                            <div class="text-[11px] text-taupe-500">{{ $msg->created_at?->format('M j, g:i A') }}</div>
                                         </div>
                                     </div>
                                 @else
                                     <div class="flex justify-start">
                                         <div class="max-w-[78%] space-y-1">
-                                            <div class="inline-block px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-slate-200 text-forest-900 text-sm shadow-sm">
+                                            <div class="inline-block px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-beige-200 text-charcoal-900 text-sm shadow-sm">
                                                 {{ $msg->content }}
                                             </div>
-                                            <div class="text-[11px] text-slate-500">{{ $activeThread['partner']->name }} • {{ $msg->created_at?->format('M j, g:i A') }}</div>
+                                            <div class="text-[11px] text-taupe-500">{{ $activeThread['partner']->name }} &bull; {{ $msg->created_at?->format('M j, g:i A') }}</div>
                                         </div>
                                     </div>
                                 @endif
@@ -92,22 +95,22 @@
                         </div>
 
                         {{-- Owner Quick Reply Prompts --}}
-                        <div class="px-4 py-2.5 bg-white border-t border-slate-100 flex flex-wrap items-center gap-2">
+                        <div class="px-4 py-2.5 bg-white border-t border-beige-100 flex flex-wrap items-center gap-2">
                             <button type="button" data-quick-reply="Yes, slots are still available! When would you like to view the place?" data-quick-target="owner-reply-input"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-cream-100 border border-beige-200 text-xs font-medium text-charcoal-800 transition active:scale-95">
                                 Yes, available
                             </button>
-                            <button type="button" data-quick-reply="Ocular visits are open Mon–Sat, 9 AM–5 PM. Let me know your preferred slot." data-quick-target="owner-reply-input"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                            <button type="button" data-quick-reply="Ocular visits are open Mon-Sat, 9 AM-5 PM. Let me know your preferred slot." data-quick-target="owner-reply-input"
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-cream-100 border border-beige-200 text-xs font-medium text-charcoal-800 transition active:scale-95">
                                 Viewing schedule
                             </button>
                             <button type="button" data-quick-reply="Wi-Fi is included in monthly rent; water and electricity are sub-metered." data-quick-target="owner-reply-input"
-                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-cream-100 border border-beige-200 text-xs font-medium text-charcoal-800 transition active:scale-95">
                                 Utility terms
                             </button>
                         </div>
 
-                        <form method="POST" action="{{ route('owner.messages.send') }}" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5 sm:gap-3">
+                        <form method="POST" action="{{ route('owner.messages.send') }}" class="p-3 sm:p-4 bg-white border-t border-beige-200 flex items-center gap-2.5 sm:gap-3">
                             @csrf
                             <input type="hidden" name="receiver_id" value="{{ $activeThread['partner_id'] }}">
                             @if($activeThread['property'])
@@ -120,10 +123,11 @@
                                 name="content"
                                 required
                                 placeholder="Reply to {{ $activeThread['partner']->name }}..."
-                                class="min-w-0 flex-1 min-h-[46px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-300 bg-ivory-100 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
+                                class="min-w-0 flex-1 min-h-[46px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-beige-200 bg-ivory-100 text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
                             >
-                            <button type="submit" class="qs-shine shrink-0 whitespace-nowrap min-h-[46px] px-4 sm:px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
-                                Send
+                            <button type="submit" class="qs-shine qs-btn-gold shrink-0 whitespace-nowrap min-h-[46px] px-4 sm:px-6 py-2.5 rounded-full text-sm shadow-sm inline-flex items-center gap-1.5">
+                                <span>Send</span>
+                                <x-icon name="send" class="w-4 h-4" />
                             </button>
                         </form>
                     @endif

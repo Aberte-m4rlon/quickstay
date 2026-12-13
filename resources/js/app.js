@@ -74,23 +74,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Declarative modal triggers
+    // Declarative modal triggers (supports delete/confirm/inquiry/lightbox/legal dialogs)
     document.querySelectorAll('[data-open-dialog]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
             const targetId = trigger.getAttribute('data-open-dialog');
             const dialog = document.getElementById(targetId);
             if (!dialog) return;
 
-            const openDrawer = document.getElementById('mobileNavDrawer');
-            if (openDrawer && openDrawer.open && dialog !== openDrawer) {
-                openDrawer.close();
-            }
-
             dialog.removeAttribute('data-closing');
 
             const action = trigger.getAttribute('data-form-action');
             const title = trigger.getAttribute('data-dialog-title');
             const subtitle = trigger.getAttribute('data-dialog-subtitle');
+            const imageSrc = trigger.getAttribute('data-dialog-image');
 
             if (action) {
                 const form = dialog.querySelector('form');
@@ -103,6 +99,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (subtitle) {
                 const subEl = dialog.querySelector('[data-dialog-subtitle-target]');
                 if (subEl) subEl.textContent = subtitle;
+            }
+            if (imageSrc) {
+                const imgEl = dialog.querySelector('[data-dialog-image-target]');
+                if (imgEl) imgEl.setAttribute('src', imageSrc);
             }
 
             if (typeof dialog.showModal === 'function') {
@@ -120,33 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 2. Mobile drawer wiring (supports top button or bottom dock Menu button)
-    const drawer = document.getElementById('mobileNavDrawer');
-    const drawerOpenTriggers = document.querySelectorAll('#mobileDrawerOpenBtn, [data-open-drawer]');
-    const drawerCloseBtn = document.getElementById('mobileDrawerCloseBtn');
-
-    if (drawer && drawerOpenTriggers.length > 0) {
-        drawerOpenTriggers.forEach((btn) => {
-            btn.addEventListener('click', () => {
-                drawer.showModal();
-                btn.setAttribute('aria-expanded', 'true');
-            });
-        });
-        drawer.addEventListener('close', () => {
-            drawerOpenTriggers.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
-        });
-        drawer.addEventListener('click', (e) => {
-            const panel = drawer.querySelector('.qs-drawer-panel');
-            if (panel && !panel.contains(e.target)) {
-                drawer.close();
-            }
-        });
-    }
-    if (drawer && drawerCloseBtn) {
-        drawerCloseBtn.addEventListener('click', () => drawer.close());
-    }
-
-    // 3. Password reveal toggle buttons
+    // 2. Password reveal toggle buttons (swaps text label and/or eye/eye-off Lucide icons)
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const input = document.getElementById(btn.getAttribute('data-toggle-password'));
@@ -155,12 +129,20 @@ document.addEventListener('DOMContentLoaded', () => {
             input.type = showing ? 'password' : 'text';
             btn.setAttribute('aria-pressed', showing ? 'false' : 'true');
             btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+
             const label = btn.querySelector('[data-toggle-label]');
             if (label) label.textContent = showing ? 'Show' : 'Hide';
+
+            const eyeOpen = btn.querySelector('[data-eye-open]');
+            const eyeClosed = btn.querySelector('[data-eye-closed]');
+            if (eyeOpen && eyeClosed) {
+                eyeOpen.classList.toggle('hidden', !showing);
+                eyeClosed.classList.toggle('hidden', showing);
+            }
         });
     });
 
-    // 4. Sticky header scrolled state + scroll progress fallback
+    // 3. Sticky header scrolled state + scroll progress fallback
     const siteHeader = document.querySelector('[data-site-header]');
     const needsProgressFallback = !window.CSS?.supports?.('animation-timeline', 'scroll()');
     if (siteHeader || needsProgressFallback) {
@@ -186,7 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { passive: true });
     }
 
-    // 5. Scroll-triggered stagger reveal ([data-reveal])
+    // 4. Scroll-triggered stagger reveal ([data-reveal])
     const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
     if (revealEls.length > 0 && prefersMotion && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('qs-js-reveal');
@@ -245,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
         revealEls.forEach((el) => el.classList.add('is-visible'));
     }
 
-    // 6. Animated stat count-up ([data-count-to])
+    // 5. Animated stat count-up ([data-count-to])
     const countEls = Array.from(document.querySelectorAll('[data-count-to]'));
     if (countEls.length > 0 && prefersMotion) {
         const animateCounter = (el) => {
@@ -255,7 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
             const suffix = el.getAttribute('data-suffix') || '';
             const prefix = el.getAttribute('data-prefix') || '';
-            const duration = 850;
+            const duration = 800;
             const start = performance.now();
 
             const step = (now) => {
@@ -287,7 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 7. Mobile App Bottom Dock active section tracking
+    // 6. Mobile App Bottom Dock active section tracking
     const dockLinks = Array.from(document.querySelectorAll('[data-mobile-dock] [data-dock-section]'));
     if (dockLinks.length > 0 && 'IntersectionObserver' in window) {
         const sectionMap = new Map();
@@ -307,22 +289,27 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
                 });
             }, {
-                rootMargin: '-28% 0px -55% 0px',
+                rootMargin: '-25% 0px -55% 0px',
                 threshold: 0.01,
             });
             sectionMap.forEach((_, section) => dockObserver.observe(section));
         }
     }
 
-    // 8. Smooth photo thumbnail swap on stay detail page
+    // 7. Smooth photo thumbnail swap + lightbox sync on stay detail page
     document.querySelectorAll('[data-swap-photo]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const main = document.getElementById('mainPropertyPhoto');
+            const zoomBtn = document.querySelector('[data-main-zoom-trigger]');
             const nextSrc = btn.getAttribute('data-swap-photo');
             if (!main || !nextSrc || main.getAttribute('src') === nextSrc) return;
 
-            document.querySelectorAll('[data-swap-photo]').forEach((b) => b.classList.remove('ring-2', 'ring-forest-600'));
-            btn.classList.add('ring-2', 'ring-forest-600');
+            document.querySelectorAll('[data-swap-photo]').forEach((b) => b.classList.remove('ring-2', 'ring-gold-500'));
+            btn.classList.add('ring-2', 'ring-gold-500');
+
+            if (zoomBtn) {
+                zoomBtn.setAttribute('data-dialog-image', nextSrc);
+            }
 
             if (!prefersMotion) {
                 main.src = nextSrc;
@@ -337,7 +324,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 9. Accessible horizontal scroll-snap carousel
+    // 8. Accessible horizontal scroll-snap carousel
     document.querySelectorAll('[data-carousel]').forEach((carousel) => {
         const track = carousel.querySelector('.qs-carousel-track');
         const prevBtn = carousel.querySelector('[data-direction="previous"]');
@@ -421,7 +408,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        // Desktop pointer drag-to-scroll while preserving normal link/button clicks
         let isMouseDown = false;
         let startX = 0;
         let startScrollLeft = 0;
@@ -497,7 +483,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // 10. Non-blocking Live Toast Helper
+    // 9. Non-blocking Live Toast Helper (emoji-free clean typography)
     let toastTimer;
     function showToast(message) {
         let toast = document.getElementById('qsLiveToast');
@@ -516,7 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     window.qsToast = showToast;
 
-    // 11. Pointer Spotlight Hover Tracking (.qs-spotlight)
+    // 10. Pointer Gold Spotlight Hover Tracking (.qs-spotlight)
     if (prefersMotion && window.matchMedia('(hover: hover)').matches) {
         document.querySelectorAll('.qs-spotlight').forEach((el) => {
             el.addEventListener('pointermove', (e) => {
@@ -527,7 +513,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 12. Floating Back-to-Top Button ([data-back-to-top])
+    // 11. Floating Back-to-Top Button ([data-back-to-top])
     const backToTopBtn = document.querySelector('[data-back-to-top]');
     if (backToTopBtn) {
         let topRaf = false;
@@ -547,7 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 13. Saved / Favorite Stays Interactive Toggle (Members)
+    // 12. Saved / Favorite Stays Interactive Toggle (Members)
     const FAV_KEY = 'qs_saved_stays_v1';
     const readFavs = () => {
         try {
@@ -590,44 +576,61 @@ document.addEventListener('DOMContentLoaded', () => {
                 favs.splice(idx, 1);
                 writeFavs(favs);
                 syncFavoriteButtons();
-                showToast(`Removed from favorites`);
+                showToast('Removed from favorites');
             } else {
                 favs.push(id);
                 writeFavs(favs);
                 syncFavoriteButtons();
-                showToast(`Saved ${title} ♥`);
+                showToast(`Saved ${title} to favorites`);
             }
         });
     });
 
-    // Renter Dashboard Saved Filter Chip ([data-saved-filter])
+    // Renter Dashboard Saved Filter Chip ([data-saved-filter]) + URL ?saved=1 auto-activation
     const savedFilterBtn = document.querySelector('[data-saved-filter]');
+    const applySavedFilter = (activate, silent = false) => {
+        if (!savedFilterBtn) return;
+        savedFilterBtn.setAttribute('aria-pressed', activate ? 'true' : 'false');
+        savedFilterBtn.classList.toggle('bg-charcoal-900', activate);
+        savedFilterBtn.classList.toggle('text-ivory-100', activate);
+        savedFilterBtn.classList.toggle('border-charcoal-900', activate);
+        savedFilterBtn.classList.toggle('bg-white', !activate);
+        savedFilterBtn.classList.toggle('text-charcoal-900', !activate);
+
+        const favs = new Set(readFavs());
+        const items = document.querySelectorAll('[data-renter-property-item]');
+        let visibleCount = 0;
+        items.forEach((el) => {
+            const pid = String(el.getAttribute('data-property-id') || '');
+            const show = !activate || favs.has(pid);
+            el.classList.toggle('hidden', !show);
+            el.hidden = !show;
+            if (show) visibleCount += 1;
+        });
+
+        const emptySavedState = document.getElementById('emptySavedFilterState');
+        if (emptySavedState) {
+            emptySavedState.classList.toggle('hidden', !(activate && visibleCount === 0));
+        }
+
+        if (!silent) {
+            showToast(activate ? `Showing ${visibleCount} saved ${visibleCount === 1 ? 'stay' : 'stays'}` : 'Showing all verified stays');
+        }
+    };
+
     if (savedFilterBtn) {
         savedFilterBtn.addEventListener('click', () => {
             const isOnlySaved = savedFilterBtn.getAttribute('aria-pressed') === 'true';
-            const nextState = !isOnlySaved;
-            savedFilterBtn.setAttribute('aria-pressed', nextState ? 'true' : 'false');
-            savedFilterBtn.classList.toggle('bg-forest-800', nextState);
-            savedFilterBtn.classList.toggle('text-white', nextState);
-            savedFilterBtn.classList.toggle('border-forest-800', nextState);
-            savedFilterBtn.classList.toggle('bg-white', !nextState);
-            savedFilterBtn.classList.toggle('text-forest-800', !nextState);
-
-            const favs = new Set(readFavs());
-            const items = document.querySelectorAll('[data-renter-property-item]');
-            let visibleCount = 0;
-            items.forEach((el) => {
-                const pid = String(el.getAttribute('data-property-id') || '');
-                const show = !nextState || favs.has(pid);
-                el.classList.toggle('hidden', !show);
-                el.hidden = !show;
-                if (show) visibleCount += 1;
-            });
-            showToast(nextState ? `Showing ${visibleCount} saved ${visibleCount === 1 ? 'stay' : 'stays'}` : 'Showing all verified stays');
+            applySavedFilter(!isOnlySaved, false);
         });
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('saved') === '1') {
+            applySavedFilter(true, true);
+            document.getElementById('renterDirectorySection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
     }
 
-    // 14. Copy Link & Web Share Helper ([data-copy-link])
+    // 13. Copy Link Helper ([data-copy-link])
     document.querySelectorAll('[data-copy-link]').forEach((btn) => {
         btn.addEventListener('click', async () => {
             const url = btn.getAttribute('data-copy-link') || window.location.href;
@@ -635,7 +638,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const origLabel = labelEl ? labelEl.textContent : null;
             try {
                 await navigator.clipboard.writeText(url);
-                if (labelEl) labelEl.textContent = 'Copied!';
+                if (labelEl) labelEl.textContent = 'Copied';
                 showToast('Stay link copied to clipboard');
                 setTimeout(() => {
                     if (labelEl && origLabel) labelEl.textContent = origLabel;
@@ -646,7 +649,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 15. Instant Client-Side Filter Tabs ([data-filter-group])
+    // 14. Instant Client-Side Filter Tabs ([data-filter-group])
     document.querySelectorAll('[data-filter-group]').forEach((groupEl) => {
         const groupName = groupEl.getAttribute('data-filter-group');
         const buttons = groupEl.querySelectorAll('[data-filter-value]');
@@ -659,11 +662,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 buttons.forEach((b) => {
                     const active = b === btn;
                     b.setAttribute('aria-pressed', active ? 'true' : 'false');
-                    b.classList.toggle('bg-forest-800', active);
-                    b.classList.toggle('text-white', active);
-                    b.classList.toggle('border-forest-800', active);
+                    b.classList.toggle('bg-charcoal-900', active);
+                    b.classList.toggle('text-ivory-100', active);
+                    b.classList.toggle('border-charcoal-900', active);
                     b.classList.toggle('bg-white', !active);
-                    b.classList.toggle('text-forest-800', !active);
+                    b.classList.toggle('text-charcoal-900', !active);
                 });
 
                 let shown = 0;
@@ -676,11 +679,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
 
                 if (countTarget) countTarget.textContent = String(shown);
+                const emptyBanner = document.querySelector(`[data-filter-empty="${groupName}"]`);
+                const listContainer = document.querySelector(`[data-filter-list="${groupName}"]`);
+                if (emptyBanner) emptyBanner.classList.toggle('hidden', shown > 0);
+                if (listContainer) listContainer.classList.toggle('hidden', shown === 0);
             });
         });
     });
 
-    // 16. Interactive Chat Quick Reply Chips ([data-quick-reply])
+    // 15. Interactive Chat Quick Reply Chips ([data-quick-reply])
     document.querySelectorAll('[data-quick-reply]').forEach((chip) => {
         chip.addEventListener('click', () => {
             const targetId = chip.getAttribute('data-quick-target');
@@ -692,7 +699,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 17. Live Image & Avatar File Preview ([data-image-preview-input])
+    // 16. Live Image & Avatar File Preview ([data-image-preview-input])
     document.querySelectorAll('[data-image-preview-input]').forEach((input) => {
         input.addEventListener('change', () => {
             const file = input.files?.[0];
@@ -710,14 +717,30 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 18. Interactive Star Rating Mood Hint ([data-rating-mood])
+    // 17. Interactive Star Rating Mood Hint ([data-rating-mood])
     const ratingMood = document.querySelector('[data-rating-mood]');
     if (ratingMood) {
-        const moods = { '1': 'Needs improvement', '2': 'Fair stay', '3': 'Good overall', '4': 'Very comfortable', '5': 'Outstanding!' };
+        const moods = {
+            '1': 'Needs improvement',
+            '2': 'Fair stay',
+            '3': 'Good overall',
+            '4': 'Very comfortable',
+            '5': 'Outstanding stay',
+        };
         document.querySelectorAll('.qs-stars-input input[name="rating"]').forEach((radio) => {
             radio.addEventListener('change', () => {
                 ratingMood.textContent = moods[radio.value] || '';
             });
         });
     }
+
+    // 18. Form Submit Loading Feedback (non-destructive, prevents double-click)
+    document.querySelectorAll('form[method="POST"], form[method="post"]').forEach((form) => {
+        form.addEventListener('submit', () => {
+            const btn = form.querySelector('button[type="submit"]:not([data-no-loading])');
+            if (!btn || btn.dataset.submitted === 'true') return;
+            btn.dataset.submitted = 'true';
+            btn.classList.add('opacity-80', 'cursor-wait');
+        });
+    });
 });
