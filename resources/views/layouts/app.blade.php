@@ -22,7 +22,7 @@
             </a>
 
             <nav aria-label="Primary" class="hidden md:flex items-center gap-6 text-sm font-semibold text-forest-800">
-                <a href="{{ route('home') }}#listings" class="hover:text-forest-600 transition">Explore Stays</a>
+                <a href="{{ route('home') }}#featured-scroll" class="hover:text-forest-600 transition">Explore Stays</a>
                 <a href="{{ route('home') }}#how-it-works" class="hover:text-forest-600 transition">How It Works</a>
                 @auth
                     <a href="{{ route('dashboard') }}" class="hover:text-forest-600 transition">My Dashboard</a>
@@ -31,16 +31,16 @@
                 @endauth
             </nav>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px]">
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px] whitespace-nowrap">
                         <span>Dashboard</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl text-sm font-semibold text-forest-800 hover:bg-forest-50 transition min-h-[40px] inline-flex items-center">
+                    <a href="{{ route('login') }}" class="px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold text-forest-800 hover:bg-forest-50 transition min-h-[40px] inline-flex items-center whitespace-nowrap">
                         Sign In
                     </a>
-                    <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px] inline-flex items-center">
+                    <a href="{{ route('register') }}" class="px-3.5 sm:px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px] inline-flex items-center whitespace-nowrap">
                         Get Started
                     </a>
                 @endauth
@@ -72,7 +72,7 @@
                 </p>
             </div>
             <div class="text-sm text-forest-200/75 flex flex-wrap gap-6">
-                <a href="{{ route('home') }}#listings" class="hover:text-white transition">Browse Stays</a>
+                <a href="{{ route('home') }}#featured-scroll" class="hover:text-white transition">Browse Stays</a>
                 <a href="{{ route('login') }}" class="hover:text-white transition">Sign In</a>
                 <a href="{{ route('register') }}" class="hover:text-white transition">Create Account</a>
                 <span>© {{ date('Y') }} QuickStay</span>

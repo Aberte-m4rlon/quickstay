@@ -110,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const nextBtn = carousel.querySelector('[data-direction="next"]');
         const markersWrap = carousel.querySelector('.qs-carousel-markers');
         const statusEl = carousel.querySelector('[data-carousel-status]');
+        const counterEl = carousel.querySelector('[data-carousel-counter]');
         if (!track) return;
 
         const slides = Array.from(track.children);
@@ -137,10 +138,17 @@ document.addEventListener('DOMContentLoaded', () => {
             return slide.offsetLeft - track.offsetLeft;
         }
 
+        function updateCounter(activeIdx) {
+            if (counterEl) {
+                counterEl.textContent = `${activeIdx + 1} / ${slides.length}`;
+            }
+        }
+
         function scrollToSlide(idx) {
             const clamped = ((idx % slides.length) + slides.length) % slides.length;
             currentIndex = clamped;
             updateMarkers(clamped);
+            updateCounter(clamped);
             track.scrollTo({ left: getSlideOffset(clamped) });
         }
 
@@ -169,6 +177,56 @@ document.addEventListener('DOMContentLoaded', () => {
         prevBtn?.addEventListener('click', () => scrollToSlide(currentIndex - 1));
         nextBtn?.addEventListener('click', () => scrollToSlide(currentIndex + 1));
 
+        track.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                scrollToSlide(currentIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                scrollToSlide(currentIndex - 1);
+            }
+        });
+
+        // Desktop pointer drag-to-scroll while preserving normal link/button clicks
+        let isMouseDown = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+        let hasDragged = false;
+
+        track.addEventListener('mousedown', (e) => {
+            if (e.button !== 0 || e.target.closest('button, input, select, textarea')) return;
+            isMouseDown = true;
+            hasDragged = false;
+            startX = e.pageX;
+            startScrollLeft = track.scrollLeft;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+            if (!isMouseDown) return;
+            const delta = e.pageX - startX;
+            if (Math.abs(delta) > 6) {
+                hasDragged = true;
+                track.classList.add('is-dragging');
+                track.scrollLeft = startScrollLeft - delta;
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            if (!isMouseDown) return;
+            isMouseDown = false;
+            track.classList.remove('is-dragging');
+            if (hasDragged) {
+                setTimeout(() => { hasDragged = false; }, 60);
+            }
+        });
+
+        track.addEventListener('click', (e) => {
+            if (hasDragged) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+
         let rafPending = false;
         track.addEventListener('scroll', () => {
             if (rafPending) return;
@@ -179,6 +237,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (nearest !== currentIndex) {
                     currentIndex = nearest;
                     updateMarkers(nearest);
+                    updateCounter(nearest);
                 }
             });
         }, { passive: true });
@@ -187,6 +246,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const nearest = getNearestSlideIndex();
             currentIndex = nearest;
             updateMarkers(nearest);
+            updateCounter(nearest);
             if (statusEl) {
                 statusEl.textContent = `Slide ${nearest + 1} of ${slides.length}`;
             }

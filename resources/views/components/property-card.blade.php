@@ -1,22 +1,29 @@
-@props(['property', 'detailRoute' => null, 'showInquire' => true])
+@props(['property', 'detailRoute' => null, 'showInquire' => true, 'guestLimited' => null])
 
 @php
+    $isGuest = is_null($guestLimited) ? !auth()->check() : (bool) $guestLimited;
     $detailUrl = $detailRoute ?? (auth()->check() && auth()->user()->role === 'renter'
         ? route('renter.properties.show', $property->id)
         : route('stays.show', $property->id));
     $avg = round((float) ($property->feedbacks->avg('rating') ?? 0), 1);
     $reviewCount = $property->feedbacks->count();
-    $amenities = is_array($property->amenities) ? array_slice($property->amenities, 0, 3) : [];
+    $allAmenities = is_array($property->amenities) ? $property->amenities : [];
+    $amenityLimit = $isGuest ? 2 : 3;
+    $amenities = array_slice($allAmenities, 0, $amenityLimit);
+    $extraAmenitiesCount = max(0, count($allAmenities) - $amenityLimit);
+    $displayLocation = $isGuest
+        ? (($property->city ?: 'Metro Area') . ' • Street unlocked on login')
+        : $property->address;
 @endphp
 
-<article class="qs-card qs-card-hover overflow-hidden flex flex-col h-full">
+<article class="qs-card qs-card-hover overflow-hidden flex flex-col h-full min-w-0">
     <a href="{{ $detailUrl }}" class="block relative aspect-[16/10] bg-ivory-200 overflow-hidden group">
         <img
             src="{{ $property->display_image }}"
             alt="{{ $property->title }}"
             width="640"
             height="400"
-            loading="lazy"
+            draggable="false"
             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         >
         <div class="absolute inset-0 bg-gradient-to-t from-forest-950/60 via-transparent to-transparent pointer-events-none"></div>
@@ -43,10 +50,10 @@
         </div>
     </a>
 
-    <div class="p-5 flex-1 flex flex-col justify-between gap-4">
-        <div>
-            <div class="flex items-start justify-between gap-2">
-                <h3 class="font-bold text-lg text-forest-900 leading-snug">
+    <div class="p-5 flex-1 flex flex-col justify-between gap-4 min-w-0">
+        <div class="min-w-0">
+            <div class="flex items-start justify-between gap-2 min-w-0">
+                <h3 class="font-bold text-lg text-forest-900 leading-snug min-w-0">
                     <a href="{{ $detailUrl }}" class="hover:text-forest-600 transition-colors">
                         {{ $property->title }}
                     </a>
@@ -60,12 +67,12 @@
                 </div>
             </div>
 
-            <p class="text-sm text-slate-600 mt-1 flex items-center gap-1.5">
+            <p class="text-sm text-slate-600 mt-1 flex items-center gap-1.5 min-w-0">
                 <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
                     <circle cx="12" cy="11" r="2.2" />
                 </svg>
-                <span class="truncate">{{ $property->address }}</span>
+                <span class="truncate">{{ $displayLocation }}</span>
             </p>
 
             @if(count($amenities) > 0)
@@ -75,13 +82,18 @@
                             {{ $amenity }}
                         </li>
                     @endforeach
+                    @if($isGuest && $extraAmenitiesCount > 0)
+                        <li class="px-2.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-xs font-medium text-slate-600">
+                            +{{ $extraAmenitiesCount }} more 🔒
+                        </li>
+                    @endif
                 </ul>
             @endif
         </div>
 
         <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
             <a href="{{ $detailUrl }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-forest-900 min-h-[36px] px-2 -ml-2 rounded-lg">
-                <span>View Details</span>
+                <span>{{ $isGuest ? 'Preview Stay' : 'View Details' }}</span>
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
@@ -98,10 +110,20 @@
                 >
                     Inquire
                 </button>
-            @elseif($showInquire && !auth()->check())
-                <a href="{{ route('login') }}" class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 text-sm font-semibold transition min-h-[40px]">
-                    Sign in to Book
-                </a>
+            @elseif($isGuest)
+                <button
+                    type="button"
+                    data-open-dialog="guestAuthModal"
+                    data-dialog-title="Sign in to book or message host"
+                    data-dialog-subtitle="Create a free QuickStay account to send viewing inquiries, message the verified host directly, and unlock the exact street address for {{ $property->title }}."
+                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 text-xs font-semibold transition min-h-[38px]"
+                >
+                    <svg class="w-3.5 h-3.5 text-forest-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="5" y="11" width="14" height="10" rx="2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0v4" />
+                    </svg>
+                    <span>Book / Chat</span>
+                </button>
             @endif
         </div>
     </div>

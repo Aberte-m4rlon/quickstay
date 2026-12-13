@@ -4,9 +4,13 @@
 @section('page-title', $property->title)
 
 @php
+    $isGuest = !auth()->check();
     $avg = round((float) ($property->feedbacks->avg('rating') ?? 0), 1);
     $totalReviews = $property->feedbacks->count();
     $amenities = is_array($property->amenities) ? $property->amenities : [];
+    $visibleAmenities = $isGuest ? array_slice($amenities, 0, 3) : $amenities;
+    $lockedAmenitiesCount = $isGuest ? max(0, count($amenities) - 3) : 0;
+
     $gallery = $property->images->pluck('url')->filter()->values();
     if ($gallery->isEmpty()) {
         $gallery = collect([$property->display_image]);
@@ -14,10 +18,38 @@
         $gallery->prepend($property->display_image);
     }
     $isWrapperPublic = !(auth()->check() && auth()->user()->role === 'renter');
+
+    $ownerFullName = trim((string) ($property->owner->name ?? 'Property Owner'));
+    $ownerParts = preg_split('/\s+/', $ownerFullName);
+    $ownerDisplayName = $isGuest && count($ownerParts) > 1
+        ? $ownerParts[0] . ' ' . mb_substr(end($ownerParts), 0, 1) . '.'
+        : $ownerFullName;
+    $locationLabel = $isGuest
+        ? (($property->city ?: 'Metro Area') . ' District • Sign in to reveal exact street address')
+        : $property->address;
 @endphp
 
 @section('content')
 <div class="{{ $isWrapperPublic ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8' : '' }} space-y-8">
+    @if($isGuest)
+        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-3 text-sm text-amber-950">
+                <span class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950 font-bold text-xs uppercase tracking-wide shrink-0">
+                    Guest Preview
+                </span>
+                <span>You have limited preview access. Sign in to unlock the exact street address, full photo gallery, housemates, resident reviews, and direct owner chat.</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold transition">
+                    Sign In
+                </a>
+                <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-xs font-semibold transition">
+                    Register
+                </a>
+            </div>
+        </div>
+    @endif
+
     {{-- Breadcrumb / Back --}}
     <div class="flex flex-wrap items-center justify-between gap-3">
         <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') }}"
@@ -41,9 +73,24 @@
         </div>
         <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-4">
             @foreach($gallery->take(2) as $gIdx => $photoUrl)
-                <button type="button" data-swap-photo="{{ $photoUrl }}" class="rounded-2xl overflow-hidden border-2 border-transparent hover:border-forest-600 focus-visible:border-forest-700 aspect-[16/10] bg-ivory-200 transition text-left">
-                    <img src="{{ $photoUrl }}" alt="{{ $property->title }} photo {{ $gIdx + 1 }}" class="w-full h-full object-cover">
-                </button>
+                @if($isGuest && $gIdx > 0)
+                    <button type="button"
+                        data-open-dialog="guestAuthModal"
+                        data-dialog-title="Sign in to view full gallery"
+                        data-dialog-subtitle="Create a free QuickStay account to inspect every room photo for {{ $property->title }}."
+                        class="relative rounded-2xl overflow-hidden border-2 border-dashed border-forest-300 aspect-[16/10] bg-forest-950 text-left group">
+                        <img src="{{ $photoUrl }}" alt="" class="w-full h-full object-cover opacity-40 blur-[2px] group-hover:scale-105 transition">
+                        <span class="absolute inset-0 flex flex-col items-center justify-center p-3 text-center text-white bg-forest-950/50">
+                            <span class="px-3 py-1 rounded-full bg-white/95 text-forest-900 text-xs font-bold shadow">
+                                🔒 Sign in for full gallery
+                            </span>
+                        </span>
+                    </button>
+                @else
+                    <button type="button" data-swap-photo="{{ $photoUrl }}" class="rounded-2xl overflow-hidden border-2 border-transparent hover:border-forest-600 focus-visible:border-forest-700 aspect-[16/10] bg-ivory-200 transition text-left">
+                        <img src="{{ $photoUrl }}" alt="{{ $property->title }} photo {{ $gIdx + 1 }}" class="w-full h-full object-cover">
+                    </button>
+                @endif
             @endforeach
         </div>
     </div>
@@ -64,7 +111,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
                                 <circle cx="12" cy="11" r="2.2" />
                             </svg>
-                            <span>{{ $property->address }}</span>
+                            <span>{{ $locationLabel }}</span>
                         </p>
                     </div>
 
@@ -89,20 +136,24 @@
                     </div>
                     <div class="p-3.5 rounded-xl bg-ivory-100">
                         <dt class="text-xs font-semibold text-slate-500 uppercase">Open Units / Beds</dt>
-                        <dd class="text-lg font-bold font-mono text-forest-900 mt-0.5">{{ $property->available_rooms ?? 0 }} open</dd>
+                        <dd class="text-lg font-bold font-mono text-forest-900 mt-0.5">{{ $isGuest ? 'Members Only 🔒' : (($property->available_rooms ?? 0) . ' open') }}</dd>
                     </div>
                 </dl>
 
                 <div class="space-y-2 pt-2">
                     <h2 class="text-lg font-bold text-forest-900">About this stay</h2>
-                    <p class="text-slate-700 leading-relaxed">{{ $property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.' }}</p>
+                    <p class="text-slate-700 leading-relaxed">
+                        {{ $isGuest
+                            ? Str::limit($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.', 165)
+                            : ($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.') }}
+                    </p>
                 </div>
 
-                @if(count($amenities) > 0)
+                @if(count($visibleAmenities) > 0)
                     <div class="space-y-3 pt-2">
-                        <h2 class="text-lg font-bold text-forest-900">Included Amenities</h2>
+                        <h2 class="text-lg font-bold text-forest-900">{{ $isGuest ? 'Included Amenities (Preview)' : 'Included Amenities' }}</h2>
                         <ul class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                            @foreach($amenities as $item)
+                            @foreach($visibleAmenities as $item)
                                 <li class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-ivory-100 border border-ivory-200 text-sm font-medium text-forest-900">
                                     <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
@@ -110,30 +161,54 @@
                                     <span>{{ $item }}</span>
                                 </li>
                             @endforeach
+                            @if($isGuest && $lockedAmenitiesCount > 0)
+                                <li>
+                                    <button type="button"
+                                        data-open-dialog="guestAuthModal"
+                                        data-dialog-title="Unlock all amenities"
+                                        data-dialog-subtitle="Sign in to view all {{ count($amenities) }} included amenities and full unit specs."
+                                        class="w-full h-full flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-forest-50 border border-dashed border-slate-300 text-xs font-semibold text-forest-800 transition">
+                                        <span>+{{ $lockedAmenitiesCount }} more 🔒</span>
+                                    </button>
+                                </li>
+                            @endif
                         </ul>
                     </div>
                 @endif
 
-                @if(!empty($property->rules))
-                    <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">
-                        <h2 class="text-sm font-bold text-amber-950">House Rules & Lease Terms</h2>
-                        <p class="text-sm text-amber-900">{{ $property->rules }}</p>
-                    </div>
-                @endif
-
-                @if($property->roommates->isNotEmpty())
-                    <div class="space-y-3 pt-2">
-                        <h2 class="text-lg font-bold text-forest-900">Current Housemates</h2>
-                        <div class="flex flex-wrap gap-2.5">
-                            @foreach($property->roommates as $mate)
-                                <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-forest-50 border border-forest-100 text-sm">
-                                    <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                                    <span class="font-medium text-forest-900">{{ $mate->name }}</span>
-                                    <span class="text-xs text-forest-700">• {{ $mate->status }}</span>
-                                </div>
-                            @endforeach
+                @if($isGuest)
+                    <div class="p-5 rounded-2xl bg-ivory-100 border border-dashed border-forest-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-forest-700">Members-Only Details 🔒</div>
+                            <h2 class="text-base font-bold text-forest-900 mt-0.5">House Rules, Exact Address & Housemate Roster</h2>
+                            <p class="text-xs text-slate-600 mt-1">For resident privacy and host safety, full lease terms and current roommate profiles require sign-in.</p>
                         </div>
+                        <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold shrink-0 text-center transition">
+                            Sign In to View
+                        </a>
                     </div>
+                @else
+                    @if(!empty($property->rules))
+                        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+                            <h2 class="text-sm font-bold text-amber-950">House Rules & Lease Terms</h2>
+                            <p class="text-sm text-amber-900">{{ $property->rules }}</p>
+                        </div>
+                    @endif
+
+                    @if($property->roommates->isNotEmpty())
+                        <div class="space-y-3 pt-2">
+                            <h2 class="text-lg font-bold text-forest-900">Current Housemates</h2>
+                            <div class="flex flex-wrap gap-2.5">
+                                @foreach($property->roommates as $mate)
+                                    <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-forest-50 border border-forest-100 text-sm">
+                                        <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                                        <span class="font-medium text-forest-900">{{ $mate->name }}</span>
+                                        <span class="text-xs text-forest-700">• {{ $mate->status }}</span>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    @endif
                 @endif
             </div>
 
@@ -146,33 +221,72 @@
                     @endif
                 </div>
 
-                <div class="space-y-4">
-                    @forelse($property->feedbacks as $f)
+                @if($isGuest)
+                    @php
+                        $teaserReview = $property->feedbacks->first();
+                    @endphp
+                    @if($teaserReview)
+                        @php
+                            $rNameParts = preg_split('/\s+/', trim((string) ($teaserReview->user->name ?? 'Resident')));
+                            $rShortName = $rNameParts[0] . (count($rNameParts) > 1 ? ' ' . mb_substr(end($rNameParts), 0, 1) . '.' : '');
+                        @endphp
                         <article class="p-4 rounded-2xl bg-ivory-100 border border-ivory-200 space-y-2">
                             <div class="flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-9 h-9 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center">
-                                        {{ $f->user?->initials ?? 'R' }}
+                                        {{ $teaserReview->user?->initials ?? 'R' }}
                                     </div>
                                     <div>
-                                        <div class="font-semibold text-sm text-forest-900">{{ $f->user->name ?? 'Verified Resident' }}</div>
-                                        <div class="text-xs text-slate-500">{{ $f->created_at?->diffForHumans() }}</div>
+                                        <div class="font-semibold text-sm text-forest-900">{{ $rShortName }} <span class="text-xs font-normal text-slate-500">• Verified Resident</span></div>
+                                        <div class="text-xs text-slate-500">Preview excerpt</div>
                                     </div>
                                 </div>
-                                <div class="text-amber-500 text-sm font-bold" aria-label="{{ $f->rating }} out of 5 stars">
+                                <div class="text-amber-500 text-sm font-bold" aria-label="{{ $teaserReview->rating }} out of 5 stars">
                                     @for($i = 1; $i <= 5; $i++)
-                                        <span>{{ $i <= $f->rating ? '★' : '☆' }}</span>
+                                        <span>{{ $i <= $teaserReview->rating ? '★' : '☆' }}</span>
                                     @endfor
                                 </div>
                             </div>
-                            <p class="text-sm text-slate-700 leading-relaxed">{{ $f->comment }}</p>
+                            <p class="text-sm text-slate-700 leading-relaxed">{{ Str::limit($teaserReview->comment, 100) }}</p>
                         </article>
-                    @empty
-                        <p class="text-sm text-slate-500 italic">No resident feedback posted yet. Be the first to share your experience!</p>
-                    @endforelse
-                </div>
+                    @endif
 
-                @auth
+                    <div class="p-5 rounded-2xl bg-forest-50 border border-forest-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <div class="font-bold text-sm text-forest-900">Read all {{ $totalReviews }} resident reviews & leave feedback 🔒</div>
+                            <p class="text-xs text-slate-600 mt-0.5">Sign in with a free QuickStay account to read unredacted resident experiences and submit ratings.</p>
+                        </div>
+                        <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold shrink-0 text-center transition">
+                            Sign In to Unlock Reviews
+                        </a>
+                    </div>
+                @else
+                    <div class="space-y-4">
+                        @forelse($property->feedbacks as $f)
+                            <article class="p-4 rounded-2xl bg-ivory-100 border border-ivory-200 space-y-2">
+                                <div class="flex items-center justify-between gap-3">
+                                    <div class="flex items-center gap-2.5">
+                                        <div class="w-9 h-9 rounded-full bg-forest-700 text-white text-xs font-bold flex items-center justify-center">
+                                            {{ $f->user?->initials ?? 'R' }}
+                                        </div>
+                                        <div>
+                                            <div class="font-semibold text-sm text-forest-900">{{ $f->user->name ?? 'Verified Resident' }}</div>
+                                            <div class="text-xs text-slate-500">{{ $f->created_at?->diffForHumans() }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="text-amber-500 text-sm font-bold" aria-label="{{ $f->rating }} out of 5 stars">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <span>{{ $i <= $f->rating ? '★' : '☆' }}</span>
+                                        @endfor
+                                    </div>
+                                </div>
+                                <p class="text-sm text-slate-700 leading-relaxed">{{ $f->comment }}</p>
+                            </article>
+                        @empty
+                            <p class="text-sm text-slate-500 italic">No resident feedback posted yet. Be the first to share your experience!</p>
+                        @endforelse
+                    </div>
+
                     <div class="pt-6 border-t border-slate-200">
                         <h3 class="text-lg font-bold text-forest-900 mb-3">Leave Feedback</h3>
                         <form action="{{ route('property.feedback.store', $property->id) }}" method="POST" class="space-y-4">
@@ -198,7 +312,7 @@
                             </button>
                         </form>
                     </div>
-                @endauth
+                @endif
             </section>
         </div>
 
@@ -219,7 +333,7 @@
                         {{ $property->owner?->initials ?? 'H' }}
                     </div>
                     <div class="min-w-0">
-                        <div class="font-bold text-sm text-forest-900 truncate">{{ $property->owner->name ?? 'Property Owner' }}</div>
+                        <div class="font-bold text-sm text-forest-900 truncate">{{ $ownerDisplayName }}</div>
                         <div class="text-xs text-forest-700 flex items-center gap-1">
                             @if($property->owner?->is_verified)
                                 <span>✓ ID-Verified Host</span>
@@ -252,6 +366,10 @@
                     @endif
                 @else
                     <div class="space-y-3 pt-2">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
+                            <div class="font-semibold text-forest-900">🔒 Actions locked in Guest Mode:</div>
+                            <div>Direct host messaging, viewing inquiries, & real-time slot reservations require an account.</div>
+                        </div>
                         <a href="{{ route('login') }}" class="w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition">
                             Sign In to Inquire & Chat
                         </a>
@@ -264,6 +382,10 @@
         </aside>
     </div>
 </div>
+
+@if($isGuest)
+    <x-guest-auth-modal />
+@endif
 
 <script>
     document.querySelectorAll('[data-swap-photo]').forEach((btn) => {

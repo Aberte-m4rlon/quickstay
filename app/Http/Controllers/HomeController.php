@@ -11,17 +11,27 @@ class HomeController extends Controller
 {
     public function index(Request $request)
     {
+        $isAuthenticated = auth()->check();
+
         $query = Property::with(['owner', 'feedbacks'])
             ->where('is_verified', true);
 
         if ($search = trim((string) $request->input('search', ''))) {
             $op = \DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
-            $query->where(function ($q) use ($search, $op) {
+            $query->where(function ($q) use ($search, $op, $isAuthenticated) {
                 $q->where('title', $op, "%{$search}%")
-                  ->orWhere('address', $op, "%{$search}%")
                   ->orWhere('city', $op, "%{$search}%")
                   ->orWhere('property_type', $op, "%{$search}%");
+                if ($isAuthenticated) {
+                    $q->orWhere('address', $op, "%{$search}%");
+                }
             });
+        }
+
+        if ($city = trim((string) $request->input('city', ''))) {
+            if ($city !== 'all') {
+                $query->where('city', $city);
+            }
         }
 
         if ($type = $request->input('type')) {
@@ -36,23 +46,67 @@ class HomeController extends Controller
             }
         }
 
+        if ($isAuthenticated && ($maxPrice = $request->input('max_price'))) {
+            if (is_numeric($maxPrice) && (float) $maxPrice > 0) {
+                $query->where('price', '<=', (float) $maxPrice);
+            }
+        }
+
         $properties = $query->orderByDesc('is_featured')->latest()->get();
+
+        // Scrollable showcase always presents verified listings (or current matches when filtered)
+        $hasActiveFilter = (bool) (
+            trim((string) $request->input('search', '')) ||
+            ($request->filled('city') && $request->input('city') !== 'all') ||
+            ($request->filled('type') && $request->input('type') !== 'all') ||
+            $request->filled('status') ||
+            ($isAuthenticated && $request->filled('max_price'))
+        );
+
+        $carouselProperties = $hasActiveFilter
+            ? $properties
+            : Property::with(['owner', 'feedbacks'])
+                ->where('is_verified', true)
+                ->orderByDesc('is_featured')
+                ->latest()
+                ->get();
+
+        // Guests get a limited catalog preview slice below the scrollable showcase; members see all
+        $guestPreviewLimit = 4;
+        $visibleProperties = $isAuthenticated ? $properties : $properties->take($guestPreviewLimit);
+        $lockedPropertiesCount = $isAuthenticated ? 0 : max(0, $properties->count() - $guestPreviewLimit);
+
         $propertyTypes = Property::where('is_verified', true)->distinct()->pluck('property_type')->filter()->values();
+        $cities = Property::where('is_verified', true)->whereNotNull('city')->distinct()->orderBy('city')->pluck('city')->filter()->values();
 
         $stats = [
             'verified_stays' => Property::where('is_verified', true)->count(),
-            'cities' => Property::where('is_verified', true)->whereNotNull('city')->distinct('city')->count('city'),
+            'cities' => $cities->count(),
             'avg_rating' => round((float) (PropertyFeedback::avg('rating') ?? 4.8), 1),
             'verified_owners' => User::where('role', 'owner')->where('is_verified', true)->count(),
         ];
 
-        return view('welcome', compact('properties', 'propertyTypes', 'stats'));
+        return view('welcome', compact(
+            'properties',
+            'visibleProperties',
+            'lockedPropertiesCount',
+            'carouselProperties',
+            'propertyTypes',
+            'cities',
+            'stats',
+            'hasActiveFilter'
+        ));
     }
 
     public function show($id)
     {
         $property = Property::with(['owner', 'feedbacks.user', 'images', 'roommates'])
             ->findOrFail($id);
+
+        if (!$property->is_verified) {
+            $user = auth()->user();
+            abort_unless($user && ($user->role === 'admin' || $user->id === $property->owner_id), 404);
+        }
 
         return view('renter.show', compact('property'));
     }

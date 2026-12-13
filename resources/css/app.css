@@ -167,6 +167,21 @@ dialog.qs-drawer::backdrop {
     box-shadow: 12px 0 36px rgba(9, 26, 19, 0.35);
 }
 
+/* Horizontal Pill Scroller */
+.qs-pill-scroll {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-block: 0.25rem;
+}
+.qs-pill-scroll::-webkit-scrollbar {
+    display: none;
+}
+
 /* Horizontal Scroll Snap Carousel */
 .qs-carousel-track {
     display: flex;
@@ -174,11 +189,27 @@ dialog.qs-drawer::backdrop {
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     overscroll-behavior-x: contain;
-    scrollbar-width: none;
-    padding-block: 0.5rem;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    scrollbar-color: #B4CEBF transparent;
+    padding-block: 0.5rem 0.85rem;
+    cursor: grab;
+}
+.qs-carousel-track.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    scroll-behavior: auto;
+    user-select: none;
 }
 .qs-carousel-track::-webkit-scrollbar {
-    display: none;
+    height: 6px;
+}
+.qs-carousel-track::-webkit-scrollbar-track {
+    background: transparent;
+}
+.qs-carousel-track::-webkit-scrollbar-thumb {
+    background: #C7D7CD;
+    border-radius: 9999px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -188,19 +219,24 @@ dialog.qs-drawer::backdrop {
 }
 
 .qs-carousel-slide {
-    flex: 0 0 min(86%, 24rem);
+    flex: 0 0 min(88%, 24rem);
+    width: min(88%, 24rem);
+    max-width: 100%;
+    min-width: 0;
     scroll-snap-align: start;
 }
 
 @media (min-width: 768px) {
     .qs-carousel-slide {
         flex: 0 0 calc((100% - 1.25rem) / 2);
+        width: calc((100% - 1.25rem) / 2);
     }
 }
 
 @media (min-width: 1280px) {
     .qs-carousel-slide {
         flex: 0 0 calc((100% - 2.5rem) / 3);
+        width: calc((100% - 2.5rem) / 3);
     }
 }
 

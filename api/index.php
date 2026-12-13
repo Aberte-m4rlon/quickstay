@@ -43,7 +43,11 @@ if (getenv('VERCEL')) {
     $postgresUrl = null;
     foreach (['SUPABASE_DB_URL', 'SUPABASE_DATABASE_URL', 'DATABASE_URL', 'POSTGRES_URL', 'DB_URL'] as $envKey) {
         $candidate = getenv($envKey);
-        if (is_string($candidate) && (str_starts_with($candidate, 'postgres://') || str_starts_with($candidate, 'postgresql://'))) {
+        if (
+            is_string($candidate)
+            && (str_starts_with($candidate, 'postgres://') || str_starts_with($candidate, 'postgresql://'))
+            && !str_contains($candidate, '[YOUR-PASSWORD]')
+        ) {
             $postgresUrl = $candidate;
             break;
         }

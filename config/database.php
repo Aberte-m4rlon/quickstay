@@ -88,7 +88,11 @@ return [
             'url' => (static function () {
                 foreach (['DB_URL', 'SUPABASE_DB_URL', 'SUPABASE_DATABASE_URL', 'DATABASE_URL', 'POSTGRES_URL'] as $key) {
                     $val = env($key);
-                    if (is_string($val) && (str_starts_with($val, 'postgres://') || str_starts_with($val, 'postgresql://'))) {
+                    if (
+                        is_string($val)
+                        && (str_starts_with($val, 'postgres://') || str_starts_with($val, 'postgresql://'))
+                        && !str_contains($val, '[YOUR-PASSWORD]')
+                    ) {
                         return $val;
                     }
                 }
