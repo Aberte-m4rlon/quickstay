@@ -89,7 +89,7 @@
                     <legend class="block text-sm font-semibold text-forest-900 mb-2">Included Amenities</legend>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         @foreach($amenityOptions as $amenity)
-                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-ivory-100 text-xs font-medium text-forest-900 cursor-pointer hover:bg-forest-50">
+                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-ivory-100 text-xs font-medium text-forest-900 cursor-pointer hover:bg-forest-50 has-[:checked]:border-forest-600 has-[:checked]:bg-forest-50 transition active:scale-95">
                                 <input type="checkbox" name="amenities[]" value="{{ $amenity }}" @checked(in_array($amenity, $selectedAmenities)) class="rounded border-slate-300 text-forest-700 focus:ring-forest-600">
                                 <span>{{ $amenity }}</span>
                             </label>
@@ -108,16 +108,16 @@
                 </div>
 
                 <div class="flex flex-col sm:flex-row sm:items-center gap-4 p-4 rounded-2xl bg-ivory-100 border border-ivory-200">
-                    <img src="{{ $property->display_image }}" alt="{{ $property->title }}" class="w-28 h-20 rounded-xl object-cover border border-slate-200 shrink-0">
+                    <img id="editCoverPreview" src="{{ $property->display_image }}" alt="{{ $property->title }}" class="w-28 h-20 rounded-xl object-cover border border-slate-200 shrink-0 shadow-sm">
                     <div class="flex-1">
                         <label for="image" class="block text-sm font-semibold text-forest-900 mb-1">Replace Cover Photo (optional)</label>
-                        <input id="image" type="file" name="image" accept="image/*" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-forest-700 file:text-white">
+                        <input id="image" type="file" name="image" accept="image/*" data-image-preview-input="editCoverPreview" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-forest-700 file:text-white">
                     </div>
                 </div>
 
                 <div class="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
                     <a href="{{ route('owner.dashboard') }}" class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">Cancel</a>
-                    <button type="submit" class="px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition">
+                    <button type="submit" class="qs-shine px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
                         Update Property
                     </button>
                 </div>

@@ -6,17 +6,26 @@
 @section('content')
     <div class="space-y-6">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="qs-card p-5 border-t-4 border-amber-500">
+            <div data-reveal data-reveal-delay="0" class="qs-card qs-card-hover p-5 border-t-4 border-amber-500">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Platform Average Rating</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ number_format($avgRating ?? 0, 1) }} ★</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ number_format($avgRating ?? 0, 1) }}" data-decimals="1" data-suffix=" ★">{{ number_format($avgRating ?? 0, 1) }} ★</div>
             </div>
-            <div class="qs-card p-5 border-t-4 border-forest-700">
-                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Reviews</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $totalFeedbacks ?? 0 }}</div>
+            <div data-reveal data-reveal-delay="80" class="qs-card qs-card-hover p-5 border-t-4 border-forest-700">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Reviews (<span data-filter-count="admin-fb">{{ $feedbacks->count() }}</span> shown)</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $totalFeedbacks ?? 0 }}">{{ $totalFeedbacks ?? 0 }}</div>
             </div>
         </div>
 
-        <div tabindex="0" role="region" aria-label="User feedbacks table" class="qs-table-wrap shadow-soft">
+        @if($feedbacks->isNotEmpty())
+            <div data-filter-group="admin-fb" class="qs-pill-scroll md:overflow-visible gap-2" role="group" aria-label="Filter reviews by rating">
+                <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-forest-800 text-white border-forest-800 transition active:scale-95">All Shown</button>
+                <button type="button" data-filter-value="star-5" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">5★ Top Rated</button>
+                <button type="button" data-filter-value="star-4" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">4★ Good</button>
+                <button type="button" data-filter-value="low" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">3★ & Below</button>
+            </div>
+        @endif
+
+        <div data-reveal tabindex="0" role="region" aria-label="User feedbacks table" class="qs-table-wrap shadow-soft">
             <table class="qs-table qs-table-responsive text-sm">
                 <thead>
                     <tr>
@@ -29,7 +38,10 @@
                 </thead>
                 <tbody>
                     @forelse($feedbacks as $feedback)
-                        <tr>
+                        @php
+                            $fbTags = 'star-' . (int) $feedback->rating . ((int) $feedback->rating <= 3 ? ' low' : '');
+                        @endphp
+                        <tr data-filter-item="admin-fb" data-filter-tags="{{ $fbTags }}">
                             <th scope="row" class="font-semibold text-forest-900 text-left">
                                 {{ $feedback->user->name ?? 'Anonymous' }}
                             </th>

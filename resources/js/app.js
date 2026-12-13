@@ -115,18 +115,20 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 2. Mobile drawer wiring
+    // 2. Mobile drawer wiring (supports top button or bottom dock Menu button)
     const drawer = document.getElementById('mobileNavDrawer');
-    const drawerOpenBtn = document.getElementById('mobileDrawerOpenBtn');
+    const drawerOpenTriggers = document.querySelectorAll('#mobileDrawerOpenBtn, [data-open-drawer]');
     const drawerCloseBtn = document.getElementById('mobileDrawerCloseBtn');
 
-    if (drawer && drawerOpenBtn) {
-        drawerOpenBtn.addEventListener('click', () => {
-            drawer.showModal();
-            drawerOpenBtn.setAttribute('aria-expanded', 'true');
+    if (drawer && drawerOpenTriggers.length > 0) {
+        drawerOpenTriggers.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                drawer.showModal();
+                btn.setAttribute('aria-expanded', 'true');
+            });
         });
         drawer.addEventListener('close', () => {
-            drawerOpenBtn.setAttribute('aria-expanded', 'false');
+            drawerOpenTriggers.forEach((btn) => btn.setAttribute('aria-expanded', 'false'));
         });
         drawer.addEventListener('click', (e) => {
             const panel = drawer.querySelector('.qs-drawer-panel');
@@ -489,4 +491,226 @@ document.addEventListener('DOMContentLoaded', () => {
             }, { passive: true });
         }
     });
+
+    // 10. Non-blocking Live Toast Helper
+    let toastTimer;
+    function showToast(message) {
+        let toast = document.getElementById('qsLiveToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'qsLiveToast';
+            toast.className = 'qs-toast';
+            toast.setAttribute('role', 'status');
+            toast.setAttribute('aria-live', 'polite');
+            document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        requestAnimationFrame(() => toast.classList.add('is-shown'));
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('is-shown'), 2400);
+    }
+    window.qsToast = showToast;
+
+    // 11. Pointer Spotlight Hover Tracking (.qs-spotlight)
+    if (prefersMotion && window.matchMedia('(hover: hover)').matches) {
+        document.querySelectorAll('.qs-spotlight').forEach((el) => {
+            el.addEventListener('pointermove', (e) => {
+                const rect = el.getBoundingClientRect();
+                el.style.setProperty('--qs-mx', `${((e.clientX - rect.left) / rect.width * 100).toFixed(1)}%`);
+                el.style.setProperty('--qs-my', `${((e.clientY - rect.top) / rect.height * 100).toFixed(1)}%`);
+            }, { passive: true });
+        });
+    }
+
+    // 12. Floating Back-to-Top Button ([data-back-to-top])
+    const backToTopBtn = document.querySelector('[data-back-to-top]');
+    if (backToTopBtn) {
+        let topRaf = false;
+        const syncTopBtn = () => {
+            topRaf = false;
+            backToTopBtn.setAttribute('data-visible', (window.scrollY || 0) > 420 ? 'true' : 'false');
+        };
+        syncTopBtn();
+        window.addEventListener('scroll', () => {
+            if (!topRaf) {
+                topRaf = true;
+                requestAnimationFrame(syncTopBtn);
+            }
+        }, { passive: true });
+        backToTopBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: prefersMotion ? 'smooth' : 'auto' });
+        });
+    }
+
+    // 13. Saved / Favorite Stays Interactive Toggle (Members)
+    const FAV_KEY = 'qs_saved_stays_v1';
+    const readFavs = () => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+            return Array.isArray(parsed) ? parsed.map(String) : [];
+        } catch {
+            return [];
+        }
+    };
+    const writeFavs = (ids) => {
+        try {
+            localStorage.setItem(FAV_KEY, JSON.stringify(ids));
+        } catch {
+            // Ignore private browsing quota errors
+        }
+    };
+
+    const syncFavoriteButtons = () => {
+        const favs = new Set(readFavs());
+        document.querySelectorAll('[data-favorite-btn]').forEach((btn) => {
+            const id = String(btn.getAttribute('data-favorite-btn') || '');
+            const active = favs.has(id);
+            btn.setAttribute('data-favorited', active ? 'true' : 'false');
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        document.querySelectorAll('[data-saved-count]').forEach((badge) => {
+            badge.textContent = String(favs.size);
+        });
+    };
+    syncFavoriteButtons();
+
+    document.querySelectorAll('[data-favorite-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const id = String(btn.getAttribute('data-favorite-btn') || '');
+            const title = btn.getAttribute('data-stay-title') || 'stay';
+            if (!id) return;
+            const favs = readFavs();
+            const idx = favs.indexOf(id);
+            if (idx >= 0) {
+                favs.splice(idx, 1);
+                writeFavs(favs);
+                syncFavoriteButtons();
+                showToast(`Removed ${title} from saved stays`);
+            } else {
+                favs.push(id);
+                writeFavs(favs);
+                syncFavoriteButtons();
+                showToast(`Saved ${title} ♥`);
+            }
+        });
+    });
+
+    // Renter Dashboard Saved Filter Chip ([data-saved-filter])
+    const savedFilterBtn = document.querySelector('[data-saved-filter]');
+    if (savedFilterBtn) {
+        savedFilterBtn.addEventListener('click', () => {
+            const isOnlySaved = savedFilterBtn.getAttribute('aria-pressed') === 'true';
+            const nextState = !isOnlySaved;
+            savedFilterBtn.setAttribute('aria-pressed', nextState ? 'true' : 'false');
+            savedFilterBtn.classList.toggle('bg-forest-800', nextState);
+            savedFilterBtn.classList.toggle('text-white', nextState);
+            savedFilterBtn.classList.toggle('border-forest-800', nextState);
+            savedFilterBtn.classList.toggle('bg-white', !nextState);
+            savedFilterBtn.classList.toggle('text-forest-800', !nextState);
+
+            const favs = new Set(readFavs());
+            const items = document.querySelectorAll('[data-renter-property-item]');
+            let visibleCount = 0;
+            items.forEach((el) => {
+                const pid = String(el.getAttribute('data-property-id') || '');
+                const show = !nextState || favs.has(pid);
+                el.classList.toggle('hidden', !show);
+                if (show) visibleCount += 1;
+            });
+            showToast(nextState ? `Showing ${visibleCount} saved ${visibleCount === 1 ? 'stay' : 'stays'}` : 'Showing all verified stays');
+        });
+    }
+
+    // 14. Copy Link & Web Share Helper ([data-copy-link])
+    document.querySelectorAll('[data-copy-link]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const url = btn.getAttribute('data-copy-link') || window.location.href;
+            const labelEl = btn.querySelector('[data-copy-label]');
+            const origLabel = labelEl ? labelEl.textContent : null;
+            try {
+                await navigator.clipboard.writeText(url);
+                if (labelEl) labelEl.textContent = 'Copied!';
+                showToast('Stay link copied to clipboard');
+                setTimeout(() => {
+                    if (labelEl && origLabel) labelEl.textContent = origLabel;
+                }, 1800);
+            } catch {
+                showToast(url);
+            }
+        });
+    });
+
+    // 15. Instant Client-Side Filter Tabs ([data-filter-group])
+    document.querySelectorAll('[data-filter-group]').forEach((groupEl) => {
+        const groupName = groupEl.getAttribute('data-filter-group');
+        const buttons = groupEl.querySelectorAll('[data-filter-value]');
+        const targets = document.querySelectorAll(`[data-filter-item="${groupName}"]`);
+        const countTarget = document.querySelector(`[data-filter-count="${groupName}"]`);
+
+        buttons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const val = btn.getAttribute('data-filter-value') || 'all';
+                buttons.forEach((b) => {
+                    const active = b === btn;
+                    b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                    b.classList.toggle('bg-forest-800', active);
+                    b.classList.toggle('text-white', active);
+                    b.classList.toggle('border-forest-800', active);
+                    b.classList.toggle('bg-white', !active);
+                    b.classList.toggle('text-forest-800', !active);
+                });
+
+                let shown = 0;
+                targets.forEach((row) => {
+                    const tags = (row.getAttribute('data-filter-tags') || '').split(/\s+/);
+                    const match = val === 'all' || tags.includes(val);
+                    row.classList.toggle('hidden', !match);
+                    if (match) shown += 1;
+                });
+
+                if (countTarget) countTarget.textContent = String(shown);
+            });
+        });
+    });
+
+    // 16. Interactive Chat Quick Reply Chips ([data-quick-reply])
+    document.querySelectorAll('[data-quick-reply]').forEach((chip) => {
+        chip.addEventListener('click', () => {
+            const targetId = chip.getAttribute('data-quick-target');
+            const input = targetId ? document.getElementById(targetId) : null;
+            if (!input) return;
+            input.value = chip.getAttribute('data-quick-reply') || '';
+            input.focus();
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+    });
+
+    // 17. Live Image & Avatar File Preview ([data-image-preview-input])
+    document.querySelectorAll('[data-image-preview-input]').forEach((input) => {
+        input.addEventListener('change', () => {
+            const file = input.files?.[0];
+            if (!file) return;
+            const targetIds = (input.getAttribute('data-image-preview-input') || '').split(',').map((s) => s.trim()).filter(Boolean);
+            const url = URL.createObjectURL(file);
+            targetIds.forEach((id) => {
+                const img = document.getElementById(id);
+                if (img) {
+                    img.src = url;
+                    img.classList.remove('hidden');
+                }
+            });
+            showToast(`Preview loaded: ${file.name}`);
+        });
+    });
+
+    // 18. Interactive Star Rating Mood Hint ([data-rating-mood])
+    const ratingMood = document.querySelector('[data-rating-mood]');
+    if (ratingMood) {
+        const moods = { '1': 'Needs improvement', '2': 'Fair stay', '3': 'Good overall', '4': 'Very comfortable', '5': 'Outstanding!' };
+        document.querySelectorAll('.qs-stars-input input[name="rating"]').forEach((radio) => {
+            radio.addEventListener('change', () => {
+                ratingMood.textContent = moods[radio.value] || '';
+            });
+        });
+    }
 });

@@ -14,12 +14,28 @@
 
 @section('content')
     <div class="space-y-8">
-        {{-- Search & Multi-Facet Filter Bar --}}
-        <section class="qs-card p-5 sm:p-6">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+        {{-- Search & Interactive Multi-Facet Filter Bar --}}
+        <section data-reveal class="qs-card p-5 sm:p-6 space-y-4">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
                 <div>
-                    <h1 class="text-2xl font-bold text-forest-900">Find your next boarding stay</h1>
-                    <p class="text-sm text-slate-600">Browse {{ $properties->count() }} verified listings with live availability and direct owner chat.</p>
+                    <h1 class="text-xl sm:text-2xl font-bold text-forest-900">Find your next boarding stay</h1>
+                    <p class="text-xs sm:text-sm text-slate-600">Browse {{ $properties->count() }} verified listings with live availability and direct owner chat.</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" data-saved-filter aria-pressed="false"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-slate-200 bg-white hover:bg-rose-50 text-xs font-semibold text-forest-800 transition active:scale-95 whitespace-nowrap">
+                        <span aria-hidden="true">♥</span>
+                        <span>Saved (<span data-saved-count>0</span>)</span>
+                    </button>
+                    <a href="{{ route('renter.dashboard', ['status' => 'available']) }}"
+                        class="shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 {{ request('status') === 'available' ? 'bg-forest-800 text-white border-forest-800' : 'bg-white border-slate-200 text-forest-800 hover:bg-forest-50' }}">
+                        Available Now
+                    </a>
+                    <a href="{{ route('renter.dashboard', ['max_price' => 12000]) }}"
+                        class="shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 {{ (string) request('max_price') === '12000' ? 'bg-forest-800 text-white border-forest-800' : 'bg-white border-slate-200 text-forest-800 hover:bg-forest-50' }}">
+                        Under ₱12k
+                    </a>
                 </div>
             </div>
 
@@ -72,7 +88,7 @@
                     </div>
 
                     <div class="lg:col-span-2 flex items-end gap-2">
-                        <button type="submit" class="w-full min-h-[44px] px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition">
+                        <button type="submit" class="qs-shine w-full min-h-[44px] px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
                             Apply
                         </button>
                         @if(request()->hasAny(['search', 'type', 'status', 'max_price', 'sort']))
@@ -87,19 +103,19 @@
 
         {{-- Featured Stays Accessible Scroll-Snap Carousel --}}
         @if($featuredProperties->isNotEmpty() && !request('search'))
-            <section data-carousel aria-roledescription="carousel" aria-label="Featured verified properties" class="space-y-4">
+            <section data-carousel data-reveal aria-roledescription="carousel" aria-label="Featured verified properties" class="space-y-4">
                 <div class="flex items-center justify-between gap-4">
                     <div>
                         <h2 class="text-xl font-bold text-forest-900">Featured & Top-Rated Stays</h2>
                         <p class="text-sm text-slate-600">Handpicked verified boarding spaces with high resident ratings.</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button type="button" data-direction="previous" aria-label="Previous slide" class="w-10 h-10 rounded-full border border-slate-200 bg-white hover:bg-forest-50 text-forest-900 flex items-center justify-center shadow-sm transition">
+                        <button type="button" data-direction="previous" aria-label="Previous slide" class="w-10 h-10 rounded-full border border-slate-200 bg-white hover:bg-forest-50 text-forest-900 flex items-center justify-center shadow-sm transition active:scale-90">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                             </svg>
                         </button>
-                        <button type="button" data-direction="next" aria-label="Next slide" class="w-10 h-10 rounded-full border border-slate-200 bg-white hover:bg-forest-50 text-forest-900 flex items-center justify-center shadow-sm transition">
+                        <button type="button" data-direction="next" aria-label="Next slide" class="w-10 h-10 rounded-full border border-slate-200 bg-white hover:bg-forest-50 text-forest-900 flex items-center justify-center shadow-sm transition active:scale-90">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                             </svg>
@@ -120,7 +136,7 @@
             </section>
         @endif
 
-        {{-- All Properties Grid --}}
+        {{-- All Properties Grid (Adaptive Mobile Compact List / Desktop Bento Grid) --}}
         <section class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <h2 class="text-xl font-bold text-forest-900">All Verified Properties ({{ $properties->count() }})</h2>
@@ -135,14 +151,16 @@
                         <option value="price_desc" @selected(request('sort') === 'price_desc')>Price: High to Low</option>
                         <option value="newest" @selected(request('sort') === 'newest')>Newest</option>
                     </select>
-                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-forest-50 border border-forest-200 text-xs font-semibold text-forest-800 hover:bg-forest-100">Go</button>
+                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-forest-50 border border-forest-200 text-xs font-semibold text-forest-800 hover:bg-forest-100 active:scale-95 transition">Go</button>
                 </form>
             </div>
 
             @if($properties->isNotEmpty())
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-                    @foreach($properties as $property)
-                        <x-property-card :property="$property" />
+                <div class="qs-feed-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+                    @foreach($properties as $idx => $property)
+                        <div data-renter-property-item data-property-id="{{ $property->id }}" data-reveal data-reveal-delay="{{ ($idx % 3) * 70 }}">
+                            <x-property-card :property="$property" :adaptive="true" />
+                        </div>
                     @endforeach
                 </div>
             @else

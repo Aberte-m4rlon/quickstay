@@ -7,41 +7,41 @@
     <div class="space-y-8">
         {{-- Summary KPI Grid --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="qs-card p-5 border-t-4 border-emerald-600">
+            <div data-reveal data-reveal-delay="0" class="qs-card qs-card-hover p-5 border-t-4 border-emerald-600">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Verified Properties</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $verified ?? 0 }}</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $verified ?? 0 }}">{{ $verified ?? 0 }}</div>
                 <div class="text-xs text-emerald-700 font-medium mt-1">Live on marketplace</div>
             </div>
 
-            <div class="qs-card p-5 border-t-4 border-amber-500">
+            <div data-reveal data-reveal-delay="60" class="qs-card qs-card-hover p-5 border-t-4 border-amber-500">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Pending Approval</div>
-                <div class="text-3xl font-extrabold font-mono text-amber-800 mt-1">{{ $pending ?? 0 }}</div>
+                <div class="text-3xl font-extrabold font-mono text-amber-800 mt-1" data-count-to="{{ $pending ?? 0 }}">{{ $pending ?? 0 }}</div>
                 <div class="text-xs text-amber-700 font-medium mt-1">Awaiting review</div>
             </div>
 
-            <div class="qs-card p-5 border-t-4 border-forest-700">
+            <div data-reveal data-reveal-delay="120" class="qs-card qs-card-hover p-5 border-t-4 border-forest-700">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Registered Owners</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $owners ?? 0 }}</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $owners ?? 0 }}">{{ $owners ?? 0 }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">{{ $pendingOwners ?? 0 }} pending ID check</div>
             </div>
 
-            <div class="qs-card p-5 border-t-4 border-sky-600">
+            <div data-reveal data-reveal-delay="180" class="qs-card qs-card-hover p-5 border-t-4 border-sky-600">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Renters & Rating</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $renters ?? 0 }}</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $renters ?? 0 }}">{{ $renters ?? 0 }}</div>
                 <div class="text-xs text-amber-700 font-medium mt-1">{{ number_format($averageRating ?? 0, 1) }}★ avg ({{ $totalFeedbacks ?? 0 }} reviews)</div>
             </div>
         </div>
 
         {{-- Filter & Search Bar --}}
-        <section class="qs-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('admin.dashboard') }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition {{ !request('verification') ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
+        <section data-reveal class="qs-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="qs-pill-scroll md:flex-wrap md:overflow-visible items-center gap-2">
+                <a href="{{ route('admin.dashboard') }}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ !request('verification') ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
                     All Properties
                 </a>
-                <a href="{{ route('admin.dashboard', ['verification' => 'pending']) }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition {{ request('verification') === 'pending' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-900 border-amber-200 hover:bg-amber-50' }}">
+                <a href="{{ route('admin.dashboard', ['verification' => 'pending']) }}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'pending' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-900 border-amber-200 hover:bg-amber-50' }}">
                     Pending Review ({{ $pending ?? 0 }})
                 </a>
-                <a href="{{ route('admin.dashboard', ['verification' => 'verified']) }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition {{ request('verification') === 'verified' ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
+                <a href="{{ route('admin.dashboard', ['verification' => 'verified']) }}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'verified' ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
                     Verified ({{ $verified ?? 0 }})
                 </a>
             </div>
@@ -53,8 +53,8 @@
                     @endif
                     <label for="admin-prop-search" class="visually-hidden">Search properties</label>
                     <input id="admin-prop-search" type="search" name="search" value="{{ request('search') }}" placeholder="Search title, city, address..."
-                        class="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm text-forest-900">
-                    <button type="submit" class="min-h-[40px] px-4 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold">Search</button>
+                        class="flex-1 min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm text-forest-900">
+                    <button type="submit" class="qs-shine shrink-0 whitespace-nowrap min-h-[40px] px-4 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold active:scale-95 transition">Search</button>
                 </form>
             </search>
         </section>

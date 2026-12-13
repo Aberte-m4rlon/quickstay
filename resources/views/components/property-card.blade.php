@@ -17,18 +17,20 @@
 @endphp
 
 <article class="qs-card qs-card-hover overflow-hidden flex flex-col h-full min-w-0 {{ $adaptive ? 'qs-card-adaptive' : '' }}">
-    <a href="{{ $detailUrl }}" class="qs-card-media qs-shine block relative aspect-[16/10] bg-ivory-200 overflow-hidden group">
-        <img
-            src="{{ $property->display_image }}"
-            alt="{{ $property->title }}"
-            width="640"
-            height="400"
-            draggable="false"
-            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-        >
+    <div class="qs-card-media qs-shine block relative aspect-[16/10] bg-ivory-200 overflow-hidden group">
+        <a href="{{ $detailUrl }}" class="block w-full h-full">
+            <img
+                src="{{ $property->display_image }}"
+                alt="{{ $property->title }}"
+                width="640"
+                height="400"
+                draggable="false"
+                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            >
+        </a>
         <div class="absolute inset-0 bg-gradient-to-t from-forest-950/65 via-transparent to-transparent pointer-events-none"></div>
 
-        <div class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 flex flex-wrap items-center gap-1.5">
+        <div class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 flex flex-wrap items-center gap-1.5 pointer-events-none">
             <x-status-badge :type="$property->status" class="shadow-sm backdrop-blur-sm bg-white/95" />
             @if($property->is_verified)
                 <span class="qs-card-verified-tag inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-forest-900/90 text-white shadow-sm">
@@ -40,7 +42,36 @@
             @endif
         </div>
 
-        <div class="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3 sm:right-3 flex items-end justify-between gap-2 text-white">
+        {{-- Interactive Save Heart Control (Desktop & Carousel Wide Cards) --}}
+        @if($isGuest)
+            <button
+                type="button"
+                data-open-dialog="guestAuthModal"
+                data-dialog-title="Sign in to save favorite stays"
+                data-dialog-subtitle="Create a free QuickStay account to bookmark {{ $property->title }}, compare monthly costs, and message hosts directly."
+                aria-label="Save {{ $property->title }} (requires sign in)"
+                class="qs-heart-btn hidden md:inline-flex items-center justify-center absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-forest-800 border border-white/60 shadow-sm transition active:scale-90"
+            >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+            </button>
+        @else
+            <button
+                type="button"
+                data-favorite-btn="{{ $property->id }}"
+                data-stay-title="{{ $property->title }}"
+                aria-pressed="false"
+                aria-label="Save {{ $property->title }} to favorites"
+                class="qs-heart-btn hidden md:inline-flex items-center justify-center absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-forest-800 border border-white/60 shadow-sm transition active:scale-90"
+            >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                </svg>
+            </button>
+        @endif
+
+        <div class="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3 sm:right-3 flex items-end justify-between gap-2 text-white pointer-events-none">
             <span class="qs-card-type-pill inline-flex items-center px-2.5 py-1 rounded-lg bg-forest-950/75 backdrop-blur-md text-xs font-medium">
                 {{ $property->property_type ?? 'Apartment' }}
             </span>
@@ -48,7 +79,7 @@
                 ₱{{ number_format($property->price, 0) }}<span class="text-xs font-normal text-slate-600">/mo</span>
             </span>
         </div>
-    </a>
+    </div>
 
     <div class="qs-card-body p-5 flex-1 flex flex-col justify-between gap-4 min-w-0">
         <div class="min-w-0">

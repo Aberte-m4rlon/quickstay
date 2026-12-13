@@ -48,7 +48,7 @@
                 {{-- Right Active Chat Window --}}
                 <section class="lg:col-span-8 qs-card overflow-hidden">
                     @if($activeThread)
-                        <div class="p-4 sm:p-5 bg-forest-950 text-white flex items-center justify-between gap-4">
+                        <div class="p-4 sm:p-5 bg-forest-950 text-white flex items-center justify-between gap-4 qs-spotlight">
                             <div class="flex items-center gap-3">
                                 <div class="w-10 h-10 rounded-full bg-moss-600 text-white font-bold flex items-center justify-center shrink-0">
                                     {{ $activeThread['partner']->initials }}
@@ -67,7 +67,7 @@
                             @endif
                         </div>
 
-                        <div id="ownerChatStream" class="p-5 space-y-4 max-h-[52vh] overflow-y-auto bg-ivory-100">
+                        <div id="ownerChatStream" class="p-4 sm:p-5 space-y-4 max-h-[48vh] overflow-y-auto bg-ivory-100">
                             @foreach($activeThread['messages'] as $msg)
                                 @if($msg->user_id === $ownerId)
                                     <div class="flex justify-end">
@@ -91,6 +91,22 @@
                             @endforeach
                         </div>
 
+                        {{-- Owner Quick Reply Prompts --}}
+                        <div class="px-4 py-2.5 bg-white border-t border-slate-100 qs-pill-scroll gap-2">
+                            <button type="button" data-quick-reply="Yes, slots are still available! When would you like to view the place?" data-quick-target="owner-reply-input"
+                                class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                                Yes, available
+                            </button>
+                            <button type="button" data-quick-reply="Ocular visits are open Mon–Sat, 9 AM–5 PM. Let me know your preferred slot." data-quick-target="owner-reply-input"
+                                class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                                Viewing schedule
+                            </button>
+                            <button type="button" data-quick-reply="Wi-Fi is included in monthly rent; water and electricity are sub-metered." data-quick-target="owner-reply-input"
+                                class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                                Utility terms
+                            </button>
+                        </div>
+
                         <form method="POST" action="{{ route('owner.messages.send') }}" class="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
                             @csrf
                             <input type="hidden" name="receiver_id" value="{{ $activeThread['partner_id'] }}">
@@ -106,7 +122,7 @@
                                 placeholder="Reply to {{ $activeThread['partner']->name }}..."
                                 class="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-ivory-100 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
                             >
-                            <button type="submit" class="min-h-[46px] px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition">
+                            <button type="submit" class="qs-shine min-h-[46px] px-5 sm:px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
                                 Send
                             </button>
                         </form>

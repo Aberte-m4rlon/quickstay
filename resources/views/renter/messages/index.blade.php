@@ -27,7 +27,9 @@
             <div class="space-y-3">
                 @foreach($threads as $thread)
                     <a href="{{ route('renter.messages.chat', $thread['property']->id) }}"
-                       class="qs-card qs-card-hover p-5 flex items-center justify-between gap-4 block">
+                       data-reveal
+                       style="--stagger: {{ $loop->index % 6 }};"
+                       class="qs-card qs-card-hover qs-spotlight qs-shine p-5 flex items-center justify-between gap-4 block active:scale-[0.99] transition">
                         <div class="flex items-center gap-4 min-w-0">
                             <img src="{{ $thread['property']->display_image }}" alt="{{ $thread['property']->title }}" class="w-16 h-16 rounded-2xl object-cover shrink-0 border border-slate-200">
                             <div class="min-w-0">

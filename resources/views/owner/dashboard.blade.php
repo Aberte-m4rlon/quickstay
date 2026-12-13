@@ -24,42 +24,52 @@
 
         {{-- KPI Cards --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="qs-card p-5 border-t-4 border-emerald-600">
+            <div data-reveal data-reveal-delay="0" class="qs-card qs-card-hover p-5 border-t-4 border-emerald-600">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Available</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $available ?? 0 }}</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $available ?? 0 }}">{{ $available ?? 0 }}</div>
                 <div class="text-xs text-emerald-700 font-medium mt-1">Ready for move-in</div>
             </div>
 
-            <div class="qs-card p-5 border-t-4 border-amber-500">
+            <div data-reveal data-reveal-delay="60" class="qs-card qs-card-hover p-5 border-t-4 border-amber-500">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Partial Slots</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $partial ?? 0 }}</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $partial ?? 0 }}">{{ $partial ?? 0 }}</div>
                 <div class="text-xs text-amber-700 font-medium mt-1">Shared / room openings</div>
             </div>
 
-            <div class="qs-card p-5 border-t-4 border-rose-500">
+            <div data-reveal data-reveal-delay="120" class="qs-card qs-card-hover p-5 border-t-4 border-rose-500">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Full</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ $full ?? 0 }}</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ $full ?? 0 }}">{{ $full ?? 0 }}</div>
                 <div class="text-xs text-slate-500 font-medium mt-1">Waitlist / occupied</div>
             </div>
 
-            <div class="qs-card p-5 border-t-4 border-forest-700">
+            <div data-reveal data-reveal-delay="180" class="qs-card qs-card-hover p-5 border-t-4 border-forest-700">
                 <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Unread / Inquiries</div>
-                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1">{{ ($unreadMessages ?? 0) + ($newInquiriesCount ?? 0) }}</div>
+                <div class="text-3xl font-extrabold font-mono text-forest-900 mt-1" data-count-to="{{ ($unreadMessages ?? 0) + ($newInquiriesCount ?? 0) }}">{{ ($unreadMessages ?? 0) + ($newInquiriesCount ?? 0) }}</div>
                 <div class="text-xs text-forest-700 font-medium mt-1">{{ $unreadMessages ?? 0 }} unread chats • {{ $newInquiriesCount ?? 0 }} new inquiries</div>
             </div>
         </div>
 
-        {{-- My Properties Table --}}
-        <section class="space-y-3">
+        {{-- My Properties Table + Instant Filter Tabs --}}
+        <section data-reveal class="space-y-3">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                    <h1 class="text-xl font-bold text-forest-900">My Listed Properties ({{ $properties->count() }})</h1>
+                    <h1 class="text-xl font-bold text-forest-900">My Listed Properties (<span data-filter-count="owner-props">{{ $properties->count() }}</span>)</h1>
                     <p class="text-sm text-slate-600">Manage monthly pricing, availability slots, and listing details.</p>
                 </div>
                 <span class="text-xs font-semibold text-forest-700 bg-forest-50 border border-forest-200 px-3 py-1 rounded-full self-start sm:self-auto">
                     {{ $verifiedCount ?? 0 }} Verified on Marketplace
                 </span>
             </div>
+
+            @if($properties->isNotEmpty())
+                <div data-filter-group="owner-props" class="qs-pill-scroll md:overflow-visible gap-2" role="group" aria-label="Filter listed properties">
+                    <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-forest-800 text-white border-forest-800 transition active:scale-95">All ({{ $properties->count() }})</button>
+                    <button type="button" data-filter-value="available" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Available ({{ $available ?? 0 }})</button>
+                    <button type="button" data-filter-value="partial" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Partial ({{ $partial ?? 0 }})</button>
+                    <button type="button" data-filter-value="full" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Full ({{ $full ?? 0 }})</button>
+                    <button type="button" data-filter-value="pending" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Pending Verification</button>
+                </div>
+            @endif
 
             <div tabindex="0" role="region" aria-label="My properties table" class="qs-table-wrap shadow-soft">
                 <table class="qs-table qs-table-responsive text-sm">
@@ -78,8 +88,9 @@
                             @php
                                 $avg = round((float) ($p->feedbacks->avg('rating') ?? 0), 1);
                                 $fbCount = $p->feedbacks->count();
+                                $filterTags = strtolower($p->status) . ' ' . ($p->is_verified ? 'verified' : 'pending');
                             @endphp
-                            <tr>
+                            <tr data-filter-item="owner-props" data-filter-tags="{{ $filterTags }}">
                                 <th scope="row" class="font-normal text-left">
                                     <div class="flex items-center gap-2.5">
                                         <img src="{{ $p->display_image }}" alt="{{ $p->title }}" class="w-12 h-9 rounded-lg object-cover border border-slate-200 shrink-0">

@@ -5,14 +5,14 @@
 
 @section('content')
     <div class="space-y-6">
-        <div class="qs-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-2">
+        <div data-reveal class="qs-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="qs-pill-scroll md:flex-wrap md:overflow-visible items-center gap-2">
                 @foreach(['all' => 'All Users', 'owner' => 'Owners', 'renter' => 'Renters', 'admin' => 'Admins'] as $key => $label)
                     @php
                         $active = ($key === 'all' && !request('role')) || request('role') === $key;
                         $href = $key === 'all' ? route('admin.users') : route('admin.users', ['role' => $key]);
                     @endphp
-                    <a href="{{ $href }}" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition {{ $active ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
+                    <a href="{{ $href }}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ $active ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
                         {{ $label }} ({{ $roleCounts[$key] ?? 0 }})
                     </a>
                 @endforeach
@@ -25,8 +25,8 @@
                     @endif
                     <label for="admin-user-search" class="visually-hidden">Search users</label>
                     <input id="admin-user-search" type="search" name="search" value="{{ request('search') }}" placeholder="Search name or email..."
-                        class="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm text-forest-900">
-                    <button type="submit" class="min-h-[40px] px-4 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold">Search</button>
+                        class="flex-1 min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-300 bg-white text-sm text-forest-900">
+                    <button type="submit" class="qs-shine min-h-[40px] px-4 py-1.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold active:scale-95 transition">Search</button>
                 </form>
             </search>
         </div>

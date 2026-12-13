@@ -50,7 +50,7 @@
         </div>
     @endif
 
-    {{-- Breadcrumb / Back --}}
+    {{-- Breadcrumb / Back + Interactive Actions --}}
     <div class="flex flex-wrap items-center justify-between gap-3 qs-hero-anim" style="--qs-delay: 0ms">
         <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') }}"
            class="group inline-flex items-center gap-2 text-sm font-semibold text-forest-700 hover:text-forest-900">
@@ -60,7 +60,29 @@
             <span>Back to listings</span>
         </a>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+            <button type="button"
+                data-copy-link="{{ route('stays.show', $property->id) }}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-forest-300 text-xs font-semibold text-forest-800 shadow-sm transition active:scale-95">
+                <svg class="w-3.5 h-3.5 text-forest-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                </svg>
+                <span data-copy-label>Share</span>
+            </button>
+
+            @auth
+                <button type="button"
+                    data-favorite-btn="{{ $property->id }}"
+                    data-stay-title="{{ $property->title }}"
+                    aria-pressed="false"
+                    class="qs-heart-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-slate-200 hover:border-rose-200 text-xs font-semibold text-forest-800 shadow-sm transition active:scale-95">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                    </svg>
+                    <span>Save</span>
+                </button>
+            @endauth
+
             <x-status-badge :type="$property->status" />
             <x-status-badge :type="$property->is_verified ? 'verified' : 'pending'" />
         </div>
@@ -146,7 +168,7 @@
 
                 <div class="space-y-2 pt-2">
                     <h2 class="text-lg font-bold text-forest-900">About this stay</h2>
-                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed {{ $isGuest ? 'qs-teaser-fade' : '' }}">
                         {{ $isGuest
                             ? Str::limit($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.', 165)
                             : ($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.') }}
@@ -296,7 +318,10 @@
                         <form action="{{ route('property.feedback.store', $property->id) }}" method="POST" class="space-y-4">
                             @csrf
                             <fieldset>
-                                <legend class="block text-sm font-semibold text-forest-900 mb-1.5">Your Rating</legend>
+                                <div class="flex items-center justify-between gap-2 mb-1.5">
+                                    <legend class="block text-sm font-semibold text-forest-900">Your Rating</legend>
+                                    <span data-rating-mood class="text-xs font-semibold text-amber-700"></span>
+                                </div>
                                 <div class="qs-stars-input">
                                     @for($i = 5; $i >= 1; $i--)
                                         <input type="radio" id="star-{{ $i }}" name="rating" value="{{ $i }}" required>
@@ -329,6 +354,24 @@
                         <div class="text-3xl font-extrabold font-mono text-forest-900">₱{{ number_format($property->price, 0) }}</div>
                     </div>
                     <x-status-badge :type="$property->status" />
+                </div>
+
+                {{-- Interactive Move-In Cashout Estimator --}}
+                <div x-data="{ term: 2, utils: false, base: {{ (int) round($property->price) }} }"
+                     class="p-3.5 rounded-2xl bg-ivory-100 border border-ivory-200 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Move-In Estimator</span>
+                        <span class="font-mono text-sm font-extrabold text-forest-900" x-text="'₱' + (base * term + (utils ? 1500 : 0)).toLocaleString()"></span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
+                        <button type="button" @click="term = 1" :class="term === 1 ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-800 border-slate-200 hover:bg-forest-50'" class="px-2 py-1.5 rounded-lg border transition active:scale-95">1 Adv</button>
+                        <button type="button" @click="term = 2" :class="term === 2 ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-800 border-slate-200 hover:bg-forest-50'" class="px-2 py-1.5 rounded-lg border transition active:scale-95">1 Adv + 1 Dep</button>
+                        <button type="button" @click="term = 3" :class="term === 3 ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-800 border-slate-200 hover:bg-forest-50'" class="px-2 py-1.5 rounded-lg border transition active:scale-95">1 Adv + 2 Dep</button>
+                    </div>
+                    <label class="flex items-center justify-between gap-2 text-xs text-slate-700 cursor-pointer pt-0.5">
+                        <span>Est. water & electricity share</span>
+                        <input type="checkbox" x-model="utils" class="rounded border-slate-300 text-forest-700 focus:ring-forest-600">
+                    </label>
                 </div>
 
                 {{-- Host Summary --}}
@@ -392,27 +435,37 @@
 @endif
 @endsection
 
+@if($isWrapperPublic)
 @section('mobile-dock')
-    @if($isWrapperPublic)
-        {{-- Mobile-Only Sticky Price & Action Bar (< md/lg) --}}
-        <div class="md:hidden qs-mobile-dock flex items-center justify-between gap-3 px-4 py-2.5">
-            <div class="min-w-0">
-                <div class="text-[10px] uppercase tracking-wider text-forest-200/80 font-semibold">Monthly Rate</div>
-                <div class="text-base font-extrabold font-mono text-white">₱{{ number_format($property->price, 0) }}<span class="text-xs font-normal text-forest-200">/mo</span></div>
-            </div>
-            @if($isGuest)
-                <button type="button"
-                    data-open-dialog="guestAuthModal"
-                    data-dialog-title="Unlock Host Chat & Booking"
-                    data-dialog-subtitle="Sign in to message {{ $ownerDisplayName }}, inspect the full gallery & rules, and reserve {{ $property->title }}."
-                    class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold whitespace-nowrap active:scale-95 transition">
-                    Sign In to Unlock 🔒
-                </button>
-            @else
-                <a href="#stayBookingCard" class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold flex items-center justify-center whitespace-nowrap active:scale-95 transition">
-                    Inquire Now →
-                </a>
-            @endif
+    {{-- Mobile-Only Bottom Navigation + Action Dock (< md/lg) --}}
+    <nav data-mobile-dock aria-label="Stay bottom navigation" class="md:hidden qs-mobile-dock flex items-center justify-between gap-2.5 px-3 py-2">
+        <a href="{{ route('home') }}#listings" class="qs-dock-item px-2.5 shrink-0" aria-label="Back to stays">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>Stays</span>
+        </a>
+        <div class="min-w-0 flex-1 pl-1">
+            <div class="text-[10px] uppercase tracking-wider text-forest-200/80 font-semibold">Monthly Rate</div>
+            <div class="text-sm sm:text-base font-extrabold font-mono text-white truncate">₱{{ number_format($property->price, 0) }}<span class="text-xs font-normal text-forest-200">/mo</span></div>
         </div>
-    @endif
+        @if($isGuest)
+            <a href="{{ route('login') }}" class="px-3 py-2 rounded-xl bg-forest-800 text-white text-xs font-semibold whitespace-nowrap active:scale-95 transition">
+                Sign In
+            </a>
+            <button type="button"
+                data-open-dialog="guestAuthModal"
+                data-dialog-title="Unlock Host Chat & Booking"
+                data-dialog-subtitle="Sign in to message {{ $ownerDisplayName }}, inspect the full gallery & rules, and reserve {{ $property->title }}."
+                class="qs-shine min-h-[40px] px-3.5 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold whitespace-nowrap active:scale-95 transition">
+                Unlock 🔒
+            </button>
+        @else
+            <a href="#stayBookingCard" class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold flex items-center justify-center whitespace-nowrap active:scale-95 transition">
+                Inquire Now →
+            </a>
+        @endif
+    </nav>
 @endsection
+@endif
+

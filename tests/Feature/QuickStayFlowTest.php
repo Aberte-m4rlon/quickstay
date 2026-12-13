@@ -48,6 +48,10 @@ class QuickStayFlowTest extends TestCase
 
         $this->get("/stays/{$unverified->id}")->assertStatus(404);
 
+        // Public auth pages include bottom mobile dock navigation
+        $this->get('/login')->assertStatus(200)->assertSee('data-mobile-dock', false);
+        $this->get('/register')->assertStatus(200)->assertSee('data-mobile-dock', false);
+
         // Protected dashboards and actions stay gated behind auth
         foreach (['/renter/dashboard', '/owner/dashboard', '/admin/dashboard', '/renter/messages'] as $protected) {
             $this->get($protected)->assertRedirect('/login');
@@ -61,6 +65,7 @@ class QuickStayFlowTest extends TestCase
         $renter = User::where('email', 'renter@example.com')->firstOrFail();
         $memberResponse = $this->actingAs($renter)->get("/stays/{$verifiedWithMates->id}");
         $memberResponse->assertStatus(200);
+        $memberResponse->assertSee('data-mobile-dock', false);
         $memberResponse->assertSee('142 Leviste St, Salcedo Village, Makati City');
         $memberResponse->assertSee('Marco Santos');
         $memberResponse->assertSee('Bea Navarro');
@@ -75,6 +80,8 @@ class QuickStayFlowTest extends TestCase
         $this->actingAs($renter)
             ->get('/renter/dashboard?search=bgc')
             ->assertStatus(200)
+            ->assertSee('data-mobile-dock', false)
+            ->assertSee('data-saved-filter', false)
             ->assertSee('Uptown Parkview Sunlit Studio');
 
         $this->actingAs($renter)
@@ -90,11 +97,13 @@ class QuickStayFlowTest extends TestCase
 
         $this->actingAs($renter)
             ->get('/renter/messages')
-            ->assertStatus(200);
+            ->assertStatus(200)
+            ->assertSee('data-mobile-dock', false);
 
         $this->actingAs($renter)
             ->get("/renter/messages/chat/{$property->id}")
-            ->assertStatus(200);
+            ->assertStatus(200)
+            ->assertSee('data-quick-reply', false);
     }
 
     public function test_owner_can_access_portfolio_create_and_messages(): void
@@ -104,11 +113,14 @@ class QuickStayFlowTest extends TestCase
         $this->actingAs($owner)
             ->get('/owner/dashboard')
             ->assertStatus(200)
+            ->assertSee('data-mobile-dock', false)
+            ->assertSee('data-filter-group', false)
             ->assertSee('Uptown Parkview Sunlit Studio');
 
         $this->actingAs($owner)
             ->get('/owner/properties/create')
-            ->assertStatus(200);
+            ->assertStatus(200)
+            ->assertSee('data-mobile-dock', false);
 
         $this->actingAs($owner)
             ->get('/owner/messages')
@@ -126,7 +138,8 @@ class QuickStayFlowTest extends TestCase
         foreach (['/admin/dashboard', '/admin/users', '/admin/feedbacks', '/admin/info', '/admin/profile', '/admin/settings'] as $uri) {
             $this->actingAs($admin)
                 ->get($uri)
-                ->assertStatus(200);
+                ->assertStatus(200)
+                ->assertSee('data-mobile-dock', false);
         }
     }
 

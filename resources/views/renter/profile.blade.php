@@ -16,15 +16,18 @@
 
                 <div class="flex flex-col sm:flex-row sm:items-center gap-5 p-4 rounded-2xl bg-ivory-100 border border-ivory-200">
                     @if($user->avatar_url)
-                        <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover border-2 border-white shadow">
+                        <img id="renterAvatarPreview" src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-20 h-20 rounded-full object-cover border-2 border-white shadow">
                     @else
-                        <div class="w-20 h-20 rounded-full bg-forest-700 text-white text-2xl font-bold flex items-center justify-center shadow">
-                            {{ $user->initials }}
+                        <div class="relative shrink-0">
+                            <img id="renterAvatarPreview" src="" alt="Preview" class="hidden w-20 h-20 rounded-full object-cover border-2 border-white shadow">
+                            <div class="w-20 h-20 rounded-full bg-forest-700 text-white text-2xl font-bold flex items-center justify-center shadow">
+                                {{ $user->initials }}
+                            </div>
                         </div>
                     @endif
                     <div class="space-y-1.5">
                         <label for="profile_photo" class="block text-sm font-semibold text-forest-900">Profile Photo</label>
-                        <input id="profile_photo" type="file" name="profile_photo" accept="image/*" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-forest-700 file:text-white hover:file:bg-forest-800">
+                        <input id="profile_photo" type="file" name="profile_photo" accept="image/*" data-image-preview-input="renterAvatarPreview" class="text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-forest-700 file:text-white hover:file:bg-forest-800">
                     </div>
                 </div>
 

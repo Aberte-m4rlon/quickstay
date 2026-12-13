@@ -16,7 +16,7 @@
 
         <div class="qs-card overflow-hidden">
             {{-- Property Context Header --}}
-            <div class="p-4 sm:p-5 bg-forest-950 text-white flex items-center justify-between gap-4">
+            <div class="p-4 sm:p-5 bg-forest-950 text-white flex items-center justify-between gap-4 qs-spotlight">
                 <div class="flex items-center gap-3.5 min-w-0">
                     <img src="{{ $property->display_image }}" alt="{{ $property->title }}" class="w-12 h-12 rounded-xl object-cover border border-white/20 shrink-0">
                     <div class="min-w-0">
@@ -28,7 +28,7 @@
             </div>
 
             {{-- Message Stream --}}
-            <div id="renterChatStream" class="p-5 sm:p-6 space-y-4 max-h-[55vh] overflow-y-auto bg-ivory-100">
+            <div id="renterChatStream" class="p-4 sm:p-6 space-y-4 max-h-[50vh] overflow-y-auto bg-ivory-100">
                 @forelse($messages as $msg)
                     @if($msg->user_id === auth()->id())
                         <div class="flex justify-end">
@@ -56,6 +56,22 @@
                 @endforelse
             </div>
 
+            {{-- Interactive Quick Reply Prompt Chips --}}
+            <div class="px-4 py-2.5 bg-white border-t border-slate-100 qs-pill-scroll gap-2">
+                <button type="button" data-quick-reply="Hi {{ $owner->name }}! Is a room or slot still open this month?" data-quick-target="renter-chat-input"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                    Slot available?
+                </button>
+                <button type="button" data-quick-reply="When can I schedule an ocular viewing?" data-quick-target="renter-chat-input"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                    Schedule viewing
+                </button>
+                <button type="button" data-quick-reply="Are water, electricity, and Wi-Fi included in the rate?" data-quick-target="renter-chat-input"
+                    class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                    Utilities included?
+                </button>
+            </div>
+
             {{-- Compose Box --}}
             <form method="POST" action="{{ route('renter.messages.send') }}" class="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
                 @csrf
@@ -70,7 +86,7 @@
                     placeholder="Write a message to {{ $owner->name }}..."
                     class="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-ivory-100 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
                 >
-                <button type="submit" class="min-h-[46px] px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition">
+                <button type="submit" class="qs-shine min-h-[46px] px-5 sm:px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
                     Send
                 </button>
             </form>

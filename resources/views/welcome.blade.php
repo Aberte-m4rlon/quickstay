@@ -8,7 +8,7 @@
     @endphp
 
     {{-- Adaptive Hero: Rounded Mobile App Sheet (< md) vs Desktop Split Editorial Bento (>= md) --}}
-    <section class="relative overflow-hidden bg-forest-950 text-white rounded-b-[2rem] md:rounded-none shadow-elevated md:shadow-none">
+    <section class="relative overflow-hidden bg-forest-950 text-white rounded-b-[2rem] md:rounded-none shadow-elevated md:shadow-none qs-spotlight">
         {{-- Ambient Motion Orbs + Desktop Architectural Grid --}}
         <div class="absolute inset-0 pointer-events-none">
             <div class="hidden md:block absolute inset-0 qs-hero-grid-bg opacity-35"></div>
@@ -357,7 +357,7 @@
             </div>
 
             @if($isGuest)
-                <div data-reveal="scale" class="mt-8 rounded-3xl bg-forest-950 text-white p-6 sm:p-8 shadow-elevated flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden">
+                <div data-reveal="scale" class="mt-8 rounded-3xl bg-forest-950 text-white p-6 sm:p-8 shadow-elevated flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative overflow-hidden qs-spotlight">
                     <div class="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-moss-500/20 blur-2xl pointer-events-none"></div>
                     <div class="space-y-2 max-w-2xl relative">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest-900 border border-forest-700 text-xs font-semibold text-moss-400">
@@ -395,8 +395,8 @@
         @endif
     </section>
 
-    {{-- Adaptive "How It Works": Mobile Horizontal Swipe Steps (< md) vs Desktop Connected Timeline (>= md) --}}
-    <section id="how-it-works" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-8">
+    {{-- Adaptive "How It Works": Mobile Horizontal Swipe Steps (< md) vs Desktop Connected Timeline (>= md) + Interactive FAQ --}}
+    <section id="how-it-works" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-6 sm:space-y-8">
         <div data-reveal class="bg-white border border-slate-200/80 rounded-3xl p-5 sm:p-10 shadow-soft">
             <div class="flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
                 <div class="max-w-2xl">
@@ -435,6 +435,45 @@
                     </div>
                 </div>
             </div>
+
+            {{-- Interactive Quick Answers Accordion --}}
+            <div class="mt-8 pt-6 border-t border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-3">
+                <details class="qs-accordion">
+                    <summary>
+                        <span>What can guests see without signing in?</span>
+                        <svg class="w-4 h-4 text-forest-700 qs-accordion-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </summary>
+                    <p class="px-4 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Guests can browse the interactive stay carousel, filter by city or stay type, check monthly rates, and preview up to 4 verified cards. Exact addresses, full photos, housemates, and chat unlock on login.
+                    </p>
+                </details>
+
+                <details class="qs-accordion">
+                    <summary>
+                        <span>How does QuickStay verify property owners?</span>
+                        <svg class="w-4 h-4 text-forest-700 qs-accordion-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </summary>
+                    <p class="px-4 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Every host uploads a valid government ID and contact number during onboarding. Admins inspect both IDs and property listings before a Verified badge appears live.
+                    </p>
+                </details>
+
+                <details class="qs-accordion">
+                    <summary>
+                        <span>Are there booking fees to message hosts?</span>
+                        <svg class="w-4 h-4 text-forest-700 qs-accordion-icon shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </summary>
+                    <p class="px-4 pb-4 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                        Zero platform fees for renters. Creating a renter account is free and unlocks direct inbox messaging and viewing inquiry requests with verified hosts.
+                    </p>
+                </details>
+            </div>
         </div>
     </section>
 
@@ -444,8 +483,8 @@
 @endsection
 
 @section('mobile-dock')
-    {{-- Mobile-Only Floating App Bottom Dock (< md) --}}
-    <nav data-mobile-dock aria-label="Quick mobile navigation" class="md:hidden qs-mobile-dock grid grid-cols-4 gap-1">
+    {{-- Mobile-Only Floating Bottom Navigation Bar (< md) --}}
+    <nav data-mobile-dock aria-label="Quick mobile navigation" class="md:hidden qs-mobile-dock grid grid-cols-5 gap-1">
         <a href="#featured-scroll" data-dock-section="featured-scroll" data-active="true" class="qs-dock-item">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                 <rect x="3" y="5" width="14" height="14" rx="2.5" />
@@ -457,7 +496,7 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
             </svg>
-            <span>Directory</span>
+            <span>Stays</span>
         </a>
         <a href="#how-it-works" data-dock-section="how-it-works" data-active="false" class="qs-dock-item">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
@@ -467,24 +506,25 @@
             <span>Guide</span>
         </a>
         @auth
-            <a href="{{ route('dashboard') }}" class="qs-dock-item bg-moss-600/30 text-white">
+            <a href="{{ route('dashboard') }}" class="qs-dock-item col-span-2 bg-moss-600/30 text-white">
                 <svg class="w-5 h-5 text-moss-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
-                <span>My Hub</span>
+                <span>My Dashboard</span>
             </a>
         @else
-            <button type="button"
-                data-open-dialog="guestAuthModal"
-                data-dialog-title="Unlock Full Member Access"
-                data-dialog-subtitle="Sign in or join free to browse all verified properties, inspect exact addresses, read resident reviews, and chat with hosts."
-                class="qs-dock-item text-amber-300">
+            <a href="{{ route('login') }}" class="qs-dock-item text-white">
                 <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                    <rect x="5" y="11" width="14" height="10" rx="2" />
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0v4" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3" />
                 </svg>
-                <span>Unlock</span>
-            </button>
+                <span>Sign In</span>
+            </a>
+            <a href="{{ route('register') }}" class="qs-dock-item text-moss-400">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m8.5-11a4 4 0 11-8 0 4 4 0 018 0zm11 1v6m-3-3h6" />
+                </svg>
+                <span>Join</span>
+            </a>
         @endauth
     </nav>
 @endsection

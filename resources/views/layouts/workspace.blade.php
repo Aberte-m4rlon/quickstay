@@ -97,33 +97,28 @@
         <div class="flex-1 min-w-0 flex flex-col">
             <header data-site-header data-scrolled="false" class="sticky top-0 z-30 qs-glass-header relative">
                 <div class="qs-scroll-progress" aria-hidden="true"></div>
-                <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+                <div class="px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-4">
                     <div class="flex items-center gap-3 min-w-0">
-                        <button
-                            id="mobileDrawerOpenBtn"
-                            type="button"
-                            aria-label="Open navigation menu"
-                            aria-expanded="false"
-                            aria-controls="mobileNavDrawer"
-                            class="lg:hidden w-10 h-10 rounded-xl border border-slate-200 bg-white text-forest-900 flex items-center justify-center shadow-sm hover:bg-ivory-100"
-                        >
-                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                            </svg>
-                        </button>
+                        <a href="{{ route('home') }}" class="lg:hidden rounded-lg transition-transform active:scale-95 shrink-0" aria-label="QuickStay Home">
+                            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-forest-600 to-forest-900 text-white flex items-center justify-center shadow-sm">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6h-5v6H4a1 1 0 01-1-1v-9.5z" />
+                                </svg>
+                            </span>
+                        </a>
                         <div class="min-w-0">
-                            <div class="text-xs font-semibold uppercase tracking-wider text-forest-600">{{ $roleLabel }}</div>
-                            <div class="font-bold text-base sm:text-lg text-forest-900 truncate">@yield('page-title', 'Dashboard')</div>
+                            <div class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-forest-600">{{ $roleLabel }}</div>
+                            <div class="font-bold text-sm sm:text-lg text-forest-900 truncate">@yield('page-title', 'Dashboard')</div>
                         </div>
                     </div>
 
-                    <div class="flex items-center gap-3">
+                    <div class="flex items-center gap-2 sm:gap-3">
                         @yield('topbar-actions')
                     </div>
                 </div>
             </header>
 
-            <main id="main-content" tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+            <main id="main-content" tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8 max-w-7xl w-full mx-auto">
                 @if(session('success'))
                     <div role="status" class="mb-6 flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-sm font-medium shadow-sm">
                         <svg class="w-5 h-5 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -146,6 +141,16 @@
 
                 @yield('content')
             </main>
+
+            <button type="button" data-back-to-top aria-label="Back to top" class="qs-back-to-top w-11 h-11 rounded-full bg-forest-900/90 hover:bg-forest-800 text-white border border-moss-500/40 shadow-elevated flex items-center justify-center backdrop-blur-md active:scale-90 transition">
+                <svg class="w-5 h-5 text-moss-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+                </svg>
+            </button>
+
+            @hasSection('mobile-dock')
+                @yield('mobile-dock')
+            @endif
         </div>
     </div>
 

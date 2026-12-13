@@ -6,11 +6,11 @@
 @section('content')
     <div class="space-y-8">
         {{-- Database Engine Banner --}}
-        <div class="rounded-2xl p-6 sm:p-7 bg-forest-950 text-white shadow-elevated border border-forest-800">
+        <div data-reveal class="rounded-2xl p-6 sm:p-7 bg-forest-950 text-white shadow-elevated border border-forest-800 qs-spotlight">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                     <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-900 border border-forest-700 text-xs font-semibold text-moss-400">
-                        <span class="w-2 h-2 rounded-full bg-moss-400" aria-hidden="true"></span>
+                        <span class="qs-beacon bg-moss-400" aria-hidden="true"></span>
                         <span>{{ $isSupabase ? 'Supabase Managed PostgreSQL' : 'PostgreSQL Engine (' . strtoupper($driver) . ')' }}</span>
                     </div>
                     <h1 class="text-2xl font-bold mt-3">Database & Platform Health</h1>
@@ -25,25 +25,25 @@
 
         {{-- Metrics --}}
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <div class="qs-card p-5">
+            <div data-reveal data-reveal-delay="0" class="qs-card qs-card-hover p-5">
                 <div class="text-xs font-semibold uppercase text-slate-500">Total Users</div>
-                <div class="text-2xl font-bold font-mono text-forest-900 mt-1">{{ $totalUsers }}</div>
+                <div class="text-2xl font-bold font-mono text-forest-900 mt-1" data-count-to="{{ $totalUsers }}">{{ $totalUsers }}</div>
             </div>
-            <div class="qs-card p-5">
+            <div data-reveal data-reveal-delay="50" class="qs-card qs-card-hover p-5">
                 <div class="text-xs font-semibold uppercase text-slate-500">Properties</div>
-                <div class="text-2xl font-bold font-mono text-forest-900 mt-1">{{ $totalProperties }}</div>
+                <div class="text-2xl font-bold font-mono text-forest-900 mt-1" data-count-to="{{ $totalProperties }}">{{ $totalProperties }}</div>
             </div>
-            <div class="qs-card p-5">
+            <div data-reveal data-reveal-delay="100" class="qs-card qs-card-hover p-5">
                 <div class="text-xs font-semibold uppercase text-slate-500">Verified</div>
-                <div class="text-2xl font-bold font-mono text-emerald-700 mt-1">{{ $verifiedProperties }}</div>
+                <div class="text-2xl font-bold font-mono text-emerald-700 mt-1" data-count-to="{{ $verifiedProperties }}">{{ $verifiedProperties }}</div>
             </div>
-            <div class="qs-card p-5">
+            <div data-reveal data-reveal-delay="150" class="qs-card qs-card-hover p-5">
                 <div class="text-xs font-semibold uppercase text-slate-500">Inquiries</div>
-                <div class="text-2xl font-bold font-mono text-forest-900 mt-1">{{ $totalInquiries }}</div>
+                <div class="text-2xl font-bold font-mono text-forest-900 mt-1" data-count-to="{{ $totalInquiries }}">{{ $totalInquiries }}</div>
             </div>
-            <div class="qs-card p-5">
+            <div data-reveal data-reveal-delay="200" class="qs-card qs-card-hover p-5 col-span-2 lg:col-span-1">
                 <div class="text-xs font-semibold uppercase text-slate-500">Chat Messages</div>
-                <div class="text-2xl font-bold font-mono text-forest-900 mt-1">{{ $totalMessages }}</div>
+                <div class="text-2xl font-bold font-mono text-forest-900 mt-1" data-count-to="{{ $totalMessages }}">{{ $totalMessages }}</div>
             </div>
         </div>
 
