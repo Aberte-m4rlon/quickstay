@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -33,25 +34,18 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            if (Schema::hasColumn('users', 'phone')) {
-                $table->dropColumn('phone');
-            }
-            if (Schema::hasColumn('users', 'valid_id')) {
-                $table->dropColumn('valid_id');
-            }
-            if (Schema::hasColumn('users', 'role')) {
-                $table->dropColumn('role');
-            }
-            if (Schema::hasColumn('users', 'is_verified')) {
-                $table->dropColumn('is_verified');
-            }
-            if (Schema::hasColumn('users', 'address')) {
-                $table->dropColumn('address');
-            }
-            if (Schema::hasColumn('users', 'veriff_session_id')) {
-                $table->dropColumn('veriff_session_id');
-            }
-        });
+        $cols = ['phone', 'valid_id', 'role', 'is_verified', 'address', 'veriff_session_id'];
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            $existing = array_map(fn ($row) => $row->name ?? null, DB::select('PRAGMA table_info("users")'));
+            $toDrop = array_values(array_intersect($cols, $existing));
+        } else {
+            $toDrop = array_values(array_filter($cols, fn (string $c) => Schema::hasColumn('users', $c)));
+        }
+
+        if ($toDrop !== []) {
+            Schema::table('users', function (Blueprint $table) use ($toDrop) {
+                $table->dropColumn($toDrop);
+            });
+        }
     }
 };

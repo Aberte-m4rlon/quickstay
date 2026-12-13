@@ -80,17 +80,40 @@ if (getenv('VERCEL')) {
 
     $dbConnection = getenv('DB_CONNECTION');
     $bootMarker = '/tmp/quickstay/.db_bootstrapped';
+    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped';
 
     if ($dbConnection === 'sqlite') {
         $dbFile = getenv('DB_DATABASE') ?: '/tmp/quickstay/database.sqlite';
-        if (!file_exists($dbFile) || filesize($dbFile) === 0) {
-            @touch($dbFile);
+        if (!file_exists($dbFile) || filesize($dbFile) === 0 || !file_exists($sqliteBootMarker)) {
+            $lockHandle = @fopen('/tmp/quickstay/.sqlite_init.lock', 'c');
+            if ($lockHandle) {
+                @flock($lockHandle, LOCK_EX);
+            }
             try {
-                $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
-                $kernel->call('migrate', ['--force' => true]);
-                $kernel->call('db:seed', ['--force' => true]);
+                clearstatcache(true, $dbFile);
+                clearstatcache(true, $sqliteBootMarker);
+
+                if (!file_exists($sqliteBootMarker)) {
+                    if (!file_exists($dbFile)) {
+                        @touch($dbFile);
+                    }
+                    $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+                    $kernel->call('migrate', ['--force' => true]);
+
+                    $db = $app->make('db')->connection('sqlite');
+                    if (!$db->table('users')->exists() || !$db->table('properties')->exists()) {
+                        $kernel->call('db:seed', ['--force' => true]);
+                    }
+                    @touch($sqliteBootMarker);
+                }
             } catch (\Throwable $e) {
                 error_log('QuickStay SQLite init warning: ' . $e->getMessage());
+                @unlink($sqliteBootMarker);
+            } finally {
+                if ($lockHandle) {
+                    @flock($lockHandle, LOCK_UN);
+                    @fclose($lockHandle);
+                }
             }
         }
     } elseif ($dbConnection === 'pgsql' && !file_exists($bootMarker)) {
