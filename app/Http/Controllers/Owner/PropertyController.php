@@ -166,6 +166,8 @@ class PropertyController extends Controller
         $property->status = $request->status;
         if ($request->status === 'full') {
             $property->available_rooms = 0;
+        } elseif ((int) $property->available_rooms === 0) {
+            $property->available_rooms = 1;
         }
         $property->save();
 

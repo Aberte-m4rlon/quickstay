@@ -62,12 +62,12 @@
             </div>
 
             @if($properties->isNotEmpty())
-                <div data-filter-group="owner-props" class="qs-pill-scroll md:overflow-visible gap-2" role="group" aria-label="Filter listed properties">
-                    <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-forest-800 text-white border-forest-800 transition active:scale-95">All ({{ $properties->count() }})</button>
-                    <button type="button" data-filter-value="available" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Available ({{ $available ?? 0 }})</button>
-                    <button type="button" data-filter-value="partial" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Partial ({{ $partial ?? 0 }})</button>
-                    <button type="button" data-filter-value="full" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Full ({{ $full ?? 0 }})</button>
-                    <button type="button" data-filter-value="pending" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Pending Verification</button>
+                <div data-filter-group="owner-props" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter listed properties">
+                    <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-forest-800 text-white border-forest-800 transition active:scale-95">All ({{ $properties->count() }})</button>
+                    <button type="button" data-filter-value="available" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Available ({{ $available ?? 0 }})</button>
+                    <button type="button" data-filter-value="partial" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Partial ({{ $partial ?? 0 }})</button>
+                    <button type="button" data-filter-value="full" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Full ({{ $full ?? 0 }})</button>
+                    <button type="button" data-filter-value="pending" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">Pending Verification</button>
                 </div>
             @endif
 

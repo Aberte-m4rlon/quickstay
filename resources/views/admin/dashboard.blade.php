@@ -34,14 +34,14 @@
 
         {{-- Filter & Search Bar --}}
         <section data-reveal class="qs-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="qs-pill-scroll md:flex-wrap md:overflow-visible items-center gap-2">
-                <a href="{{ route('admin.dashboard') }}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ !request('verification') ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('admin.dashboard') }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ !request('verification') ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
                     All Properties
                 </a>
-                <a href="{{ route('admin.dashboard', ['verification' => 'pending']) }}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'pending' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-900 border-amber-200 hover:bg-amber-50' }}">
+                <a href="{{ route('admin.dashboard', ['verification' => 'pending']) }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'pending' ? 'bg-amber-600 text-white border-amber-600' : 'bg-white text-amber-900 border-amber-200 hover:bg-amber-50' }}">
                     Pending Review ({{ $pending ?? 0 }})
                 </a>
-                <a href="{{ route('admin.dashboard', ['verification' => 'verified']) }}" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'verified' ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
+                <a href="{{ route('admin.dashboard', ['verification' => 'verified']) }}" class="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-xl text-xs font-semibold border transition active:scale-95 {{ request('verification') === 'verified' ? 'bg-forest-800 text-white border-forest-800' : 'bg-white text-forest-900 border-slate-200 hover:bg-forest-50' }}">
                     Verified ({{ $verified ?? 0 }})
                 </a>
             </div>

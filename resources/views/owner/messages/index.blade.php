@@ -92,22 +92,22 @@
                         </div>
 
                         {{-- Owner Quick Reply Prompts --}}
-                        <div class="px-4 py-2.5 bg-white border-t border-slate-100 qs-pill-scroll gap-2">
+                        <div class="px-4 py-2.5 bg-white border-t border-slate-100 flex flex-wrap items-center gap-2">
                             <button type="button" data-quick-reply="Yes, slots are still available! When would you like to view the place?" data-quick-target="owner-reply-input"
-                                class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
                                 Yes, available
                             </button>
                             <button type="button" data-quick-reply="Ocular visits are open Mon–Sat, 9 AM–5 PM. Let me know your preferred slot." data-quick-target="owner-reply-input"
-                                class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
                                 Viewing schedule
                             </button>
                             <button type="button" data-quick-reply="Wi-Fi is included in monthly rent; water and electricity are sub-metered." data-quick-target="owner-reply-input"
-                                class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                                class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
                                 Utility terms
                             </button>
                         </div>
 
-                        <form method="POST" action="{{ route('owner.messages.send') }}" class="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
+                        <form method="POST" action="{{ route('owner.messages.send') }}" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5 sm:gap-3">
                             @csrf
                             <input type="hidden" name="receiver_id" value="{{ $activeThread['partner_id'] }}">
                             @if($activeThread['property'])
@@ -120,9 +120,9 @@
                                 name="content"
                                 required
                                 placeholder="Reply to {{ $activeThread['partner']->name }}..."
-                                class="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-ivory-100 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
+                                class="min-w-0 flex-1 min-h-[46px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-300 bg-ivory-100 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
                             >
-                            <button type="submit" class="qs-shine min-h-[46px] px-5 sm:px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
+                            <button type="submit" class="qs-shine shrink-0 whitespace-nowrap min-h-[46px] px-4 sm:px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
                                 Send
                             </button>
                         </form>

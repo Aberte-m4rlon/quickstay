@@ -17,11 +17,11 @@
         </div>
 
         @if($feedbacks->isNotEmpty())
-            <div data-filter-group="admin-fb" class="qs-pill-scroll md:overflow-visible gap-2" role="group" aria-label="Filter reviews by rating">
-                <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-forest-800 text-white border-forest-800 transition active:scale-95">All Shown</button>
-                <button type="button" data-filter-value="star-5" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">5★ Top Rated</button>
-                <button type="button" data-filter-value="star-4" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">4★ Good</button>
-                <button type="button" data-filter-value="low" aria-pressed="false" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">3★ & Below</button>
+            <div data-filter-group="admin-fb" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter reviews by rating">
+                <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-forest-800 text-white border-forest-800 transition active:scale-95">All Shown</button>
+                <button type="button" data-filter-value="star-5" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">5★ Top Rated</button>
+                <button type="button" data-filter-value="star-4" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">4★ Good</button>
+                <button type="button" data-filter-value="low" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-forest-800 border-slate-200 hover:bg-forest-50 transition active:scale-95">3★ &amp; Below</button>
             </div>
         @endif
 

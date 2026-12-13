@@ -57,23 +57,23 @@
             </div>
 
             {{-- Interactive Quick Reply Prompt Chips --}}
-            <div class="px-4 py-2.5 bg-white border-t border-slate-100 qs-pill-scroll gap-2">
+            <div class="px-4 py-2.5 bg-white border-t border-slate-100 flex flex-wrap items-center gap-2">
                 <button type="button" data-quick-reply="Hi {{ $owner->name }}! Is a room or slot still open this month?" data-quick-target="renter-chat-input"
-                    class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                    class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
                     Slot available?
                 </button>
                 <button type="button" data-quick-reply="When can I schedule an ocular viewing?" data-quick-target="renter-chat-input"
-                    class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                    class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
                     Schedule viewing
                 </button>
                 <button type="button" data-quick-reply="Are water, electricity, and Wi-Fi included in the rate?" data-quick-target="renter-chat-input"
-                    class="shrink-0 px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
+                    class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full bg-ivory-100 hover:bg-forest-50 border border-slate-200 text-xs font-medium text-forest-800 transition active:scale-95">
                     Utilities included?
                 </button>
             </div>
 
             {{-- Compose Box --}}
-            <form method="POST" action="{{ route('renter.messages.send') }}" class="p-4 bg-white border-t border-slate-200 flex items-center gap-3">
+            <form method="POST" action="{{ route('renter.messages.send') }}" class="p-3 sm:p-4 bg-white border-t border-slate-200 flex items-center gap-2.5 sm:gap-3">
                 @csrf
                 <input type="hidden" name="property_id" value="{{ $property->id }}">
                 <input type="hidden" name="receiver_id" value="{{ $owner->id }}">
@@ -84,9 +84,9 @@
                     name="content"
                     required
                     placeholder="Write a message to {{ $owner->name }}..."
-                    class="flex-1 min-h-[46px] px-4 py-2.5 rounded-xl border border-slate-300 bg-ivory-100 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
+                    class="min-w-0 flex-1 min-h-[46px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-slate-300 bg-ivory-100 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"
                 >
-                <button type="submit" class="qs-shine min-h-[46px] px-5 sm:px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
+                <button type="submit" class="qs-shine shrink-0 whitespace-nowrap min-h-[46px] px-4 sm:px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
                     Send
                 </button>
             </form>

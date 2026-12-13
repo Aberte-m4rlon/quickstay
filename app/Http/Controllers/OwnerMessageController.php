@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Inquiry;
 use App\Models\Message;
+use App\Models\Property;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -47,7 +49,31 @@ class OwnerMessageController extends Controller
           ->sortByDesc(fn ($t) => optional($t['last_message'])->created_at)
           ->values();
 
-        $activePartnerId = (int) $request->query('user', $threads->first()['partner_id'] ?? 0);
+        $requestedUserId = $request->query('user') ? (int) $request->query('user') : null;
+        if ($requestedUserId && $requestedUserId !== $ownerId && !$threads->firstWhere('partner_id', $requestedUserId)) {
+            $partner = User::find($requestedUserId);
+            if ($partner) {
+                $recentInquiry = Inquiry::with('property')
+                    ->where('user_id', $requestedUserId)
+                    ->whereHas('property', fn ($q) => $q->where('owner_id', $ownerId))
+                    ->latest()
+                    ->first();
+
+                $contextProperty = $recentInquiry?->property
+                    ?? Property::where('owner_id', $ownerId)->latest()->first();
+
+                $threads->prepend([
+                    'partner' => $partner,
+                    'partner_id' => $partner->id,
+                    'property' => $contextProperty,
+                    'messages' => collect(),
+                    'last_message' => null,
+                    'unread_count' => 0,
+                ]);
+            }
+        }
+
+        $activePartnerId = (int) ($requestedUserId ?: ($threads->first()['partner_id'] ?? 0));
         $activeThread = $threads->firstWhere('partner_id', $activePartnerId) ?? $threads->first();
 
         if ($activeThread) {

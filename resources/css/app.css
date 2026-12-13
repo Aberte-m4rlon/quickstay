@@ -753,6 +753,11 @@ dialog.qs-drawer::backdrop {
         display: block;
     }
 
+    .qs-table-responsive tr.hidden,
+    .qs-table-responsive tbody tr[hidden] {
+        display: none !important;
+    }
+
     .qs-table-responsive thead {
         display: none;
     }
@@ -781,6 +786,10 @@ dialog.qs-drawer::backdrop {
         gap: 1rem;
     }
 
+    .qs-table-responsive tbody td {
+        text-align: end;
+    }
+
     .qs-table-responsive tbody td:last-child {
         border-bottom: 0;
         padding-top: 0.65rem;
@@ -788,11 +797,13 @@ dialog.qs-drawer::backdrop {
 
     .qs-table-responsive tbody td[data-label]::before {
         content: attr(data-label);
-        font-size: 0.75rem;
+        font-size: 0.72rem;
         font-weight: 600;
         color: #4A5E54;
         text-transform: uppercase;
         letter-spacing: 0.04em;
+        flex-shrink: 0;
+        text-align: start;
     }
 }
 
@@ -984,8 +995,11 @@ details.qs-accordion[open] .qs-accordion-icon {
     opacity: 0;
     transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
+    width: max-content;
     max-width: calc(100dvw - 2rem);
-    white-space: nowrap;
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
 }
 @media (min-width: 768px) {
     .qs-toast {

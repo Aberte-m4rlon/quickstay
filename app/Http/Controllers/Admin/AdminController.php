@@ -124,6 +124,9 @@ class AdminController extends Controller
     public function verifyUser($id)
     {
         $user = User::findOrFail($id);
+        if ($user->id === auth()->id()) {
+            return redirect()->back()->withErrors(['user' => 'You cannot unverify your own active administrator account.']);
+        }
         $user->is_verified = !$user->is_verified;
         $user->save();
 
@@ -216,9 +219,13 @@ class AdminController extends Controller
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
-        $user->phone = $validated['phone'] ?? $user->phone;
-        $user->contact_number = $validated['phone'] ?? $user->contact_number;
-        $user->address = $validated['address'] ?? $user->address;
+        if (array_key_exists('phone', $validated)) {
+            $user->phone = $validated['phone'];
+            $user->contact_number = $validated['phone'];
+        }
+        if (array_key_exists('address', $validated)) {
+            $user->address = $validated['address'];
+        }
 
         if (!empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);

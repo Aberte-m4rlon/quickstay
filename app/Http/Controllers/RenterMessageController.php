@@ -59,6 +59,7 @@ class RenterMessageController extends Controller
     {
         $property->load('owner');
         $owner = $property->owner;
+        abort_unless($property->is_verified && $owner !== null, 404);
         $renterId = auth()->id();
 
         $messages = Message::where(function ($q) use ($owner, $renterId) {
@@ -81,20 +82,24 @@ class RenterMessageController extends Controller
     public function send(Request $request)
     {
         $validated = $request->validate([
-            'receiver_id' => 'required|exists:users,id',
+            'receiver_id' => 'nullable|exists:users,id',
             'property_id' => 'required|exists:properties,id',
             'content' => 'required|string|max:1500',
         ]);
 
+        $property = Property::where('is_verified', true)->findOrFail($validated['property_id']);
+        $receiverId = $property->owner_id ?: $validated['receiver_id'];
+        abort_unless($receiverId !== null, 404);
+
         Message::create([
             'user_id' => auth()->id(),
-            'receiver_id' => $validated['receiver_id'],
-            'property_id' => $validated['property_id'],
+            'receiver_id' => $receiverId,
+            'property_id' => $property->id,
             'content' => $validated['content'],
             'is_read' => false,
         ]);
 
-        return redirect()->route('renter.messages.chat', $validated['property_id'])
+        return redirect()->route('renter.messages.chat', $property->id)
             ->with('success', 'Message sent to property owner.');
     }
 }

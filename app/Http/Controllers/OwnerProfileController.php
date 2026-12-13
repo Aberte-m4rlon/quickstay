@@ -38,10 +38,16 @@ class OwnerProfileController extends Controller
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
-        $user->phone = $validated['phone'] ?? $user->phone;
-        $user->contact_number = $validated['phone'] ?? $user->contact_number;
-        $user->address = $validated['address'] ?? $user->address;
-        $user->bio = $validated['bio'] ?? $user->bio;
+        if (array_key_exists('phone', $validated)) {
+            $user->phone = $validated['phone'];
+            $user->contact_number = $validated['phone'];
+        }
+        if (array_key_exists('address', $validated)) {
+            $user->address = $validated['address'];
+        }
+        if (array_key_exists('bio', $validated)) {
+            $user->bio = $validated['bio'];
+        }
 
         if (!empty($validated['password'])) {
             $user->password = Hash::make($validated['password']);

@@ -7,7 +7,7 @@
             : 'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-forest-200 hover:bg-forest-900 hover:text-white transition';
     @endphp
 
-    <a href="{{ route('admin.dashboard') }}" class="{{ $linkCls(request()->routeIs('admin.dashboard') || request()->routeIs('admin.properties')) }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
+    <a href="{{ route('admin.dashboard') }}" class="{{ $linkCls(request()->routeIs('admin.dashboard') || request()->routeIs('admin.properties')) }}" @if(request()->routeIs('admin.dashboard') || request()->routeIs('admin.properties')) aria-current="page" @endif>
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-2a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z" />
         </svg>
@@ -53,7 +53,7 @@
 
 @section('mobile-dock')
     <nav data-mobile-dock aria-label="Admin bottom navigation" class="lg:hidden qs-mobile-dock grid grid-cols-5 gap-1">
-        <a href="{{ route('admin.dashboard') }}" class="qs-dock-item" data-active="{{ (request()->routeIs('admin.dashboard') || request()->routeIs('admin.properties')) ? 'true' : 'false' }}" @if(request()->routeIs('admin.dashboard')) aria-current="page" @endif>
+        <a href="{{ route('admin.dashboard') }}" class="qs-dock-item" data-active="{{ (request()->routeIs('admin.dashboard') || request()->routeIs('admin.properties')) ? 'true' : 'false' }}" @if(request()->routeIs('admin.dashboard') || request()->routeIs('admin.properties')) aria-current="page" @endif>
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v5a1 1 0 01-1 1H5a1 1 0 01-1-1V5zm10 0a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 15a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1H5a1 1 0 01-1-1v-4zm10-2a1 1 0 011-1h4a1 1 0 011 1v6a1 1 0 01-1 1h-4a1 1 0 01-1-1v-6z" />
             </svg>

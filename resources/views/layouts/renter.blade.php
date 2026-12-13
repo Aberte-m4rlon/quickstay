@@ -8,7 +8,7 @@
         $renterUnread = \App\Models\Message::where('receiver_id', auth()->id())->where('is_read', false)->count();
     @endphp
 
-    <a href="{{ route('renter.dashboard') }}" class="{{ $linkCls(request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) }}" @if(request()->routeIs('renter.dashboard')) aria-current="page" @endif>
+    <a href="{{ route('renter.dashboard') }}" class="{{ $linkCls(request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) }}" @if(request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) aria-current="page" @endif>
         <span class="flex items-center gap-3">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
@@ -17,7 +17,7 @@
         </span>
     </a>
 
-    <a href="{{ route('renter.messages.index') }}" class="{{ $linkCls(request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) }}" @if(request()->routeIs('renter.messages.*')) aria-current="page" @endif>
+    <a href="{{ route('renter.messages.index') }}" class="{{ $linkCls(request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) }}" @if(request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) aria-current="page" @endif>
         <span class="flex items-center gap-3">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -44,7 +44,7 @@
         $renterUnread = \App\Models\Message::where('receiver_id', auth()->id())->where('is_read', false)->count();
     @endphp
     <nav data-mobile-dock aria-label="Renter bottom navigation" class="lg:hidden qs-mobile-dock grid grid-cols-5 gap-1">
-        <a href="{{ route('renter.dashboard') }}" class="qs-dock-item" data-active="{{ (request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) ? 'true' : 'false' }}" @if(request()->routeIs('renter.dashboard')) aria-current="page" @endif>
+        <a href="{{ route('renter.dashboard') }}" class="qs-dock-item" data-active="{{ (request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) ? 'true' : 'false' }}" @if(request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) aria-current="page" @endif>
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
             </svg>

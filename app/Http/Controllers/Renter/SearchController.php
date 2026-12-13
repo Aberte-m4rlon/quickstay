@@ -92,6 +92,8 @@ class SearchController extends Controller
         $property = Property::with(['owner', 'feedbacks.user', 'images', 'roommates'])
             ->findOrFail($id);
 
+        abort_unless($property->is_verified, 404);
+
         return view('renter.show', compact('property'));
     }
 }

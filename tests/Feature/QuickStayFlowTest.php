@@ -152,4 +152,61 @@ class QuickStayFlowTest extends TestCase
             ->get("/owner/properties/{$claireProp->id}/edit")
             ->assertStatus(404);
     }
+
+    public function test_renter_gets_inquire_modal_on_home_and_unverified_stays_are_gated(): void
+    {
+        $renter = User::where('email', 'renter@example.com')->firstOrFail();
+        $unverified = Property::where('is_verified', false)->firstOrFail();
+
+        $this->actingAs($renter)
+            ->get('/')
+            ->assertStatus(200)
+            ->assertSee('id="inquireModal"', false);
+
+        $this->actingAs($renter)->get("/renter/properties/{$unverified->id}")->assertStatus(404);
+        $this->actingAs($renter)->get("/renter/messages/chat/{$unverified->id}")->assertStatus(404);
+        $this->actingAs($renter)->post("/renter/properties/{$unverified->id}/inquiries", ['message' => 'Test'])->assertStatus(404);
+        $this->actingAs($renter)->post("/properties/{$unverified->id}/feedback", ['rating' => 5, 'comment' => 'Test'])->assertStatus(404);
+    }
+
+    public function test_owner_can_reply_in_chat_from_inquiry_and_toggle_status_rooms(): void
+    {
+        $owner = User::where('email', 'owner@example.com')->firstOrFail();
+        $freshRenter = User::factory()->create(['role' => 'renter', 'is_verified' => true]);
+        $ownedProp = Property::where('owner_id', $owner->id)->firstOrFail();
+
+        // Owner opening chat via ?user= for a renter without prior messages still opens compose box
+        $this->actingAs($owner)
+            ->get("/owner/messages?user={$freshRenter->id}")
+            ->assertStatus(200)
+            ->assertSee($freshRenter->name)
+            ->assertSee('name="receiver_id" value="' . $freshRenter->id . '"', false);
+
+        // Switching property to full sets rooms = 0, switching back to available ensures >= 1 open slot
+        $this->actingAs($owner)->post("/owner/properties/{$ownedProp->id}/status", ['status' => 'full'])->assertRedirect();
+        $this->assertSame(0, (int) $ownedProp->fresh()->available_rooms);
+
+        $this->actingAs($owner)->post("/owner/properties/{$ownedProp->id}/status", ['status' => 'available'])->assertRedirect();
+        $this->assertGreaterThanOrEqual(1, (int) $ownedProp->fresh()->available_rooms);
+    }
+
+    public function test_admin_cannot_unverify_self_and_all_auth_views_render_styled_cards(): void
+    {
+        $admin = User::where('email', 'admin@example.com')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post("/admin/users/{$admin->id}/verify")
+            ->assertSessionHasErrors('user');
+        $this->assertTrue($admin->fresh()->is_verified);
+
+        auth()->logout();
+        $this->get('/forgot-password')->assertStatus(200)->assertSee('qs-card', false)->assertSee('data-mobile-dock', false);
+        $this->get('/reset-password/test-token-123')->assertStatus(200)->assertSee('qs-card', false)->assertSee('data-mobile-dock', false);
+
+        $renter = User::where('email', 'renter@example.com')->firstOrFail();
+        $this->actingAs($renter)->get('/confirm-password')->assertStatus(200)->assertSee('qs-card', false)->assertSee('data-mobile-dock', false);
+
+        $unverifiedEmailUser = User::factory()->create(['email_verified_at' => null, 'role' => 'renter']);
+        $this->actingAs($unverifiedEmailUser)->get('/verify-email')->assertStatus(200)->assertSee('qs-card', false)->assertSee('data-mobile-dock', false);
+    }
 }

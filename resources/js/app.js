@@ -81,6 +81,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const dialog = document.getElementById(targetId);
             if (!dialog) return;
 
+            const openDrawer = document.getElementById('mobileNavDrawer');
+            if (openDrawer && openDrawer.open && dialog !== openDrawer) {
+                openDrawer.close();
+            }
+
             dialog.removeAttribute('data-closing');
 
             const action = trigger.getAttribute('data-form-action');
@@ -585,7 +590,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 favs.splice(idx, 1);
                 writeFavs(favs);
                 syncFavoriteButtons();
-                showToast(`Removed ${title} from saved stays`);
+                showToast(`Removed from favorites`);
             } else {
                 favs.push(id);
                 writeFavs(favs);
@@ -615,6 +620,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const pid = String(el.getAttribute('data-property-id') || '');
                 const show = !nextState || favs.has(pid);
                 el.classList.toggle('hidden', !show);
+                el.hidden = !show;
                 if (show) visibleCount += 1;
             });
             showToast(nextState ? `Showing ${visibleCount} saved ${visibleCount === 1 ? 'stay' : 'stays'}` : 'Showing all verified stays');
@@ -665,6 +671,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const tags = (row.getAttribute('data-filter-tags') || '').split(/\s+/);
                     const match = val === 'all' || tags.includes(val);
                     row.classList.toggle('hidden', !match);
+                    row.hidden = !match;
                     if (match) shown += 1;
                 });
 

@@ -410,6 +410,23 @@
                                 Send Booking Inquiry
                             </button>
                         </form>
+                    @elseif(auth()->user()->role === 'owner' && auth()->id() === $property->owner_id)
+                        <div class="space-y-2.5 pt-2">
+                            <a href="{{ route('owner.properties.edit', $property->id) }}" class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition active:scale-95">
+                                Edit This Listing
+                            </a>
+                            <a href="{{ route('owner.dashboard') }}" class="w-full min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-ivory-100 text-forest-900 text-sm font-semibold flex items-center justify-center transition">
+                                Back to Host Portfolio
+                            </a>
+                        </div>
+                    @elseif(auth()->user()->role === 'admin')
+                        <a href="{{ route('admin.dashboard') }}" class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition active:scale-95">
+                            Open Admin Moderation
+                        </a>
+                    @else
+                        <a href="{{ route('dashboard') }}" class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition active:scale-95">
+                            Open My Dashboard
+                        </a>
                     @endif
                 @else
                     <div class="space-y-3 pt-2">
@@ -460,9 +477,13 @@
                 class="qs-shine min-h-[40px] px-3.5 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold whitespace-nowrap active:scale-95 transition">
                 Unlock 🔒
             </button>
+        @elseif(auth()->check() && auth()->user()->role === 'owner' && auth()->id() === $property->owner_id)
+            <a href="{{ route('owner.properties.edit', $property->id) }}" class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold flex items-center justify-center whitespace-nowrap active:scale-95 transition">
+                Edit Listing
+            </a>
         @else
-            <a href="#stayBookingCard" class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold flex items-center justify-center whitespace-nowrap active:scale-95 transition">
-                Inquire Now →
+            <a href="{{ route('dashboard') }}" class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold flex items-center justify-center whitespace-nowrap active:scale-95 transition">
+                My Dashboard
             </a>
         @endif
     </nav>

@@ -50,7 +50,7 @@
                 data-dialog-title="Sign in to save favorite stays"
                 data-dialog-subtitle="Create a free QuickStay account to bookmark {{ $property->title }}, compare monthly costs, and message hosts directly."
                 aria-label="Save {{ $property->title }} (requires sign in)"
-                class="qs-heart-btn hidden md:inline-flex items-center justify-center absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-forest-800 border border-white/60 shadow-sm transition active:scale-90"
+                class="qs-heart-btn {{ $adaptive ? 'hidden md:inline-flex' : 'inline-flex' }} items-center justify-center absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-forest-800 border border-white/60 shadow-sm transition active:scale-90"
             >
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -63,7 +63,7 @@
                 data-stay-title="{{ $property->title }}"
                 aria-pressed="false"
                 aria-label="Save {{ $property->title }} to favorites"
-                class="qs-heart-btn hidden md:inline-flex items-center justify-center absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-forest-800 border border-white/60 shadow-sm transition active:scale-90"
+                class="qs-heart-btn {{ $adaptive ? 'hidden md:inline-flex' : 'inline-flex' }} items-center justify-center absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-forest-800 border border-white/60 shadow-sm transition active:scale-90"
             >
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
@@ -130,32 +130,49 @@
                 </svg>
             </a>
 
-            @if($showInquire && auth()->check() && auth()->user()->role === 'renter')
-                <button
-                    type="button"
-                    data-open-dialog="inquireModal"
-                    data-form-action="{{ route('renter.inquiries.store', $property->id) }}"
-                    data-dialog-title="Inquire about {{ $property->title }}"
-                    data-dialog-subtitle="Host: {{ $property->owner->name ?? 'Property Owner' }} • ₱{{ number_format($property->price, 0) }}/mo"
-                    class="qs-shine inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition min-h-[38px] sm:min-h-[40px] whitespace-nowrap active:scale-95"
-                >
-                    Inquire
-                </button>
-            @elseif($isGuest)
-                <button
-                    type="button"
-                    data-open-dialog="guestAuthModal"
-                    data-dialog-title="Sign in to book or message host"
-                    data-dialog-subtitle="Create a free QuickStay account to send viewing inquiries, message the verified host directly, and unlock the exact street address for {{ $property->title }}."
-                    class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 text-[11px] sm:text-xs font-semibold transition min-h-[36px] sm:min-h-[38px] whitespace-nowrap active:scale-95"
-                >
-                    <svg class="w-3.5 h-3.5 text-forest-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <rect x="5" y="11" width="14" height="10" rx="2" />
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0v4" />
-                    </svg>
-                    <span>Book / Chat</span>
-                </button>
-            @endif
+            <div class="flex items-center gap-1.5 shrink-0">
+                @if($adaptive && !$isGuest)
+                    <button
+                        type="button"
+                        data-favorite-btn="{{ $property->id }}"
+                        data-stay-title="{{ $property->title }}"
+                        aria-pressed="false"
+                        aria-label="Save {{ $property->title }} to favorites"
+                        class="qs-heart-btn md:hidden inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white hover:bg-rose-50 text-forest-800 border border-slate-200 shadow-sm transition active:scale-90"
+                    >
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                        </svg>
+                    </button>
+                @endif
+
+                @if($showInquire && auth()->check() && auth()->user()->role === 'renter')
+                    <button
+                        type="button"
+                        data-open-dialog="inquireModal"
+                        data-form-action="{{ route('renter.inquiries.store', $property->id) }}"
+                        data-dialog-title="Inquire about {{ $property->title }}"
+                        data-dialog-subtitle="Host: {{ $property->owner->name ?? 'Property Owner' }} • ₱{{ number_format($property->price, 0) }}/mo"
+                        class="qs-shine inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition min-h-[38px] sm:min-h-[40px] whitespace-nowrap active:scale-95"
+                    >
+                        Inquire
+                    </button>
+                @elseif($isGuest)
+                    <button
+                        type="button"
+                        data-open-dialog="guestAuthModal"
+                        data-dialog-title="Sign in to book or message host"
+                        data-dialog-subtitle="Create a free QuickStay account to send viewing inquiries, message the verified host directly, and unlock the exact street address for {{ $property->title }}."
+                        class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 text-[11px] sm:text-xs font-semibold transition min-h-[36px] sm:min-h-[38px] whitespace-nowrap active:scale-95"
+                    >
+                        <svg class="w-3.5 h-3.5 text-forest-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <rect x="5" y="11" width="14" height="10" rx="2" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 118 0v4" />
+                        </svg>
+                        <span>Book / Chat</span>
+                    </button>
+                @endif
+            </div>
         </div>
     </div>
 </article>

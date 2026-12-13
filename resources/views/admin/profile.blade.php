@@ -7,12 +7,16 @@
     <div class="max-w-2xl">
         <div class="qs-card p-6 sm:p-8 space-y-6">
             <div class="flex items-center gap-4">
-                <div class="w-16 h-16 rounded-full bg-forest-800 text-white text-xl font-bold flex items-center justify-center shadow">
-                    {{ $user->initials }}
-                </div>
-                <div>
-                    <h1 class="text-2xl font-bold text-forest-900">{{ $user->name }}</h1>
-                    <p class="text-sm text-slate-600">{{ $user->email }}</p>
+                @if($user->avatar_url)
+                    <img src="{{ $user->avatar_url }}" alt="{{ $user->name }}" class="w-16 h-16 rounded-full object-cover border-2 border-white shadow shrink-0">
+                @else
+                    <div class="w-16 h-16 rounded-full bg-forest-800 text-white text-xl font-bold flex items-center justify-center shadow shrink-0">
+                        {{ $user->initials }}
+                    </div>
+                @endif
+                <div class="min-w-0">
+                    <h1 class="text-2xl font-bold text-forest-900 truncate">{{ $user->name }}</h1>
+                    <p class="text-sm text-slate-600 truncate">{{ $user->email }}</p>
                 </div>
             </div>
 
@@ -32,7 +36,7 @@
             </dl>
 
             <div class="flex justify-end pt-2">
-                <a href="{{ route('admin.settings') }}" class="px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition">
+                <a href="{{ route('admin.settings') }}" class="qs-shine inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition active:scale-95">
                     Edit Account Settings
                 </a>
             </div>

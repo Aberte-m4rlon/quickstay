@@ -53,9 +53,9 @@ class SupabaseStorageService
             $storedPath = $file->storeAs(trim($folder, '/'), $filename, 'public');
             return $returnPublicUrl ? "/storage/{$storedPath}" : $storedPath;
         } catch (\Throwable $e) {
-            // If filesystem is read-only (e.g. serverless without Supabase Storage), return data URI for images
-            if (str_starts_with((string) $file->getMimeType(), 'image/')) {
-                $mime = $file->getMimeType();
+            // If filesystem is read-only (e.g. serverless without Supabase Storage), return data URI for images/PDFs
+            $mime = (string) $file->getMimeType();
+            if (str_starts_with($mime, 'image/') || $mime === 'application/pdf') {
                 $encoded = base64_encode(file_get_contents($file->getRealPath()));
                 return "data:{$mime};base64,{$encoded}";
             }
