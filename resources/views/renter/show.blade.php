@@ -30,20 +30,20 @@
 @endphp
 
 @section('content')
-<div class="{{ $isWrapperPublic ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8' : '' }} space-y-8">
+<div class="{{ $isWrapperPublic ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8' : '' }} space-y-6 sm:space-y-8">
     @if($isGuest)
-        <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start sm:items-center gap-3 text-sm text-amber-950">
-                <span class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950 font-bold text-xs uppercase tracking-wide shrink-0">
+        <div data-reveal class="p-3.5 sm:p-4 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-2.5 sm:gap-3 text-xs sm:text-sm text-amber-950">
+                <span class="px-2.5 py-1 rounded-full bg-amber-200/80 text-amber-950 font-bold text-[11px] sm:text-xs uppercase tracking-wide shrink-0">
                     Guest Preview
                 </span>
                 <span>You have limited preview access. Sign in to unlock the exact street address, full photo gallery, housemates, resident reviews, and direct owner chat.</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-                <a href="{{ route('login') }}" class="px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold transition">
+                <a href="{{ route('login') }}" class="flex-1 sm:flex-none text-center px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold transition active:scale-95">
                     Sign In
                 </a>
-                <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-xs font-semibold transition">
+                <a href="{{ route('register') }}" class="flex-1 sm:flex-none text-center px-4 py-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 text-xs font-semibold transition active:scale-95">
                     Register
                 </a>
             </div>
@@ -51,10 +51,10 @@
     @endif
 
     {{-- Breadcrumb / Back --}}
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 qs-hero-anim" style="--qs-delay: 0ms">
         <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') }}"
-           class="inline-flex items-center gap-2 text-sm font-semibold text-forest-700 hover:text-forest-900">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+           class="group inline-flex items-center gap-2 text-sm font-semibold text-forest-700 hover:text-forest-900">
+            <svg class="w-4 h-4 group-hover:-translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
             </svg>
             <span>Back to listings</span>
@@ -66,20 +66,24 @@
         </div>
     </div>
 
-    {{-- Photo Showcase --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-8 rounded-3xl overflow-hidden bg-ivory-200 aspect-[16/10] border border-slate-200 shadow-soft">
+    {{-- Adaptive Photo Showcase --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-4 qs-hero-anim" style="--qs-delay: 70ms">
+        <div class="lg:col-span-8 rounded-2xl sm:rounded-3xl overflow-hidden bg-ivory-200 aspect-[16/10] border border-slate-200 shadow-soft relative">
             <img id="mainPropertyPhoto" src="{{ $property->display_image }}" alt="{{ $property->title }}" fetchpriority="high" class="w-full h-full object-cover">
+            {{-- Mobile Price Overlay Pill (< lg) --}}
+            <div class="lg:hidden absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-forest-950/90 backdrop-blur-md text-white font-mono font-bold text-sm shadow">
+                ₱{{ number_format($property->price, 0) }}<span class="text-xs font-normal text-forest-200">/mo</span>
+            </div>
         </div>
-        <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-4">
+        <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3.5 sm:gap-4">
             @foreach($gallery->take(2) as $gIdx => $photoUrl)
                 @if($isGuest && $gIdx > 0)
                     <button type="button"
                         data-open-dialog="guestAuthModal"
                         data-dialog-title="Sign in to view full gallery"
                         data-dialog-subtitle="Create a free QuickStay account to inspect every room photo for {{ $property->title }}."
-                        class="relative rounded-2xl overflow-hidden border-2 border-dashed border-forest-300 aspect-[16/10] bg-forest-950 text-left group">
-                        <img src="{{ $photoUrl }}" alt="" class="w-full h-full object-cover opacity-40 blur-[2px] group-hover:scale-105 transition">
+                        class="relative rounded-2xl overflow-hidden border-2 border-dashed border-forest-300 aspect-[16/10] bg-forest-950 text-left group active:scale-[0.98] transition">
+                        <img src="{{ $photoUrl }}" alt="" class="w-full h-full object-cover opacity-40 blur-[2px] group-hover:scale-105 transition duration-500">
                         <span class="absolute inset-0 flex flex-col items-center justify-center p-3 text-center text-white bg-forest-950/50">
                             <span class="px-3 py-1 rounded-full bg-white/95 text-forest-900 text-xs font-bold shadow">
                                 🔒 Sign in for full gallery
@@ -87,7 +91,7 @@
                         </span>
                     </button>
                 @else
-                    <button type="button" data-swap-photo="{{ $photoUrl }}" class="rounded-2xl overflow-hidden border-2 border-transparent hover:border-forest-600 focus-visible:border-forest-700 aspect-[16/10] bg-ivory-200 transition text-left">
+                    <button type="button" data-swap-photo="{{ $photoUrl }}" class="qs-shine rounded-2xl overflow-hidden border-2 border-transparent hover:border-forest-600 focus-visible:border-forest-700 aspect-[16/10] bg-ivory-200 transition text-left active:scale-[0.98]">
                         <img src="{{ $photoUrl }}" alt="{{ $property->title }} photo {{ $gIdx + 1 }}" class="w-full h-full object-cover">
                     </button>
                 @endif
@@ -96,10 +100,10 @@
     </div>
 
     {{-- Two-Column Detail + Action Sidebar --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         {{-- Main Details --}}
-        <div class="lg:col-span-8 space-y-6">
-            <div class="qs-card p-6 sm:p-8 space-y-5">
+        <div class="lg:col-span-8 space-y-6 min-w-0">
+            <div data-reveal class="qs-card p-5 sm:p-8 space-y-5">
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-forest-50 text-forest-800 text-xs font-semibold mb-2">
@@ -125,24 +129,24 @@
                 </div>
 
                 {{-- Capacity Metrics --}}
-                <dl class="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-slate-100">
-                    <div class="p-3.5 rounded-xl bg-ivory-100">
-                        <dt class="text-xs font-semibold text-slate-500 uppercase">Monthly Rate</dt>
-                        <dd class="text-lg font-bold font-mono text-forest-900 mt-0.5">₱{{ number_format($property->price, 0) }}</dd>
+                <dl class="grid grid-cols-3 gap-2 sm:gap-4 pt-4 border-t border-slate-100">
+                    <div class="p-2.5 sm:p-3.5 rounded-xl bg-ivory-100 min-w-0">
+                        <dt class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Monthly Rate</dt>
+                        <dd class="text-sm sm:text-lg font-bold font-mono text-forest-900 mt-0.5 truncate">₱{{ number_format($property->price, 0) }}</dd>
                     </div>
-                    <div class="p-3.5 rounded-xl bg-ivory-100">
-                        <dt class="text-xs font-semibold text-slate-500 uppercase">Max Capacity</dt>
-                        <dd class="text-lg font-bold font-mono text-forest-900 mt-0.5">{{ $property->capacity ?? 1 }} {{ Str::plural('guest', $property->capacity ?? 1) }}</dd>
+                    <div class="p-2.5 sm:p-3.5 rounded-xl bg-ivory-100 min-w-0">
+                        <dt class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Capacity</dt>
+                        <dd class="text-sm sm:text-lg font-bold font-mono text-forest-900 mt-0.5 truncate">{{ $property->capacity ?? 1 }} {{ Str::plural('guest', $property->capacity ?? 1) }}</dd>
                     </div>
-                    <div class="p-3.5 rounded-xl bg-ivory-100">
-                        <dt class="text-xs font-semibold text-slate-500 uppercase">Open Units / Beds</dt>
-                        <dd class="text-lg font-bold font-mono text-forest-900 mt-0.5">{{ $isGuest ? 'Members Only 🔒' : (($property->available_rooms ?? 0) . ' open') }}</dd>
+                    <div class="p-2.5 sm:p-3.5 rounded-xl bg-ivory-100 min-w-0">
+                        <dt class="text-[10px] sm:text-xs font-semibold text-slate-500 uppercase truncate">Open Units</dt>
+                        <dd class="text-xs sm:text-lg font-bold font-mono text-forest-900 mt-0.5 truncate">{{ $isGuest ? 'Members 🔒' : (($property->available_rooms ?? 0) . ' open') }}</dd>
                     </div>
                 </dl>
 
                 <div class="space-y-2 pt-2">
                     <h2 class="text-lg font-bold text-forest-900">About this stay</h2>
-                    <p class="text-slate-700 leading-relaxed">
+                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
                         {{ $isGuest
                             ? Str::limit($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.', 165)
                             : ($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.') }}
@@ -154,7 +158,7 @@
                         <h2 class="text-lg font-bold text-forest-900">{{ $isGuest ? 'Included Amenities (Preview)' : 'Included Amenities' }}</h2>
                         <ul class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                             @foreach($visibleAmenities as $item)
-                                <li class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-ivory-100 border border-ivory-200 text-sm font-medium text-forest-900">
+                                <li class="flex items-center gap-2 px-3 sm:px-3.5 py-2.5 rounded-xl bg-ivory-100 border border-ivory-200 text-xs sm:text-sm font-medium text-forest-900 transition hover:-translate-y-0.5 hover:border-forest-300">
                                     <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                                         <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
                                     </svg>
@@ -167,7 +171,7 @@
                                         data-open-dialog="guestAuthModal"
                                         data-dialog-title="Unlock all amenities"
                                         data-dialog-subtitle="Sign in to view all {{ count($amenities) }} included amenities and full unit specs."
-                                        class="w-full h-full flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-forest-50 border border-dashed border-slate-300 text-xs font-semibold text-forest-800 transition">
+                                        class="w-full h-full flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-forest-50 border border-dashed border-slate-300 text-xs font-semibold text-forest-800 transition active:scale-95">
                                         <span>+{{ $lockedAmenitiesCount }} more 🔒</span>
                                     </button>
                                 </li>
@@ -183,7 +187,7 @@
                             <h2 class="text-base font-bold text-forest-900 mt-0.5">House Rules, Exact Address & Housemate Roster</h2>
                             <p class="text-xs text-slate-600 mt-1">For resident privacy and host safety, full lease terms and current roommate profiles require sign-in.</p>
                         </div>
-                        <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold shrink-0 text-center transition">
+                        <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold shrink-0 text-center transition active:scale-95">
                             Sign In to View
                         </a>
                     </div>
@@ -213,7 +217,7 @@
             </div>
 
             {{-- Feedbacks & Reviews --}}
-            <section class="qs-card p-6 sm:p-8 space-y-6">
+            <section data-reveal class="qs-card p-5 sm:p-8 space-y-6">
                 <div class="flex items-center justify-between">
                     <h2 class="text-xl font-bold text-forest-900">Resident Reviews ({{ $totalReviews }})</h2>
                     @if($avg > 0)
@@ -256,7 +260,7 @@
                             <div class="font-bold text-sm text-forest-900">Read all {{ $totalReviews }} resident reviews & leave feedback 🔒</div>
                             <p class="text-xs text-slate-600 mt-0.5">Sign in with a free QuickStay account to read unredacted resident experiences and submit ratings.</p>
                         </div>
-                        <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold shrink-0 text-center transition">
+                        <a href="{{ route('login') }}" class="px-4 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs font-semibold shrink-0 text-center transition active:scale-95">
                             Sign In to Unlock Reviews
                         </a>
                     </div>
@@ -307,7 +311,7 @@
                                     class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"></textarea>
                             </div>
 
-                            <button type="submit" class="px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[44px]">
+                            <button type="submit" class="qs-shine px-6 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[44px] active:scale-95">
                                 Submit Feedback
                             </button>
                         </form>
@@ -316,8 +320,8 @@
             </section>
         </div>
 
-        {{-- Right Sticky Booking & Host Card --}}
-        <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-24">
+        {{-- Right Sticky Booking & Host Card (Desktop Sticky, Inline on Mobile) --}}
+        <aside id="stayBookingCard" data-reveal class="lg:col-span-4 space-y-6 lg:sticky lg:top-24 min-w-0">
             <div class="qs-card p-6 space-y-5">
                 <div class="flex items-baseline justify-between border-b border-slate-100 pb-4">
                     <div>
@@ -347,7 +351,7 @@
                 @auth
                     @if(auth()->user()->role === 'renter')
                         <a href="{{ route('renter.messages.chat', $property->id) }}"
-                           class="w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition">
+                           class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
                             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                             </svg>
@@ -359,7 +363,7 @@
                             <label for="sidebar-inquiry" class="block text-sm font-semibold text-forest-900">Send Viewing Inquiry</label>
                             <textarea id="sidebar-inquiry" name="message" rows="3" required placeholder="Share your target move-in date or questions..."
                                 class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-forest-900 focus:border-forest-600 focus:ring-forest-600"></textarea>
-                            <button type="submit" class="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-ivory-200 hover:bg-forest-100 text-forest-900 text-sm font-semibold transition">
+                            <button type="submit" class="w-full min-h-[44px] px-4 py-2.5 rounded-xl bg-ivory-200 hover:bg-forest-100 text-forest-900 text-sm font-semibold transition active:scale-95">
                                 Send Booking Inquiry
                             </button>
                         </form>
@@ -370,10 +374,10 @@
                             <div class="font-semibold text-forest-900">🔒 Actions locked in Guest Mode:</div>
                             <div>Direct host messaging, viewing inquiries, & real-time slot reservations require an account.</div>
                         </div>
-                        <a href="{{ route('login') }}" class="w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition">
+                        <a href="{{ route('login') }}" class="qs-shine w-full min-h-[46px] px-5 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold flex items-center justify-center shadow-sm transition active:scale-95">
                             Sign In to Inquire & Chat
                         </a>
-                        <a href="{{ route('register') }}" class="w-full min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-ivory-100 text-forest-900 text-sm font-semibold flex items-center justify-center transition">
+                        <a href="{{ route('register') }}" class="w-full min-h-[44px] px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-ivory-100 text-forest-900 text-sm font-semibold flex items-center justify-center transition active:scale-95">
                             Create Free Renter Account
                         </a>
                     </div>
@@ -386,13 +390,29 @@
 @if($isGuest)
     <x-guest-auth-modal />
 @endif
+@endsection
 
-<script>
-    document.querySelectorAll('[data-swap-photo]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const main = document.getElementById('mainPropertyPhoto');
-            if (main) main.src = btn.getAttribute('data-swap-photo');
-        });
-    });
-</script>
+@section('mobile-dock')
+    @if($isWrapperPublic)
+        {{-- Mobile-Only Sticky Price & Action Bar (< md/lg) --}}
+        <div class="md:hidden qs-mobile-dock flex items-center justify-between gap-3 px-4 py-2.5">
+            <div class="min-w-0">
+                <div class="text-[10px] uppercase tracking-wider text-forest-200/80 font-semibold">Monthly Rate</div>
+                <div class="text-base font-extrabold font-mono text-white">₱{{ number_format($property->price, 0) }}<span class="text-xs font-normal text-forest-200">/mo</span></div>
+            </div>
+            @if($isGuest)
+                <button type="button"
+                    data-open-dialog="guestAuthModal"
+                    data-dialog-title="Unlock Host Chat & Booking"
+                    data-dialog-subtitle="Sign in to message {{ $ownerDisplayName }}, inspect the full gallery & rules, and reserve {{ $property->title }}."
+                    class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold whitespace-nowrap active:scale-95 transition">
+                    Sign In to Unlock 🔒
+                </button>
+            @else
+                <a href="#stayBookingCard" class="qs-shine min-h-[42px] px-4 py-2 rounded-xl bg-moss-500 text-forest-950 text-xs font-bold flex items-center justify-center whitespace-nowrap active:scale-95 transition">
+                    Inquire Now →
+                </a>
+            @endif
+        </div>
+    @endif
 @endsection

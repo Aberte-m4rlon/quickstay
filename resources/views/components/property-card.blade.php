@@ -1,4 +1,4 @@
-@props(['property', 'detailRoute' => null, 'showInquire' => true, 'guestLimited' => null])
+@props(['property', 'detailRoute' => null, 'showInquire' => true, 'guestLimited' => null, 'adaptive' => false])
 
 @php
     $isGuest = is_null($guestLimited) ? !auth()->check() : (bool) $guestLimited;
@@ -16,8 +16,8 @@
         : $property->address;
 @endphp
 
-<article class="qs-card qs-card-hover overflow-hidden flex flex-col h-full min-w-0">
-    <a href="{{ $detailUrl }}" class="block relative aspect-[16/10] bg-ivory-200 overflow-hidden group">
+<article class="qs-card qs-card-hover overflow-hidden flex flex-col h-full min-w-0 {{ $adaptive ? 'qs-card-adaptive' : '' }}">
+    <a href="{{ $detailUrl }}" class="qs-card-media qs-shine block relative aspect-[16/10] bg-ivory-200 overflow-hidden group">
         <img
             src="{{ $property->display_image }}"
             alt="{{ $property->title }}"
@@ -26,12 +26,12 @@
             draggable="false"
             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
         >
-        <div class="absolute inset-0 bg-gradient-to-t from-forest-950/60 via-transparent to-transparent pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-forest-950/65 via-transparent to-transparent pointer-events-none"></div>
 
-        <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5">
+        <div class="absolute top-2.5 left-2.5 sm:top-3 sm:left-3 flex flex-wrap items-center gap-1.5">
             <x-status-badge :type="$property->status" class="shadow-sm backdrop-blur-sm bg-white/95" />
             @if($property->is_verified)
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-forest-900/90 text-white shadow-sm">
+                <span class="qs-card-verified-tag inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-forest-900/90 text-white shadow-sm">
                     <svg class="w-3.5 h-3.5 text-moss-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
                     </svg>
@@ -40,20 +40,20 @@
             @endif
         </div>
 
-        <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between gap-2 text-white">
-            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-forest-950/75 backdrop-blur-md text-xs font-medium">
+        <div class="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3 sm:right-3 flex items-end justify-between gap-2 text-white">
+            <span class="qs-card-type-pill inline-flex items-center px-2.5 py-1 rounded-lg bg-forest-950/75 backdrop-blur-md text-xs font-medium">
                 {{ $property->property_type ?? 'Apartment' }}
             </span>
-            <span class="font-mono font-bold text-base bg-white text-forest-900 px-3 py-1 rounded-lg shadow">
+            <span class="qs-card-price-pill font-mono font-bold text-base bg-white text-forest-900 px-3 py-1 rounded-lg shadow">
                 ₱{{ number_format($property->price, 0) }}<span class="text-xs font-normal text-slate-600">/mo</span>
             </span>
         </div>
     </a>
 
-    <div class="p-5 flex-1 flex flex-col justify-between gap-4 min-w-0">
+    <div class="qs-card-body p-5 flex-1 flex flex-col justify-between gap-4 min-w-0">
         <div class="min-w-0">
             <div class="flex items-start justify-between gap-2 min-w-0">
-                <h3 class="font-bold text-lg text-forest-900 leading-snug min-w-0">
+                <h3 class="qs-card-title font-bold text-lg text-forest-900 leading-snug min-w-0">
                     <a href="{{ $detailUrl }}" class="hover:text-forest-600 transition-colors">
                         {{ $property->title }}
                     </a>
@@ -62,13 +62,13 @@
                     <span class="text-amber-500" aria-hidden="true">★</span>
                     <span>{{ $avg > 0 ? number_format($avg, 1) : 'New' }}</span>
                     @if($reviewCount > 0)
-                        <span class="text-amber-700/75 font-normal">({{ $reviewCount }})</span>
+                        <span class="hidden sm:inline text-amber-700/75 font-normal">({{ $reviewCount }})</span>
                     @endif
                 </div>
             </div>
 
-            <p class="text-sm text-slate-600 mt-1 flex items-center gap-1.5 min-w-0">
-                <svg class="w-4 h-4 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <p class="text-xs sm:text-sm text-slate-600 mt-1 flex items-center gap-1.5 min-w-0">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-forest-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1112 0c0 4.67-6 10-6 10z" />
                     <circle cx="12" cy="11" r="2.2" />
                 </svg>
@@ -76,7 +76,7 @@
             </p>
 
             @if(count($amenities) > 0)
-                <ul class="flex flex-wrap gap-1.5 mt-3" aria-label="Key amenities">
+                <ul class="qs-card-amenities flex flex-wrap gap-1.5 mt-3" aria-label="Key amenities">
                     @foreach($amenities as $amenity)
                         <li class="px-2.5 py-0.5 rounded-md bg-ivory-100 border border-ivory-200 text-xs font-medium text-forest-800">
                             {{ $amenity }}
@@ -91,10 +91,10 @@
             @endif
         </div>
 
-        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-            <a href="{{ $detailUrl }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-forest-700 hover:text-forest-900 min-h-[36px] px-2 -ml-2 rounded-lg">
+        <div class="qs-card-footer pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+            <a href="{{ $detailUrl }}" class="group/link inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-forest-700 hover:text-forest-900 min-h-[36px] px-1.5 -ml-1.5 rounded-lg whitespace-nowrap">
                 <span>{{ $isGuest ? 'Preview Stay' : 'View Details' }}</span>
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover/link:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
             </a>
@@ -106,7 +106,7 @@
                     data-form-action="{{ route('renter.inquiries.store', $property->id) }}"
                     data-dialog-title="Inquire about {{ $property->title }}"
                     data-dialog-subtitle="Host: {{ $property->owner->name ?? 'Property Owner' }} • ₱{{ number_format($property->price, 0) }}/mo"
-                    class="inline-flex items-center justify-center px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px]"
+                    class="qs-shine inline-flex items-center justify-center px-3 sm:px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition min-h-[38px] sm:min-h-[40px] whitespace-nowrap active:scale-95"
                 >
                     Inquire
                 </button>
@@ -116,7 +116,7 @@
                     data-open-dialog="guestAuthModal"
                     data-dialog-title="Sign in to book or message host"
                     data-dialog-subtitle="Create a free QuickStay account to send viewing inquiries, message the verified host directly, and unlock the exact street address for {{ $property->title }}."
-                    class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 text-xs font-semibold transition min-h-[38px]"
+                    class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl bg-forest-50 hover:bg-forest-100 text-forest-800 border border-forest-200 text-[11px] sm:text-xs font-semibold transition min-h-[36px] sm:min-h-[38px] whitespace-nowrap active:scale-95"
                 >
                     <svg class="w-3.5 h-3.5 text-forest-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <rect x="5" y="11" width="14" height="10" rx="2" />

@@ -4,8 +4,57 @@ import Alpine from 'alpinejs';
 window.Alpine = Alpine;
 Alpine.start();
 
-// Dialog light-dismiss fallback for browsers without native closedby="any"
+// Feature-detect discrete `display` transition for top-layer <dialog> exit fallback
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+    return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+}
+
+async function closeDialogSmoothly(dialog, returnValue = 'cancel') {
+    if (!dialog || !dialog.open) return;
+    if (!supportsTopLayerExit()) {
+        dialog.setAttribute('data-closing', '');
+        const animations = typeof dialog.getAnimations === 'function'
+            ? dialog.getAnimations({ subtree: true })
+            : [];
+        if (animations.length > 0) {
+            await Promise.race([
+                Promise.allSettled(animations.map((a) => a.finished)),
+                new Promise((r) => setTimeout(r, 800)),
+            ]);
+        }
+        if (!dialog.hasAttribute('data-closing')) return;
+        dialog.removeAttribute('data-closing');
+    }
+    dialog.close(returnValue);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    const prefersMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+    // 1. Progressive top-layer dialog entry/exit + light-dismiss fallback
+    document.querySelectorAll('dialog.qs-dialog').forEach((dialog) => {
+        dialog.addEventListener('cancel', (event) => {
+            event.preventDefault();
+            closeDialogSmoothly(dialog, 'cancel');
+        });
+    });
+
     if (!('closedBy' in HTMLDialogElement.prototype)) {
         const isOutside = (e, dialog) => {
             const rect = dialog.getBoundingClientRect();
@@ -19,20 +68,21 @@ document.addEventListener('DOMContentLoaded', () => {
             });
             dialog.addEventListener('pointerup', (e) => {
                 if (pressedOutside && isOutside(e, dialog)) {
-                    dialog.close();
+                    closeDialogSmoothly(dialog, 'dismiss');
                 }
             });
         });
     }
 
-    // Declarative modal triggers (safe progressive fallback when commandfor isn't supported)
+    // Declarative modal triggers
     document.querySelectorAll('[data-open-dialog]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
             const targetId = trigger.getAttribute('data-open-dialog');
             const dialog = document.getElementById(targetId);
             if (!dialog) return;
 
-            // Optional dynamic payload (e.g., property inquiry modal or delete confirmation modal)
+            dialog.removeAttribute('data-closing');
+
             const action = trigger.getAttribute('data-form-action');
             const title = trigger.getAttribute('data-dialog-title');
             const subtitle = trigger.getAttribute('data-dialog-subtitle');
@@ -61,11 +111,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const dialog = btn.closest('dialog');
-            if (dialog) dialog.close('cancel');
+            if (dialog) closeDialogSmoothly(dialog, 'cancel');
         });
     });
 
-    // Mobile drawer wiring
+    // 2. Mobile drawer wiring
     const drawer = document.getElementById('mobileNavDrawer');
     const drawerOpenBtn = document.getElementById('mobileDrawerOpenBtn');
     const drawerCloseBtn = document.getElementById('mobileDrawerCloseBtn');
@@ -89,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
         drawerCloseBtn.addEventListener('click', () => drawer.close());
     }
 
-    // Password reveal toggle buttons
+    // 3. Password reveal toggle buttons
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
         btn.addEventListener('click', () => {
             const input = document.getElementById(btn.getAttribute('data-toggle-password'));
@@ -103,7 +153,184 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Accessible horizontal scroll-snap carousel
+    // 4. Sticky header scrolled state + scroll progress fallback
+    const siteHeader = document.querySelector('[data-site-header]');
+    const needsProgressFallback = !window.CSS?.supports?.('animation-timeline', 'scroll()');
+    if (siteHeader || needsProgressFallback) {
+        let scrollRaf = false;
+        const updateScrollChrome = () => {
+            scrollRaf = false;
+            const y = window.scrollY || document.documentElement.scrollTop || 0;
+            if (siteHeader) {
+                siteHeader.setAttribute('data-scrolled', y > 20 ? 'true' : 'false');
+            }
+            if (needsProgressFallback) {
+                const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+                const progress = Math.min(1, Math.max(0, y / maxScroll));
+                document.documentElement.style.setProperty('--qs-scroll-progress', progress.toFixed(4));
+            }
+        };
+        updateScrollChrome();
+        window.addEventListener('scroll', () => {
+            if (!scrollRaf) {
+                scrollRaf = true;
+                requestAnimationFrame(updateScrollChrome);
+            }
+        }, { passive: true });
+    }
+
+    // 5. Scroll-triggered stagger reveal ([data-reveal])
+    const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
+    if (revealEls.length > 0 && prefersMotion && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('qs-js-reveal');
+        revealEls.forEach((el) => {
+            const delay = el.getAttribute('data-reveal-delay');
+            if (delay) {
+                el.style.setProperty('--reveal-delay', `${delay}ms`);
+            }
+        });
+
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.98) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            rootMargin: '40px 0px -2% 0px',
+            threshold: 0.02,
+        });
+
+        const sweepPassedReveals = () => {
+            const thresholdY = window.innerHeight * 0.98;
+            revealEls.forEach((el) => {
+                if (el.classList.contains('is-visible')) return;
+                const rect = el.getBoundingClientRect();
+                if (rect.width === 0 && rect.height === 0) return;
+                if (rect.top < thresholdY) {
+                    el.classList.add('is-visible');
+                    revealObserver.unobserve(el);
+                }
+            });
+        };
+
+        revealEls.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.98) {
+                el.classList.add('is-visible');
+            } else {
+                revealObserver.observe(el);
+            }
+        });
+
+        let sweepRaf = false;
+        window.addEventListener('scroll', () => {
+            if (!sweepRaf) {
+                sweepRaf = true;
+                requestAnimationFrame(() => {
+                    sweepRaf = false;
+                    sweepPassedReveals();
+                });
+            }
+        }, { passive: true });
+    } else {
+        revealEls.forEach((el) => el.classList.add('is-visible'));
+    }
+
+    // 6. Animated stat count-up ([data-count-to])
+    const countEls = Array.from(document.querySelectorAll('[data-count-to]'));
+    if (countEls.length > 0 && prefersMotion) {
+        const animateCounter = (el) => {
+            if (el.dataset.counted === 'true') return;
+            el.dataset.counted = 'true';
+            const target = parseFloat(el.getAttribute('data-count-to') || '0');
+            const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+            const suffix = el.getAttribute('data-suffix') || '';
+            const prefix = el.getAttribute('data-prefix') || '';
+            const duration = 850;
+            const start = performance.now();
+
+            const step = (now) => {
+                const progress = Math.min(1, (now - start) / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                const val = target * eased;
+                el.textContent = `${prefix}${val.toFixed(decimals)}${suffix}`;
+                if (progress < 1) {
+                    requestAnimationFrame(step);
+                } else {
+                    el.textContent = `${prefix}${target.toFixed(decimals)}${suffix}`;
+                }
+            };
+            requestAnimationFrame(step);
+        };
+
+        if ('IntersectionObserver' in window) {
+            const countObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        animateCounter(entry.target);
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.2 });
+            countEls.forEach((el) => countObserver.observe(el));
+        } else {
+            countEls.forEach(animateCounter);
+        }
+    }
+
+    // 7. Mobile App Bottom Dock active section tracking
+    const dockLinks = Array.from(document.querySelectorAll('[data-mobile-dock] [data-dock-section]'));
+    if (dockLinks.length > 0 && 'IntersectionObserver' in window) {
+        const sectionMap = new Map();
+        dockLinks.forEach((link) => {
+            const targetId = link.getAttribute('data-dock-section');
+            const section = targetId ? document.getElementById(targetId) : null;
+            if (section) sectionMap.set(section, link);
+        });
+
+        if (sectionMap.size > 0) {
+            const dockObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        const activeLink = sectionMap.get(entry.target);
+                        if (!activeLink) return;
+                        dockLinks.forEach((l) => l.setAttribute('data-active', l === activeLink ? 'true' : 'false'));
+                    }
+                });
+            }, {
+                rootMargin: '-28% 0px -55% 0px',
+                threshold: 0.01,
+            });
+            sectionMap.forEach((_, section) => dockObserver.observe(section));
+        }
+    }
+
+    // 8. Smooth photo thumbnail swap on stay detail page
+    document.querySelectorAll('[data-swap-photo]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const main = document.getElementById('mainPropertyPhoto');
+            const nextSrc = btn.getAttribute('data-swap-photo');
+            if (!main || !nextSrc || main.getAttribute('src') === nextSrc) return;
+
+            document.querySelectorAll('[data-swap-photo]').forEach((b) => b.classList.remove('ring-2', 'ring-forest-600'));
+            btn.classList.add('ring-2', 'ring-forest-600');
+
+            if (!prefersMotion) {
+                main.src = nextSrc;
+                return;
+            }
+            main.style.transition = 'opacity 0.18s ease';
+            main.style.opacity = '0.35';
+            setTimeout(() => {
+                main.src = nextSrc;
+                main.style.opacity = '1';
+            }, 140);
+        });
+    });
+
+    // 9. Accessible horizontal scroll-snap carousel
     document.querySelectorAll('[data-carousel]').forEach((carousel) => {
         const track = carousel.querySelector('.qs-carousel-track');
         const prevBtn = carousel.querySelector('[data-direction="previous"]');

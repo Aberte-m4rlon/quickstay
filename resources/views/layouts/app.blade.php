@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', config('app.name', 'QuickStay') . ' — Verified Urban Stays')</title>
 
@@ -15,37 +15,39 @@
 <body class="min-h-screen flex flex-col bg-ivory-100 text-forest-900 antialiased">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <header class="sticky top-0 z-40 qs-glass-header">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="{{ route('home') }}" class="rounded-lg">
+    <header data-site-header data-scrolled="false" class="sticky top-0 z-40 qs-glass-header relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3 sm:gap-4">
+            <a href="{{ route('home') }}" class="rounded-lg transition-transform active:scale-95">
                 <x-brand-logo />
             </a>
 
-            <nav aria-label="Primary" class="hidden md:flex items-center gap-6 text-sm font-semibold text-forest-800">
-                <a href="{{ route('home') }}#featured-scroll" class="hover:text-forest-600 transition">Explore Stays</a>
-                <a href="{{ route('home') }}#how-it-works" class="hover:text-forest-600 transition">How It Works</a>
+            <nav aria-label="Primary" class="hidden md:flex items-center gap-7 text-sm font-semibold text-forest-800">
+                <a href="{{ route('home') }}#featured-scroll" class="qs-nav-link hover:text-forest-600 transition">Explore Stays</a>
+                <a href="{{ route('home') }}#listings" class="qs-nav-link hover:text-forest-600 transition">Verified Directory</a>
+                <a href="{{ route('home') }}#how-it-works" class="qs-nav-link hover:text-forest-600 transition">How It Works</a>
                 @auth
-                    <a href="{{ route('dashboard') }}" class="hover:text-forest-600 transition">My Dashboard</a>
+                    <a href="{{ route('dashboard') }}" class="qs-nav-link hover:text-forest-600 transition">My Dashboard</a>
                 @else
-                    <a href="{{ route('register') }}?role=owner" class="hover:text-forest-600 transition">List a Property</a>
+                    <a href="{{ route('register') }}?role=owner" class="qs-nav-link hover:text-forest-600 transition">List a Property</a>
                 @endauth
             </nav>
 
             <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                 @auth
-                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px] whitespace-nowrap">
+                    <a href="{{ route('dashboard') }}" class="qs-shine inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition min-h-[38px] sm:min-h-[40px] whitespace-nowrap">
                         <span>Dashboard</span>
                     </a>
                 @else
-                    <a href="{{ route('login') }}" class="px-3 sm:px-4 py-2 rounded-xl text-sm font-semibold text-forest-800 hover:bg-forest-50 transition min-h-[40px] inline-flex items-center whitespace-nowrap">
+                    <a href="{{ route('login') }}" class="px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-forest-800 hover:bg-forest-50 transition min-h-[38px] sm:min-h-[40px] inline-flex items-center whitespace-nowrap">
                         Sign In
                     </a>
-                    <a href="{{ route('register') }}" class="px-3.5 sm:px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-semibold shadow-sm transition min-h-[40px] inline-flex items-center whitespace-nowrap">
+                    <a href="{{ route('register') }}" class="qs-shine px-3.5 sm:px-4 py-2 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition min-h-[38px] sm:min-h-[40px] inline-flex items-center whitespace-nowrap active:scale-95">
                         Get Started
                     </a>
                 @endauth
             </div>
         </div>
+        <div class="qs-scroll-progress" aria-hidden="true"></div>
     </header>
 
     <main id="main-content" tabindex="-1" class="flex-1">
@@ -63,7 +65,11 @@
         @yield('content')
     </main>
 
-    <footer class="bg-forest-950 text-forest-100 mt-16 border-t border-forest-800">
+    @hasSection('mobile-dock')
+        @yield('mobile-dock')
+    @endif
+
+    <footer class="bg-forest-950 text-forest-100 mt-16 border-t border-forest-800 @hasSection('mobile-dock') pb-28 md:pb-10 @endif">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
             <div>
                 <x-brand-logo :dark="true" />

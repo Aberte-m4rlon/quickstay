@@ -24,6 +24,8 @@ class QuickStayFlowTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('Scroll Featured Verified Stays');
         $response->assertSee('data-carousel', false);
+        $response->assertSee('data-mobile-dock', false);
+        $response->assertSee('qs-card-adaptive', false);
         $response->assertSee('Uptown Parkview Sunlit Studio');
         $response->assertSee('Salcedo Botanical Co-Living Suite');
         $response->assertSee('Guest Preview');
