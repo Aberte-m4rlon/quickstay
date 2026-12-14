@@ -16,7 +16,7 @@
 <body id="top" class="min-h-screen flex flex-col bg-ivory-100 text-charcoal-900 antialiased">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <header data-site-header data-scrolled="false" class="sticky top-0 z-40 qs-header relative">
+    <header data-site-header data-scrolled="false" class="sticky top-0 z-40 qs-header">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
             {{-- Left Brand Logo --}}
             <a href="{{ route('home') }}" class="rounded-xl transition-transform active:scale-95 shrink-0">
@@ -26,23 +26,23 @@
 
             {{-- Desktop Center Pill Navigation (>= lg) --}}
             <nav aria-label="Primary" class="hidden lg:flex items-center gap-1">
-                <a href="{{ route('home') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('home') ? 'true' : 'false' }}">
+                <a href="{{ route('home') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('home') ? 'true' : 'false' }}" @if(request()->routeIs('home')) aria-current="page" @endif>
                     <x-icon name="home" class="w-4 h-4 text-gold-600" />
                     <span>Home</span>
                 </a>
-                <a href="{{ route('boarding-houses.index') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('boarding-houses.*') || request()->routeIs('search') ? 'true' : 'false' }}">
+                <a href="{{ route('boarding-houses.index') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('boarding-houses.*') || request()->routeIs('search') ? 'true' : 'false' }}" @if(request()->routeIs('boarding-houses.*') || request()->routeIs('search')) aria-current="page" @endif>
                     <x-icon name="building-2" class="w-4 h-4 text-taupe-500" />
                     <span>Boarding Houses</span>
                 </a>
-                <a href="{{ route('about') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('about') ? 'true' : 'false' }}">
+                <a href="{{ route('about') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('about') ? 'true' : 'false' }}" @if(request()->routeIs('about')) aria-current="page" @endif>
                     <x-icon name="info" class="w-4 h-4 text-taupe-500" />
                     <span>About</span>
                 </a>
-                <a href="{{ route('faq') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('faq') ? 'true' : 'false' }}">
+                <a href="{{ route('faq') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('faq') ? 'true' : 'false' }}" @if(request()->routeIs('faq')) aria-current="page" @endif>
                     <x-icon name="help-circle" class="w-4 h-4 text-taupe-500" />
                     <span>FAQ</span>
                 </a>
-                <a href="{{ route('contact') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('contact') ? 'true' : 'false' }}">
+                <a href="{{ route('contact') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('contact') ? 'true' : 'false' }}" @if(request()->routeIs('contact')) aria-current="page" @endif>
                     <x-icon name="mail" class="w-4 h-4 text-taupe-500" />
                     <span>Contact</span>
                 </a>
@@ -181,7 +181,7 @@
                 <x-icon name="home" class="w-5 h-5" />
                 <span>Home</span>
             </a>
-            <a href="{{ route('boarding-houses.index') }}" class="qs-dock-item" data-active="{{ request()->routeIs('boarding-houses.*') || request()->routeIs('search') ? 'true' : 'false' }}">
+            <a href="{{ route('boarding-houses.index') }}" class="qs-dock-item" data-active="{{ request()->routeIs('boarding-houses.*') || request()->routeIs('search') ? 'true' : 'false' }}" @if(request()->routeIs('boarding-houses.*') || request()->routeIs('search')) aria-current="page" @endif>
                 <x-icon name="search" class="w-5 h-5" />
                 <span>Search</span>
             </a>
@@ -190,20 +190,20 @@
                 <span>Map</span>
             </a>
             @if(auth()->check() && auth()->user()->isTenant())
-                <a href="{{ route('tenant.saved') }}" class="qs-dock-item" data-active="false">
+                <a href="{{ route('tenant.saved') }}" class="qs-dock-item" data-active="{{ request()->routeIs('tenant.saved') ? 'true' : 'false' }}" @if(request()->routeIs('tenant.saved')) aria-current="page" @endif>
                     <x-icon name="heart" class="w-5 h-5" />
                     <span>Saved</span>
                 </a>
-                <a href="{{ route('tenant.dashboard') }}" class="qs-dock-item" data-active="false">
+                <a href="{{ route('tenant.dashboard') }}" class="qs-dock-item" data-active="{{ request()->routeIs('tenant.dashboard') ? 'true' : 'false' }}" @if(request()->routeIs('tenant.dashboard')) aria-current="page" @endif>
                     <x-icon name="user" class="w-5 h-5" />
                     <span>Portal</span>
                 </a>
             @elseif(auth()->check())
-                <a href="{{ route('notifications.index') }}" class="qs-dock-item" data-active="false">
+                <a href="{{ route('notifications.index') }}" class="qs-dock-item" data-active="{{ request()->routeIs('notifications.*') ? 'true' : 'false' }}" @if(request()->routeIs('notifications.*')) aria-current="page" @endif>
                     <x-icon name="bell" class="w-5 h-5" />
                     <span>Alerts</span>
                 </a>
-                <a href="{{ route('dashboard') }}" class="qs-dock-item" data-active="false">
+                <a href="{{ route('dashboard') }}" class="qs-dock-item" data-active="{{ request()->routeIs('dashboard') ? 'true' : 'false' }}" @if(request()->routeIs('dashboard')) aria-current="page" @endif>
                     <x-icon name="layout-dashboard" class="w-5 h-5" />
                     <span>Portal</span>
                 </a>
@@ -216,7 +216,7 @@
                     <x-icon name="heart" class="w-5 h-5" />
                     <span>Favorites</span>
                 </button>
-                <a href="{{ route('login') }}" class="qs-dock-item" data-active="false">
+                <a href="{{ route('login') }}" class="qs-dock-item" data-active="{{ request()->routeIs('login') ? 'true' : 'false' }}" @if(request()->routeIs('login')) aria-current="page" @endif>
                     <x-icon name="user" class="w-5 h-5" />
                     <span>Account</span>
                 </a>

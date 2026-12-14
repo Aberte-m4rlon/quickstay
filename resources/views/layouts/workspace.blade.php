@@ -76,7 +76,7 @@
 
         {{-- Right Main Workspace Area --}}
         <div class="flex-1 min-w-0 flex flex-col">
-            <header data-site-header data-scrolled="false" class="sticky top-0 z-30 qs-header relative">
+            <header data-site-header data-scrolled="false" class="sticky top-0 z-30 qs-header">
                 <div class="qs-scroll-progress" aria-hidden="true"></div>
                 <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
                     {{-- Mobile Brand Logo on Left (< lg); Desktop Page Title on Left (>= lg) --}}

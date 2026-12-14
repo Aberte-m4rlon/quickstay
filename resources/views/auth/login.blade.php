@@ -90,7 +90,8 @@
                                 value="{{ old('email') }}"
                                 required
                                 autofocus
-                                autocomplete="email"
+                                autocomplete="username"
+                                enterkeyhint="next"
                                 autocorrect="off"
                                 autocapitalize="none"
                                 spellcheck="false"
@@ -115,6 +116,7 @@
                                     type="password"
                                     required
                                     autocomplete="current-password"
+                                    enterkeyhint="done"
                                     placeholder="••••••••"
                                     class="w-full min-h-[46px] px-4 pr-12 py-2.5 rounded-xl border border-beige-200 bg-white text-charcoal-900 placeholder:text-taupe-400 focus:border-gold-500 focus:ring-gold-500 transition"
                                 >

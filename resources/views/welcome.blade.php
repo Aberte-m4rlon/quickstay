@@ -14,7 +14,10 @@
             <img
                 src="/images/hero-luxury-stay.png"
                 alt="Sunlit QuickStay boarding residence interior in Mindoro"
+                width="1024"
+                height="576"
                 fetchpriority="high"
+                decoding="sync"
                 class="absolute inset-0 w-full h-full object-cover object-center"
             >
             {{-- Refined Gradient Scrim for Crisp Typography --}}
@@ -376,11 +379,11 @@
     </section>
 
     {{-- Dark Charcoal Panoramic Banner: How QuickStay Works --}}
-    <section id="how-it-works" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <section id="how-it-works" tabindex="-1" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div data-reveal class="rounded-3xl bg-charcoal-900 text-ivory-100 overflow-hidden shadow-elevated border border-charcoal-800">
             <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div class="lg:col-span-4 relative min-h-[13rem] h-full hidden sm:block">
-                    <img src="/images/properties/coliving-makati.jpg" alt="Sunlit QuickStay common study and dining area" class="w-full h-full object-cover">
+                    <img src="/images/properties/coliving-makati.jpg" alt="Sunlit QuickStay common study and dining area" width="1280" height="720" decoding="async" class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-transparent to-charcoal-900/95"></div>
                 </div>
 
@@ -437,7 +440,7 @@
     </section>
 
     {{-- Why Choose QuickStay / About Section + FAQ --}}
-    <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
+    <section id="about" tabindex="-1" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
         <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div class="lg:col-span-5 space-y-4">
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-50 border border-gold-200 text-xs font-bold uppercase tracking-wider text-gold-700">
@@ -470,7 +473,7 @@
             </div>
 
             {{-- Frequently Asked Questions Accordion --}}
-            <div id="faq" class="lg:col-span-7 space-y-3">
+            <section id="faq" aria-label="Frequently asked questions" class="lg:col-span-7 space-y-3">
                 <div class="mb-4 flex items-end justify-between gap-2">
                     <div>
                         <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Frequently Asked Questions</span>
@@ -508,7 +511,7 @@
                         Zero finder fees for boarders. Signing up is completely free and lets you save favorites, apply for rooms or bedspaces, track invoices, and chat landlords directly.
                     </p>
                 </details>
-            </div>
+            </section>
         </div>
     </section>
 

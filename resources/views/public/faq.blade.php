@@ -13,7 +13,7 @@
         <p class="text-sm text-taupe-500 mt-1">Common questions for boarders, landlords, and Mindoro tenants using QuickStay.</p>
     </div>
 
-    <div class="space-y-3">
+    <section aria-label="Frequently asked questions" class="space-y-3">
         @php
             $faqs = [
                 ['Is QuickStay a hotel or vacation booking app?', 'No. QuickStay is built exclusively for monthly boarding houses, student dormitories, private boarding rooms, and bedspace rentals across Oriental Mindoro and Occidental Mindoro.'],
@@ -26,15 +26,15 @@
         @endphp
 
         @foreach($faqs as [$q, $a])
-            <details class="qs-card p-5 group" @if($loop->first) open @endif>
-                <summary class="flex items-center justify-between gap-4 cursor-pointer list-none font-bold text-charcoal-900 text-sm sm:text-base">
+            <details class="qs-accordion" @if($loop->first) open @endif>
+                <summary>
                     <span>{{ $q }}</span>
-                    <x-icon name="chevron-down" class="w-4 h-4 text-gold-600 shrink-0 transition-transform group-open:rotate-180" />
+                    <x-icon name="chevron-down" class="w-4 h-4 text-gold-600 qs-accordion-icon shrink-0" />
                 </summary>
-                <p class="mt-3 text-sm text-taupe-600 leading-relaxed">{{ $a }}</p>
+                <p class="px-5 pb-5 text-sm text-taupe-600 leading-relaxed">{{ $a }}</p>
             </details>
         @endforeach
-    </div>
+    </section>
 
     <div class="qs-card p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-cream-100">
         <div>

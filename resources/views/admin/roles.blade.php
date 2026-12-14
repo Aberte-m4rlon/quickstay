@@ -10,13 +10,25 @@
         @csrf
         <h2 class="font-display text-lg font-bold text-charcoal-900">Provision Administrator Account</h2>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <input type="text" name="name" required placeholder="Full Name" class="qs-input text-xs">
-            <input type="email" name="email" required placeholder="admin.staff@quickstay.ph" class="qs-input text-xs">
-            <input type="password" name="password" required minlength="8" placeholder="Temporary Password" class="qs-input text-xs">
-            <select name="role" class="qs-input text-xs">
-                <option value="admin">System Administrator</option>
-                <option value="super_admin">Super Administrator</option>
-            </select>
+            <div>
+                <label for="admin-create-name" class="visually-hidden">Administrator Full Name</label>
+                <input id="admin-create-name" type="text" name="name" required autocomplete="name" placeholder="Full Name" class="qs-input text-xs">
+            </div>
+            <div>
+                <label for="admin-create-email" class="visually-hidden">Administrator Email</label>
+                <input id="admin-create-email" type="email" name="email" required autocomplete="email" spellcheck="false" placeholder="admin.staff@quickstay.ph" class="qs-input text-xs">
+            </div>
+            <div>
+                <label for="admin-create-password" class="visually-hidden">Temporary Password (minimum 8 characters)</label>
+                <input id="admin-create-password" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Temporary Password" class="qs-input text-xs">
+            </div>
+            <div>
+                <label for="admin-create-role" class="visually-hidden">Administrator Role</label>
+                <select id="admin-create-role" name="role" class="qs-input text-xs">
+                    <option value="admin">System Administrator</option>
+                    <option value="super_admin">Super Administrator</option>
+                </select>
+            </div>
             <button type="submit" class="qs-btn-gold py-2.5 rounded-xl text-xs font-bold">Create Admin</button>
         </div>
     </form>

@@ -20,16 +20,15 @@
 
 <article class="qs-card qs-card-hover qs-spotlight overflow-hidden flex flex-col h-full min-w-0 {{ $adaptive ? 'qs-card-adaptive' : '' }}">
     <div class="qs-card-media qs-shine block relative aspect-[16/10] bg-cream-200 overflow-hidden group">
-        <a href="{{ $detailUrl }}" class="block w-full h-full">
-            <img
-                src="{{ $property->display_image }}"
-                alt="{{ $property->title }}"
-                width="640"
-                height="400"
-                draggable="false"
-                class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-            >
-        </a>
+        <img
+            src="{{ $property->display_image }}"
+            alt="{{ $property->title }}"
+            width="640"
+            height="400"
+            decoding="async"
+            draggable="false"
+            class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+        >
         <div class="absolute inset-0 bg-gradient-to-t from-charcoal-950/60 via-transparent to-transparent pointer-events-none"></div>
 
         {{-- Top Badges --}}
@@ -79,7 +78,7 @@
         <div class="min-w-0">
             <div class="flex items-start justify-between gap-2 min-w-0">
                 <h3 class="qs-card-title font-display font-bold text-base sm:text-[1.0625rem] text-charcoal-900 leading-snug min-w-0">
-                    <a href="{{ $detailUrl }}" class="hover:text-gold-600 transition-colors line-clamp-1">
+                    <a href="{{ $detailUrl }}" class="qs-card-link hover:text-gold-600 transition-colors line-clamp-1">
                         {{ $property->title }}
                     </a>
                 </h3>
@@ -150,10 +149,10 @@
                     </button>
                 @endif
 
-                <a href="{{ $detailUrl }}" class="qs-btn-cream inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs min-h-[34px] whitespace-nowrap group/link">
+                <span aria-hidden="true" class="qs-btn-cream inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs min-h-[34px] whitespace-nowrap">
                     <span>{{ $isGuest ? 'View Details' : 'Details' }}</span>
-                    <x-icon name="arrow-right" class="w-3.5 h-3.5 text-gold-600 group-hover/link:translate-x-0.5 transition-transform" />
-                </a>
+                    <x-icon name="arrow-right" class="w-3.5 h-3.5 text-gold-600 transition-transform" />
+                </span>
             </div>
         </div>
     </div>

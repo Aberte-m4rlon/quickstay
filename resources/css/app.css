@@ -8,8 +8,9 @@
         --qs-cream: #F3EEE5;
         --qs-surface: #FFFFFF;
         --qs-ink: #242321;
-        --qs-muted: #77736B;
+        --qs-muted: #68645D;
         --qs-border: #E8E0D5;
+        --qs-control-border: #8E877C;
         --qs-gold: #C99642;
         --qs-gold-warm: #E6B45E;
         --qs-success: #2E7D5B;
@@ -17,8 +18,10 @@
         color-scheme: light;
     }
 
-    html {
-        scroll-behavior: smooth;
+    @media (prefers-reduced-motion: no-preference) {
+        html {
+            scroll-behavior: smooth;
+        }
     }
 
     @media (max-width: 1023.98px) {
@@ -104,6 +107,37 @@
         border-radius: 1.25rem;
         box-shadow: 0 4px 20px -4px rgba(36, 35, 33, 0.05), 0 1px 3px rgba(36, 35, 33, 0.03);
         transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.22s ease;
+    }
+
+    .qs-card:has(a.qs-card-link) {
+        position: relative;
+    }
+
+    .qs-card a.qs-card-link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+    }
+
+    .qs-card:has(a.qs-card-link) :is(a:not(.qs-card-link), button, input, select) {
+        position: relative;
+        z-index: 1;
+    }
+
+    .qs-card a.qs-card-link:focus-visible {
+        outline: none;
+    }
+
+    .qs-card:has(a.qs-card-link:focus-visible) {
+        outline: 2.5px solid var(--qs-gold);
+        outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .qs-card:has(a.qs-card-link:hover) .qs-card-media img {
+            transform: scale(1.05);
+        }
     }
 
     .qs-card-hover:hover {
@@ -198,10 +232,12 @@
         from { transform: scaleX(0); }
         to   { transform: scaleX(1); }
     }
-    .qs-scroll-progress {
-        transform: scaleX(0);
-        animation: qs-progress-grow linear both;
-        animation-timeline: scroll(root block);
+    @media (prefers-reduced-motion: no-preference) {
+        .qs-scroll-progress {
+            transform: scaleX(0);
+            animation: qs-progress-grow linear both;
+            animation-timeline: scroll(root block);
+        }
     }
 }
 
@@ -370,6 +406,7 @@
     border-top: 1px solid var(--qs-border);
     padding: 0.35rem max(0.5rem, env(safe-area-inset-left, 0px)) max(0.45rem, env(safe-area-inset-bottom, 0px));
     box-shadow: 0 -8px 28px -10px rgba(36, 35, 33, 0.12);
+    scroll-target-group: auto;
 }
 
 .qs-dock-item {
@@ -387,11 +424,9 @@
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
-.qs-dock-item[data-active="true"],
-.qs-dock-item[aria-current="page"],
-.qs-dock-item[aria-current="location"] {
+.qs-dock-item:is(:target-current, .target-current, [data-active="true"], [aria-current="page"], [aria-current="location"]) {
     background: #FAF3E3;
-    color: #9A6E24;
+    color: #855D1D;
 }
 
 .qs-dock-item:active {
@@ -813,6 +848,11 @@ details.qs-accordion summary {
     font-weight: 700;
     font-size: 0.92rem;
     color: var(--qs-ink);
+    border-radius: 0.95rem;
+}
+details.qs-accordion summary:focus-visible {
+    outline: 2px solid var(--qs-gold-deep);
+    outline-offset: -2px;
 }
 details.qs-accordion summary::-webkit-details-marker {
     display: none;
@@ -822,6 +862,23 @@ details.qs-accordion .qs-accordion-icon {
 }
 details.qs-accordion[open] .qs-accordion-icon {
     transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+    @supports (interpolate-size: allow-keywords) {
+        details.qs-accordion {
+            interpolate-size: allow-keywords;
+        }
+        details.qs-accordion::details-content {
+            overflow: clip;
+            block-size: 0;
+            opacity: 0;
+            transition: block-size 0.25s ease, opacity 0.2s ease, content-visibility 0.25s allow-discrete;
+        }
+        details.qs-accordion[open]::details-content {
+            block-size: auto;
+            opacity: 1;
+        }
+    }
 }
 
 /* Favorite Heart Spring Toggle */
@@ -1053,7 +1110,7 @@ details.qs-accordion[open] .qs-accordion-icon {
     min-height: 44px;
     padding: 0.55rem 0.85rem;
     border-radius: 0.85rem;
-    border: 1px solid var(--qs-border);
+    border: 1px solid var(--qs-control-border);
     background-color: #FFFFFF;
     color: var(--qs-ink);
     font-size: 0.875rem;
@@ -1062,10 +1119,13 @@ details.qs-accordion[open] .qs-accordion-icon {
     text-overflow: ellipsis;
     overflow: hidden;
 }
+:is(input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]), select, textarea):is(.border-beige-200, .border-beige-300):not(.border-0) {
+    border-color: var(--qs-control-border);
+}
 .qs-input:focus {
-    outline: none;
-    border-color: var(--qs-gold);
-    box-shadow: 0 0 0 3px rgba(201, 150, 66, 0.18);
+    outline: 2px solid transparent;
+    border-color: var(--qs-gold-deep);
+    box-shadow: 0 0 0 3px rgba(154, 110, 36, 0.22);
 }
 textarea.qs-input {
     min-height: 5.5rem;
@@ -1082,5 +1142,8 @@ main {
 @media (forced-colors: active) {
     .qs-card, .qs-table-wrap, dialog.qs-dialog, .qs-mobile-dock, details.qs-accordion {
         border: 2px solid CanvasText;
+    }
+    .qs-input:focus-visible {
+        outline: 2px solid Highlight;
     }
 }

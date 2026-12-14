@@ -134,7 +134,7 @@
                                     <span id="pwStrengthLabel" class="text-[11px] font-bold text-taupe-500">Min. 8 chars</span>
                                 </div>
                                 <div class="relative">
-                                    <input id="reg-password" name="password" type="password" required minlength="8" autocomplete="new-password" placeholder="Min. 8 characters"
+                                    <input id="reg-password" name="password" type="password" required minlength="8" autocomplete="new-password" enterkeyhint="next" aria-describedby="pwStrengthLabel" placeholder="Min. 8 characters"
                                         class="w-full min-h-[46px] px-4 pr-12 py-2.5 rounded-xl border border-beige-200 bg-white text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                                     <button type="button" data-toggle-password="reg-password" aria-pressed="false" aria-label="Show password"
                                         class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-taupe-500 hover:text-charcoal-900 hover:bg-cream-100 transition">
@@ -153,10 +153,17 @@
                             <div>
                                 <div class="flex items-center justify-between gap-2 mb-1.5">
                                     <label for="password_confirmation" class="block text-sm font-semibold text-charcoal-900">Confirm Password</label>
-                                    <span id="pwMatchLabel" class="text-[11px] font-semibold text-taupe-400"></span>
+                                    <span id="pwMatchLabel" aria-live="polite" class="text-[11px] font-semibold text-taupe-500"></span>
                                 </div>
-                                <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" placeholder="Repeat password"
-                                    class="w-full min-h-[46px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                                <div class="relative">
+                                    <input id="password_confirmation" name="password_confirmation" type="password" required autocomplete="new-password" enterkeyhint="done" aria-describedby="pwMatchLabel" placeholder="Repeat password"
+                                        class="w-full min-h-[46px] px-4 pr-12 py-2.5 rounded-xl border border-beige-200 bg-white text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                                    <button type="button" data-toggle-password="password_confirmation" aria-pressed="false" aria-label="Show confirm password"
+                                        class="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-taupe-500 hover:text-charcoal-900 hover:bg-cream-100 transition">
+                                        <span data-eye-open><x-icon name="eye" class="w-4 h-4" /></span>
+                                        <span data-eye-closed class="hidden"><x-icon name="eye-off" class="w-4 h-4" /></span>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 

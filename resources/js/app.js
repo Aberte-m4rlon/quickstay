@@ -279,30 +279,58 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // 6. Mobile App Bottom Dock active section tracking
+    // 6. Mobile App Bottom Dock active section tracking (native CSS scroll-target-group with IntersectionObserver fallback)
+    const dockContainer = document.querySelector('[data-mobile-dock]');
     const dockLinks = Array.from(document.querySelectorAll('[data-mobile-dock] [data-dock-section]'));
-    if (dockLinks.length > 0 && 'IntersectionObserver' in window) {
-        const sectionMap = new Map();
-        dockLinks.forEach((link) => {
-            const targetId = link.getAttribute('data-dock-section');
-            const section = targetId ? document.getElementById(targetId) : null;
-            if (section) sectionMap.set(section, link);
-        });
-
-        if (sectionMap.size > 0) {
-            const dockObserver = new IntersectionObserver((entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        const activeLink = sectionMap.get(entry.target);
-                        if (!activeLink) return;
-                        dockLinks.forEach((l) => l.setAttribute('data-active', l === activeLink ? 'true' : 'false'));
+    if (dockContainer && dockLinks.length > 0) {
+        if (window.CSS?.supports?.('scroll-target-group', 'auto')) {
+            const syncScrollspyAria = () => {
+                const currentLink = dockContainer.querySelector('a:target-current');
+                if (!currentLink) return;
+                dockLinks.forEach((l) => {
+                    const isCurrent = l === currentLink;
+                    l.setAttribute('data-active', isCurrent ? 'true' : 'false');
+                    if (isCurrent) {
+                        l.setAttribute('aria-current', 'location');
+                    } else {
+                        l.removeAttribute('aria-current');
                     }
                 });
-            }, {
-                rootMargin: '-25% 0px -55% 0px',
-                threshold: 0.01,
+            };
+            syncScrollspyAria();
+            document.addEventListener('scrollend', syncScrollspyAria);
+        } else if ('IntersectionObserver' in window) {
+            const sectionMap = new Map();
+            dockLinks.forEach((link) => {
+                const targetId = link.getAttribute('data-dock-section');
+                const section = targetId ? document.getElementById(targetId) : null;
+                if (section) sectionMap.set(section, link);
             });
-            sectionMap.forEach((_, section) => dockObserver.observe(section));
+
+            if (sectionMap.size > 0) {
+                const dockObserver = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            const activeLink = sectionMap.get(entry.target);
+                            if (!activeLink) return;
+                            dockLinks.forEach((l) => {
+                                const isCurrent = l === activeLink;
+                                l.classList.toggle('target-current', isCurrent);
+                                l.setAttribute('data-active', isCurrent ? 'true' : 'false');
+                                if (isCurrent) {
+                                    l.setAttribute('aria-current', 'location');
+                                } else {
+                                    l.removeAttribute('aria-current');
+                                }
+                            });
+                        }
+                    });
+                }, {
+                    rootMargin: '-25% 0px -55% 0px',
+                    threshold: 0.01,
+                });
+                sectionMap.forEach((_, section) => dockObserver.observe(section));
+            }
         }
     }
 
@@ -350,7 +378,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let currentIndex = 0;
 
         if (markersWrap) {
-            markersWrap.innerHTML = '';
+            markersWrap.replaceChildren();
             slides.forEach((slide, idx) => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
