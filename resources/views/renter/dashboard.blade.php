@@ -1,7 +1,7 @@
 @extends('layouts.renter')
 
-@section('title', 'Explore Stays — QuickStay Renter')
-@section('page-title', 'Explore Verified Stays')
+@section('title', 'Explore Boarding Houses — MindoroStay')
+@section('page-title', 'Oriental Mindoro Boarding Houses')
 
 @section('topbar-actions')
     <a href="{{ route('renter.messages.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-xs sm:text-sm font-semibold text-charcoal-900 transition shadow-sm">
@@ -19,8 +19,8 @@
         <section id="renter-search-panel" data-reveal class="qs-card p-5 sm:p-6 space-y-5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
-                    <h1 class="font-display text-xl sm:text-2xl font-extrabold text-charcoal-900">Find your next verified stay</h1>
-                    <p class="text-xs sm:text-sm text-taupe-500 mt-0.5">Browse {{ $properties->count() }} verified listings with live availability and direct owner chat.</p>
+                    <h1 class="font-display text-xl sm:text-2xl font-extrabold text-charcoal-900">Find your Oriental Mindoro boarding house</h1>
+                    <p class="text-xs sm:text-sm text-taupe-500 mt-0.5">Browse {{ $properties->count() }} verified boarding houses with live slots, map pins, and direct landlord chat.</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
@@ -33,9 +33,9 @@
                         class="shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 {{ request('status') === 'available' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white border-beige-200 text-charcoal-900 hover:bg-cream-100' }}">
                         Available Now
                     </a>
-                    <a href="{{ route('renter.dashboard', ['max_price' => 12000]) }}"
-                        class="shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 {{ (string) request('max_price') === '12000' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white border-beige-200 text-charcoal-900 hover:bg-cream-100' }}">
-                        Under ₱12k
+                    <a href="{{ route('renter.dashboard', ['max_price' => 3500]) }}"
+                        class="shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 {{ (string) request('max_price') === '3500' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white border-beige-200 text-charcoal-900 hover:bg-cream-100' }}">
+                        Under ₱3,500
                     </a>
                 </div>
             </div>
@@ -43,19 +43,19 @@
             <search>
                 <form method="GET" action="{{ route('renter.dashboard') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
                     <div class="lg:col-span-4">
-                        <label for="renter-search" class="block text-xs font-semibold text-taupe-600 mb-1">Location or Title</label>
+                        <label for="renter-search" class="block text-xs font-semibold text-taupe-600 mb-1">Municipality, Street, or Title</label>
                         <input
                             id="renter-search"
                             type="search"
                             name="search"
                             value="{{ request('search') }}"
-                            placeholder="Search BGC, Makati, Katipunan..."
+                            placeholder="Search Calapan, Victoria, Pinamalayan..."
                             class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
                         >
                     </div>
 
                     <div class="lg:col-span-2">
-                        <label for="renter-type" class="block text-xs font-semibold text-taupe-600 mb-1">Property Type</label>
+                        <label for="renter-type" class="block text-xs font-semibold text-taupe-600 mb-1">Room Type</label>
                         <select id="renter-type" name="type" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                             <option value="all">All Types</option>
                             @foreach($propertyTypes as $ptype)
@@ -80,10 +80,10 @@
                             id="renter-max-price"
                             type="number"
                             name="max_price"
-                            min="1000"
-                            step="500"
+                            min="500"
+                            step="250"
                             value="{{ request('max_price') }}"
-                            placeholder="e.g. 15000"
+                            placeholder="e.g. 4000"
                             class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
                         >
                     </div>
@@ -102,15 +102,26 @@
             </search>
         </section>
 
+        {{-- Interactive Oriental Mindoro Map --}}
+        <section id="renter-map">
+            <x-boarding-map
+                :properties="$properties"
+                map-id="renterMindoroMap"
+                title="Oriental Mindoro Boarding House Map"
+                subtitle="Inspect exact pins across matching boarding houses in Oriental Mindoro and view street coordinates."
+                height-class="h-[340px] sm:h-[400px]"
+            />
+        </section>
+
         {{-- Featured Stays Accessible Scroll-Snap Carousel --}}
         @if($featuredProperties->isNotEmpty() && !request('search'))
-            <section data-carousel data-reveal aria-roledescription="carousel" aria-label="Featured verified properties" class="space-y-4">
+            <section data-carousel data-reveal aria-roledescription="carousel" aria-label="Featured verified boarding houses" class="space-y-4">
                 <div class="flex items-center justify-between gap-4">
                     <div class="flex items-start gap-3">
                         <span class="w-1 h-7 rounded-full bg-gold-500 mt-1 shrink-0" aria-hidden="true"></span>
                         <div>
-                            <h2 class="font-display text-xl font-extrabold text-charcoal-900">Featured &amp; Top-Rated Stays</h2>
-                            <p class="text-xs sm:text-sm text-taupe-500">Handpicked verified boarding spaces with high resident ratings.</p>
+                            <h2 class="font-display text-xl font-extrabold text-charcoal-900">Featured &amp; Top-Rated Boarding Houses</h2>
+                            <p class="text-xs sm:text-sm text-taupe-500">Handpicked Oriental Mindoro boarding houses with high boarder ratings.</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">

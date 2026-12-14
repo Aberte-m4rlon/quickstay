@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="11" fill="#242321" />
+  <rect x="1.25" y="1.25" width="37.5" height="37.5" rx="9.75" stroke="#C99642" stroke-opacity="0.65" stroke-width="1.5" />
+  <!-- Boarding Roof + Location Pin Silhouette -->
+  <path d="M10.5 18.5L20 10L29.5 18.5" stroke="#E6B45E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <path d="M27 18.5C27 23.6 20 30.5 20 30.5C20 30.5 13 23.6 13 18.5C13 14.634 16.134 11.5 20 11.5C23.866 11.5 27 14.634 27 18.5Z" fill="#C99642" fill-opacity="0.22" stroke="#FAF8F3" stroke-width="2" stroke-linejoin="round" />
+  <circle cx="20" cy="18.2" r="2.6" fill="#E6B45E" />
+</svg>

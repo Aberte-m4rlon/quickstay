@@ -1,4 +1,4 @@
-<x-guest-layout title="Set New Password — QuickStay">
+<x-guest-layout title="Set New Password — MindoroStay">
     <div class="min-h-[82vh] flex items-center justify-center p-5 sm:p-6 bg-ivory-100">
         <div class="w-full max-w-md space-y-6 qs-hero-anim" style="--qs-delay: 20ms">
             <div class="hidden lg:block text-center">

@@ -1,6 +1,6 @@
 @extends('layouts.renter')
 
-@section('title', 'Messages — QuickStay Renter')
+@section('title', 'Messages — MindoroStay Boarder')
 @section('page-title', 'My Conversations')
 
 @section('content')

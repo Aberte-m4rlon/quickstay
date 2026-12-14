@@ -925,6 +925,125 @@ details.qs-accordion[open] .qs-accordion-icon {
     transform: translate3d(-50%, 0, 0);
 }
 
+/* Interactive Oriental Mindoro Leaflet Maps */
+.qs-map-shell {
+    position: relative;
+    border-radius: 1.25rem;
+    border: 1px solid var(--qs-border);
+    background: #EFE9DD;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.qs-map-canvas {
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background: #EFE9DD;
+}
+
+.qs-map-canvas .leaflet-control-attribution {
+    font-size: 10px;
+    background: rgba(250, 248, 243, 0.88);
+    color: var(--qs-muted);
+    padding: 2px 6px;
+}
+
+.qs-map-canvas .leaflet-control-zoom a {
+    background-color: #FFFFFF;
+    color: var(--qs-ink);
+    border-color: var(--qs-border);
+    font-weight: 700;
+}
+
+.qs-map-canvas .leaflet-control-zoom a:hover {
+    background-color: var(--qs-cream);
+    color: var(--qs-ink);
+}
+
+.qs-map-pin-wrap {
+    background: transparent !important;
+    border: 0 !important;
+}
+
+.qs-map-pin {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.62rem;
+    border-radius: 9999px;
+    background: #FFFFFF;
+    color: #242321;
+    border: 1.5px solid #C99642;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px -4px rgba(36, 35, 33, 0.28);
+    transform: translate(-50%, -50%);
+    transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.qs-map-pin:hover,
+.qs-map-pin.is-active {
+    background: #242321;
+    color: #FAF8F3;
+    border-color: #E6B45E;
+    transform: translate(-50%, -54%) scale(1.07);
+}
+
+.qs-map-pin-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 9999px;
+    flex-shrink: 0;
+}
+
+.qs-map-canvas .leaflet-popup-content-wrapper {
+    border-radius: 1rem;
+    border: 1px solid var(--qs-border);
+    padding: 0;
+    overflow: hidden;
+    background: #FFFFFF;
+    box-shadow: 0 18px 40px -12px rgba(36, 35, 33, 0.28);
+}
+
+.qs-map-canvas .leaflet-popup-content {
+    margin: 0;
+    width: 245px !important;
+    font-family: 'Inter', system-ui, sans-serif;
+}
+
+.qs-map-canvas .leaflet-popup-tip {
+    background: #FFFFFF;
+    border: 1px solid var(--qs-border);
+}
+
+.qs-map-canvas .leaflet-popup-close-button {
+    width: 26px !important;
+    height: 26px !important;
+    line-height: 24px !important;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.92) !important;
+    color: #242321 !important;
+    top: 8px !important;
+    right: 8px !important;
+    font-size: 16px !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.qs-map-canvas .leaflet-tile-pane {
+    filter: sepia(0.08) saturate(0.92) contrast(0.98) brightness(1.01);
+}
+
+[data-map-focus-city][aria-pressed="true"],
+[data-map-focus-city][aria-pressed="true"]:hover {
+    background-color: #242321 !important;
+    border-color: #242321 !important;
+    color: #FAF8F3 !important;
+}
+
 /* Forced colors safety */
 @media (forced-colors: active) {
     .qs-card, .qs-table-wrap, dialog.qs-dialog, .qs-mobile-dock, details.qs-accordion {

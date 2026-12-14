@@ -11,14 +11,14 @@
     <a href="{{ route('owner.dashboard') }}" class="{{ $linkCls(request()->routeIs('owner.dashboard')) }}" @if(request()->routeIs('owner.dashboard')) aria-current="page" @endif>
         <span class="flex items-center gap-3">
             <x-icon name="building-2" class="w-4 h-4 {{ request()->routeIs('owner.dashboard') ? 'text-gold-600' : 'text-taupe-500' }}" />
-            <span>My Properties</span>
+            <span>My Boarding Houses</span>
         </span>
     </a>
 
     <a href="{{ route('owner.properties.create') }}" class="{{ $linkCls(request()->routeIs('owner.properties.create')) }}" @if(request()->routeIs('owner.properties.create')) aria-current="page" @endif>
         <span class="flex items-center gap-3">
             <x-icon name="plus" class="w-4 h-4 {{ request()->routeIs('owner.properties.create') ? 'text-gold-600' : 'text-taupe-500' }}" />
-            <span>Add Property</span>
+            <span>Add Boarding House</span>
         </span>
     </a>
 
@@ -58,7 +58,7 @@
         </a>
         <a href="{{ route('owner.properties.create') }}" class="qs-dock-item" data-active="{{ request()->routeIs('owner.properties.create') ? 'true' : 'false' }}" @if(request()->routeIs('owner.properties.create')) aria-current="page" @endif>
             <x-icon name="plus" class="w-5 h-5 text-gold-600" />
-            <span>Add Stay</span>
+            <span>Add House</span>
         </a>
         <a href="{{ route('owner.dashboard') }}#owner-inquiries" class="qs-dock-item" data-active="false">
             <x-icon name="calendar" class="w-5 h-5" />

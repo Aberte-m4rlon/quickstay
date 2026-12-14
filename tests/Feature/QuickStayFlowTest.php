@@ -17,40 +17,46 @@ class QuickStayFlowTest extends TestCase
         $this->seed();
     }
 
-    public function test_public_landing_displays_seeded_verified_properties(): void
+    public function test_public_landing_displays_seeded_oriental_mindoro_boarding_houses_and_map(): void
     {
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('Scroll Featured Verified Stays');
+        $response->assertSee('MindoroStay — Verified Boarding Houses in Oriental Mindoro');
+        $response->assertSee('data-mindoro-map="explore"', false);
+        $response->assertSee('Scroll Featured Boarding Houses');
         $response->assertSee('data-carousel', false);
         $response->assertSee('data-mobile-dock', false);
         $response->assertSee('qs-card-adaptive', false);
-        $response->assertSee('Uptown Parkview Sunlit Studio');
-        $response->assertSee('Salcedo Botanical Co-Living Suite');
+        $response->assertSee('Ibaba East Scholar');
+        $response->assertSee('Masipit Campus View Ladies Boarding House');
+        $response->assertSee('Calapan City');
         $response->assertSee('Guest Preview');
-        $response->assertDontSee('9th Ave cor. 36th St');
+        $response->assertDontSee('J.P. Rizal St');
     }
 
-    public function test_guest_stay_detail_limits_member_features_until_login(): void
+    public function test_guest_stay_detail_limits_member_features_and_shows_area_map_until_login(): void
     {
-        $verifiedWithMates = Property::where('title', 'Salcedo Botanical Co-Living Suite')->firstOrFail();
+        $verifiedWithMates = Property::where('title', 'Masipit Campus View Ladies Boarding House')->firstOrFail();
         $unverified = Property::where('is_verified', false)->firstOrFail();
 
-        // Guest preview hides exact address, housemate names, full reviewer names, and unverified stays
+        // Guest preview hides exact street address, co-boarder names, full reviewer names, and unverified stays
         $guestResponse = $this->get("/stays/{$verifiedWithMates->id}");
         $guestResponse->assertStatus(200);
+        $guestResponse->assertSee('MindoroStay');
         $guestResponse->assertSee('Guest Preview');
+        $guestResponse->assertSee('data-mindoro-map="detail"', false);
+        $guestResponse->assertSee('data-guest="true"', false);
         $guestResponse->assertSee('Marco S.');
-        $guestResponse->assertDontSee('142 Leviste St');
+        $guestResponse->assertDontSee('Gov. Infantado St');
         $guestResponse->assertDontSee('Bea Navarro');
         $guestResponse->assertDontSee('Sophia Reyes');
 
         $this->get("/stays/{$unverified->id}")->assertStatus(404);
 
         // Public auth pages include bottom mobile dock navigation
-        $this->get('/login')->assertStatus(200)->assertSee('data-mobile-dock', false);
-        $this->get('/register')->assertStatus(200)->assertSee('data-mobile-dock', false);
+        $this->get('/login')->assertStatus(200)->assertSee('MindoroStay')->assertSee('data-mobile-dock', false);
+        $this->get('/register')->assertStatus(200)->assertSee('MindoroStay')->assertSee('data-mobile-dock', false);
 
         // Protected dashboards and actions stay gated behind auth
         foreach (['/renter/dashboard', '/owner/dashboard', '/admin/dashboard', '/renter/messages'] as $protected) {
@@ -58,31 +64,34 @@ class QuickStayFlowTest extends TestCase
         }
         $this->post("/properties/{$verifiedWithMates->id}/feedback", [
             'rating' => 5,
-            'comment' => 'Great stay',
+            'comment' => 'Great boarding house',
         ])->assertRedirect('/login');
 
-        // Authenticated renter unlocks full details
+        // Authenticated renter unlocks full details & exact map pin
         $renter = User::where('email', 'renter@example.com')->firstOrFail();
         $memberResponse = $this->actingAs($renter)->get("/stays/{$verifiedWithMates->id}");
         $memberResponse->assertStatus(200);
         $memberResponse->assertSee('data-mobile-dock', false);
-        $memberResponse->assertSee('142 Leviste St, Salcedo Village, Makati City');
+        $memberResponse->assertSee('data-guest="false"', false);
+        $memberResponse->assertSee('Gov. Infantado St, Brgy. Masipit, Calapan City, Oriental Mindoro');
+        $memberResponse->assertSee('Open Google Maps');
         $memberResponse->assertSee('Marco Santos');
         $memberResponse->assertSee('Bea Navarro');
         $memberResponse->assertSee('Leave Feedback');
     }
 
-    public function test_renter_can_browse_filter_inquire_and_message_owner(): void
+    public function test_renter_can_browse_filter_map_inquire_and_message_owner(): void
     {
         $renter = User::where('email', 'renter@example.com')->firstOrFail();
         $property = Property::where('is_verified', true)->firstOrFail();
 
         $this->actingAs($renter)
-            ->get('/renter/dashboard?search=bgc')
+            ->get('/renter/dashboard?search=Calapan')
             ->assertStatus(200)
             ->assertSee('data-mobile-dock', false)
+            ->assertSee('data-mindoro-map="explore"', false)
             ->assertSee('data-saved-filter', false)
-            ->assertSee('Uptown Parkview Sunlit Studio');
+            ->assertSee('Ibaba East Scholar');
 
         $this->actingAs($renter)
             ->get("/renter/properties/{$property->id}")
@@ -91,7 +100,7 @@ class QuickStayFlowTest extends TestCase
 
         $this->actingAs($renter)
             ->post("/renter/properties/{$property->id}/inquiries", [
-                'message' => 'Available next month?',
+                'message' => 'Available pa po next month?',
             ])
             ->assertRedirect();
 
@@ -106,7 +115,7 @@ class QuickStayFlowTest extends TestCase
             ->assertSee('data-quick-reply', false);
     }
 
-    public function test_owner_can_access_portfolio_create_and_messages(): void
+    public function test_owner_can_access_portfolio_pin_map_create_and_messages(): void
     {
         $owner = User::where('email', 'owner@example.com')->firstOrFail();
 
@@ -115,12 +124,32 @@ class QuickStayFlowTest extends TestCase
             ->assertStatus(200)
             ->assertSee('data-mobile-dock', false)
             ->assertSee('data-filter-group', false)
-            ->assertSee('Uptown Parkview Sunlit Studio');
+            ->assertSee('Ibaba East Scholar');
 
         $this->actingAs($owner)
             ->get('/owner/properties/create')
             ->assertStatus(200)
-            ->assertSee('data-mobile-dock', false);
+            ->assertSee('data-mobile-dock', false)
+            ->assertSee('data-mindoro-map="picker"', false);
+
+        $this->actingAs($owner)
+            ->post('/owner/properties', [
+                'title' => 'Tawiran Student Annex Boarding House',
+                'property_type' => 'Single Room',
+                'city' => 'Calapan City',
+                'address' => 'Brgy. Tawiran, Calapan City, Oriental Mindoro',
+                'latitude' => 13.3950,
+                'longitude' => 121.1680,
+                'price' => 3000,
+                'capacity' => 4,
+                'available_rooms' => 2,
+                'status' => 'available',
+            ])
+            ->assertRedirect('/owner/dashboard');
+
+        $created = Property::where('title', 'Tawiran Student Annex Boarding House')->firstOrFail();
+        $this->assertEqualsWithDelta(13.3950, (float) $created->latitude, 0.0001);
+        $this->assertEqualsWithDelta(121.1680, (float) $created->longitude, 0.0001);
 
         $this->actingAs($owner)
             ->get('/owner/messages')
@@ -139,6 +168,7 @@ class QuickStayFlowTest extends TestCase
             $this->actingAs($admin)
                 ->get($uri)
                 ->assertStatus(200)
+                ->assertSee('MindoroStay')
                 ->assertSee('data-mobile-dock', false);
         }
     }
@@ -175,14 +205,12 @@ class QuickStayFlowTest extends TestCase
         $freshRenter = User::factory()->create(['role' => 'renter', 'is_verified' => true]);
         $ownedProp = Property::where('owner_id', $owner->id)->firstOrFail();
 
-        // Owner opening chat via ?user= for a renter without prior messages still opens compose box
         $this->actingAs($owner)
             ->get("/owner/messages?user={$freshRenter->id}")
             ->assertStatus(200)
             ->assertSee($freshRenter->name)
             ->assertSee('name="receiver_id" value="' . $freshRenter->id . '"', false);
 
-        // Switching property to full sets rooms = 0, switching back to available ensures >= 1 open slot
         $this->actingAs($owner)->post("/owner/properties/{$ownedProp->id}/status", ['status' => 'full'])->assertRedirect();
         $this->assertSame(0, (int) $ownedProp->fresh()->available_rooms);
 

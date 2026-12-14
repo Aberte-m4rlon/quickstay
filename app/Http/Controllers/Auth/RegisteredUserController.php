@@ -89,7 +89,7 @@ class RegisteredUserController extends Controller
         return match ($user->role) {
             'admin' => redirect()->route('admin.dashboard')->with('success', 'Welcome Admin! Registration successful.'),
             'owner' => redirect()->route('owner.dashboard')->with('success', 'Welcome Owner! Registration successful. ID verification is queued for review.'),
-            default => redirect()->route('renter.dashboard')->with('success', 'Welcome to QuickStay! Your renter account is ready.'),
+            default => redirect()->route('renter.dashboard')->with('success', 'Welcome to MindoroStay! Your boarder account is ready.'),
         };
     }
 }

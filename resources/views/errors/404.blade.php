@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Page Not Found — QuickStay')
+@section('title', 'Page Not Found — MindoroStay')
 
 @section('content')
 <div class="max-w-xl mx-auto px-4 py-16 sm:py-20 text-center qs-hero-anim">
@@ -10,11 +10,11 @@
             <span>404 &bull; Not Found</span>
         </div>
         <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">We couldn't find that page</h1>
-        <p class="text-sm text-taupe-500 leading-relaxed">The stay listing or link you requested may have moved, expired, or requires verification access.</p>
+        <p class="text-sm text-taupe-500 leading-relaxed">The boarding house listing or link you requested may have moved, expired, or requires verification access.</p>
         <div class="pt-3 flex flex-col sm:flex-row justify-center gap-3">
-            <a href="{{ route('home') }}#featured-scroll" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-full text-sm inline-flex items-center justify-center gap-2">
-                <x-icon name="search" class="w-4 h-4" />
-                <span>Scroll Verified Stays</span>
+            <a href="{{ route('home') }}#mindoro-map" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-full text-sm inline-flex items-center justify-center gap-2">
+                <x-icon name="map" class="w-4 h-4" />
+                <span>Explore Mindoro Map</span>
             </a>
             <button type="button" onclick="history.back()" class="qs-btn-cream px-5 py-2.5 rounded-full text-sm">
                 Go Back

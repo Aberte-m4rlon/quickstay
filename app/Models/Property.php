@@ -35,6 +35,8 @@ class Property extends Model
         'is_verified' => 'boolean',
         'is_featured' => 'boolean',
         'price' => 'float',
+        'latitude' => 'float',
+        'longitude' => 'float',
         'capacity' => 'integer',
         'available_rooms' => 'integer',
     ];

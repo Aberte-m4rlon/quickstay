@@ -1,6 +1,6 @@
 @extends('layouts.renter')
 
-@section('title', 'Chat with ' . $owner->name . ' — QuickStay')
+@section('title', 'Chat with ' . $owner->name . ' — MindoroStay')
 @section('page-title', 'Chat with ' . $owner->name)
 
 @section('content')

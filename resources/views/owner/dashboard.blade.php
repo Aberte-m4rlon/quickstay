@@ -1,7 +1,7 @@
 @extends('layouts.owner')
 
-@section('title', 'Owner Dashboard — QuickStay')
-@section('page-title', 'Property Portfolio')
+@section('title', 'Host Dashboard — MindoroStay')
+@section('page-title', 'Boarding House Portfolio')
 
 @section('topbar-actions')
     <a href="{{ route('owner.properties.create') }}" class="qs-shine qs-btn-gold inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm shadow-sm min-h-[40px]">
@@ -131,7 +131,7 @@
                                 </th>
                                 <td data-label="Type & Rate" class="whitespace-nowrap">
                                     <div class="font-mono font-bold text-charcoal-900">₱{{ number_format($p->price, 0) }}/mo</div>
-                                    <div class="text-xs text-taupe-500">{{ $p->property_type ?? 'Apartment' }}</div>
+                                    <div class="text-xs text-taupe-500">{{ $p->property_type ?? 'Boarding House' }}</div>
                                 </td>
                                 <td data-label="Availability" class="whitespace-nowrap">
                                     <form action="{{ route('owner.properties.status', $p->id) }}" method="POST" class="inline-flex items-center gap-1.5">

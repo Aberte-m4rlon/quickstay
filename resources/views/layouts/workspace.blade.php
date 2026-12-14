@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Workspace — QuickStay')</title>
+    <title>@yield('title', 'Workspace — MindoroStay')</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,7 +34,7 @@
     <div class="min-h-screen flex">
         {{-- Persistent Desktop Sidebar (>= lg) --}}
         <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-cream-100 text-charcoal-900 border-r border-beige-200 sticky top-0 h-screen overflow-y-auto">
-            <div class="p-6 border-b border-beige-200">
+            <div class="px-4 py-5 border-b border-beige-200">
                 <a href="{{ route('home') }}" class="inline-block rounded-lg">
                     <x-brand-logo />
                 </a>
@@ -78,7 +79,7 @@
                 <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
                     {{-- Mobile Brand Logo on Left (< lg); Desktop Page Title on Left (>= lg) --}}
                     <div class="flex items-center gap-3 min-w-0">
-                        <a href="{{ route('home') }}" class="lg:hidden rounded-xl transition-transform active:scale-95 shrink-0" aria-label="QuickStay Home">
+                        <a href="{{ route('home') }}" class="lg:hidden rounded-xl transition-transform active:scale-95 shrink-0" aria-label="MindoroStay Home">
                             <x-brand-logo size="sm" />
                         </a>
                         <div class="hidden lg:block min-w-0">
@@ -200,7 +201,7 @@
                     <x-icon name="log-out" class="w-5 h-5" />
                 </div>
                 <div>
-                    <h1 id="logoutModalTitle" class="text-lg font-bold text-charcoal-900">Sign out of QuickStay?</h1>
+                    <h1 id="logoutModalTitle" class="text-lg font-bold text-charcoal-900">Sign out of MindoroStay?</h1>
                     <p class="text-xs text-taupe-500 mt-0.5">You can sign back in anytime with your email and password.</p>
                 </div>
             </div>

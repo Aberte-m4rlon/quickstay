@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Admin Settings — QuickStay')
+@section('title', 'Admin Settings — MindoroStay')
 @section('page-title', 'Account Settings')
 
 @section('content')

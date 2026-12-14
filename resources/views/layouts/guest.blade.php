@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? config('app.name', 'QuickStay') }}</title>
+    <title>{{ $title ?? config('app.name', 'MindoroStay') }}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -42,9 +43,9 @@
             <x-icon name="home" class="w-5 h-5" />
             <span>Home</span>
         </a>
-        <a href="{{ route('home') }}#listings" class="qs-dock-item" data-active="false">
-            <x-icon name="search" class="w-5 h-5" />
-            <span>Properties</span>
+        <a href="{{ route('home') }}#mindoro-map" class="qs-dock-item" data-active="false">
+            <x-icon name="map" class="w-5 h-5" />
+            <span>Map</span>
         </a>
         <a href="{{ route('login') }}" class="qs-dock-item" data-active="{{ request()->routeIs('login') ? 'true' : 'false' }}" @if(request()->routeIs('login')) aria-current="page" @endif>
             <x-icon name="log-in" class="w-5 h-5" />

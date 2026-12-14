@@ -4,7 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', config('app.name', 'QuickStay') . ' — Verified Urban Stays')</title>
+    <title>@yield('title', config('app.name', 'MindoroStay') . ' — Oriental Mindoro Boarding Houses')</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,15 +24,19 @@
                 <span class="inline-flex sm:hidden"><x-brand-logo size="sm" /></span>
             </a>
 
-            {{-- Desktop Center Pill Navigation (>= md) --}}
+            {{-- Desktop Center Pill Navigation (>= lg) --}}
             <nav aria-label="Primary" class="hidden lg:flex items-center gap-1">
                 <a href="{{ route('home') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('home') ? 'true' : 'false' }}">
                     <x-icon name="home" class="w-4 h-4 text-gold-600" />
                     <span>Home</span>
                 </a>
+                <a href="{{ route('home') }}#mindoro-map" class="qs-nav-pill">
+                    <x-icon name="map" class="w-4 h-4 text-taupe-500" />
+                    <span>Map</span>
+                </a>
                 <a href="{{ route('home') }}#listings" class="qs-nav-pill">
                     <x-icon name="layout-grid" class="w-4 h-4 text-taupe-500" />
-                    <span>Properties</span>
+                    <span>Boarding Houses</span>
                 </a>
                 <a href="{{ route('home') }}#about" class="qs-nav-pill">
                     <x-icon name="info" class="w-4 h-4 text-taupe-500" />
@@ -40,10 +45,6 @@
                 <a href="{{ route('home') }}#faq" class="qs-nav-pill">
                     <x-icon name="help-circle" class="w-4 h-4 text-taupe-500" />
                     <span>FAQ</span>
-                </a>
-                <a href="{{ route('home') }}#contact" class="qs-nav-pill">
-                    <x-icon name="mail" class="w-4 h-4 text-taupe-500" />
-                    <span>Contact</span>
                 </a>
             </nav>
 
@@ -166,18 +167,18 @@
                 <x-icon name="home" class="w-5 h-5" />
                 <span>Home</span>
             </a>
-            <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') . '#featured-scroll' }}" class="qs-dock-item" data-active="false">
+            <a href="{{ route('home') }}#mindoro-map" class="qs-dock-item" data-active="false">
+                <x-icon name="map" class="w-5 h-5" />
+                <span>Map</span>
+            </a>
+            <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') . '#listings' }}" class="qs-dock-item" data-active="false">
                 <x-icon name="search" class="w-5 h-5" />
-                <span>Search</span>
+                <span>Browse</span>
             </a>
             @if(auth()->check() && auth()->user()->role === 'renter')
                 <a href="{{ route('renter.dashboard', ['saved' => 1]) }}" class="qs-dock-item" data-active="false">
                     <x-icon name="heart" class="w-5 h-5" />
                     <span>Favorites</span>
-                </a>
-                <a href="{{ route('renter.messages.index') }}" class="qs-dock-item" data-active="false">
-                    <x-icon name="bell" class="w-5 h-5" />
-                    <span>Alerts</span>
                 </a>
                 <a href="{{ route('renter.profile.edit') }}" class="qs-dock-item" data-active="false">
                     <x-icon name="user" class="w-5 h-5" />
@@ -188,10 +189,6 @@
                     <x-icon name="layout-dashboard" class="w-5 h-5" />
                     <span>Hub</span>
                 </a>
-                <a href="{{ auth()->user()->role === 'owner' ? route('owner.messages.index') : route('admin.info') }}" class="qs-dock-item" data-active="false">
-                    <x-icon name="bell" class="w-5 h-5" />
-                    <span>{{ auth()->user()->role === 'owner' ? 'Inbox' : 'System' }}</span>
-                </a>
                 <a href="{{ route('profile.edit') }}" class="qs-dock-item" data-active="false">
                     <x-icon name="user" class="w-5 h-5" />
                     <span>Account</span>
@@ -200,15 +197,11 @@
                 <button type="button"
                     data-open-dialog="guestAuthModal"
                     data-dialog-title="Sign in to save favorites"
-                    data-dialog-subtitle="Create a free QuickStay account to bookmark stays, compare rates, and chat with verified hosts."
+                    data-dialog-subtitle="Create a free MindoroStay account to bookmark boarding houses, compare rates, and chat with verified hosts."
                     class="qs-dock-item" data-active="false">
                     <x-icon name="heart" class="w-5 h-5" />
                     <span>Favorites</span>
                 </button>
-                <a href="{{ route('home') }}#faq" class="qs-dock-item" data-active="false">
-                    <x-icon name="bell" class="w-5 h-5" />
-                    <span>Updates</span>
-                </a>
                 <a href="{{ route('login') }}" class="qs-dock-item" data-active="false">
                     <x-icon name="user" class="w-5 h-5" />
                     <span>Account</span>
@@ -224,6 +217,7 @@
                     <x-brand-logo :dark="true" />
                 </a>
                 <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-ivory-200/80">
+                    <a href="{{ route('home') }}#mindoro-map" class="hover:text-gold-400 transition">Map</a>
                     <a href="{{ route('home') }}#about" class="hover:text-gold-400 transition">About</a>
                     <a href="{{ route('home') }}#faq" class="hover:text-gold-400 transition">FAQ</a>
                     <button type="button" data-open-dialog="termsModal" class="hover:text-gold-400 transition">Terms of Service</button>
@@ -234,14 +228,14 @@
 
             <div class="flex flex-wrap items-center justify-between w-full lg:w-auto lg:pr-16 gap-4 text-xs text-taupe-400">
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('home') }}#contact" aria-label="Contact QuickStay by email" class="w-8 h-8 rounded-full bg-charcoal-800 hover:bg-charcoal-700 text-ivory-100 flex items-center justify-center transition">
+                    <a href="{{ route('home') }}#contact" aria-label="Contact MindoroStay by email" class="w-8 h-8 rounded-full bg-charcoal-800 hover:bg-charcoal-700 text-ivory-100 flex items-center justify-center transition">
                         <x-icon name="mail" class="w-4 h-4 text-gold-400" />
                     </a>
-                    <a href="{{ route('home') }}#listings" aria-label="Explore verified properties" class="w-8 h-8 rounded-full bg-charcoal-800 hover:bg-charcoal-700 text-ivory-100 flex items-center justify-center transition">
-                        <x-icon name="building-2" class="w-4 h-4 text-gold-400" />
+                    <a href="{{ route('home') }}#mindoro-map" aria-label="Explore Oriental Mindoro map" class="w-8 h-8 rounded-full bg-charcoal-800 hover:bg-charcoal-700 text-ivory-100 flex items-center justify-center transition">
+                        <x-icon name="map-pin" class="w-4 h-4 text-gold-400" />
                     </a>
                 </div>
-                <span class="font-medium text-ivory-200">Stay Better. Live Brighter. &copy; {{ date('Y') }}</span>
+                <span class="font-medium text-ivory-200">Oriental Mindoro Boarding Finder &copy; {{ date('Y') }}</span>
             </div>
         </div>
     </footer>
@@ -261,9 +255,9 @@
                 </button>
             </div>
             <div class="text-sm text-taupe-600 space-y-3 leading-relaxed max-h-[55vh] overflow-y-auto pr-1">
-                <p>QuickStay connects verified property hosts with prospective renters seeking long-term studios, boarding houses, co-living suites, and urban apartments across the Philippines.</p>
-                <p>Property hosts commit to providing truthful pricing, capacity counts, availability statuses, and valid government identification prior to marketplace approval.</p>
-                <p>Renters receive direct messaging and viewing inquiry access free of platform surcharge. Final lease terms and security deposits are agreed directly between verified hosts and residents.</p>
+                <p>MindoroStay connects verified boarding house hosts with students and working boarders seeking safe accommodations across Oriental Mindoro municipalities from Puerto Galera and Calapan City to Victoria, Pinamalayan, and Roxas.</p>
+                <p>Boarding house hosts commit to providing truthful monthly rates, bedspace/room capacity counts, availability statuses, and valid government identification prior to marketplace approval.</p>
+                <p>Boarders receive direct messaging and viewing inquiry access free of platform surcharge. Final lease terms and deposits are agreed directly between verified hosts and boarders.</p>
             </div>
             <div class="flex justify-end pt-2 border-t border-beige-100">
                 <button type="button" data-close-dialog class="qs-btn-dark px-5 py-2.5 rounded-xl text-sm min-h-[42px]">Close</button>
@@ -286,8 +280,8 @@
                 </button>
             </div>
             <div class="text-sm text-taupe-600 space-y-3 leading-relaxed max-h-[55vh] overflow-y-auto pr-1">
-                <p>Exact street addresses, full photo galleries, housemate profiles, and resident contact details remain masked for unauthenticated visitors to safeguard current residents.</p>
-                <p>Host government ID uploads are stored securely and reviewed exclusively by authorized QuickStay administrators for account verification.</p>
+                <p>Exact boarding house street addresses, full photo galleries, co-boarder profiles, and exact property pins remain masked behind an approximate barangay circle for unauthenticated visitors to safeguard current boarders.</p>
+                <p>Host government ID uploads are stored securely and reviewed exclusively by authorized MindoroStay administrators for account verification.</p>
                 <p>You may update or clear optional profile fields anytime from your account profile settings.</p>
             </div>
             <div class="flex justify-end pt-2 border-t border-beige-100">

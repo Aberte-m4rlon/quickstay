@@ -24,7 +24,7 @@ if (getenv('VERCEL')) {
         }
     };
 
-    $setEnv('APP_NAME', 'QuickStay');
+    $setEnv('APP_NAME', 'MindoroStay');
     $setEnv('APP_ENV', 'production');
     $setEnv('APP_DEBUG', 'false');
     $setEnv('APP_KEY', 'base64:' . base64_encode(hash('sha256', 'quickstay-vercel-app-key', true)));
@@ -83,8 +83,8 @@ if (getenv('VERCEL')) {
     $app->useStoragePath('/tmp/quickstay/storage');
 
     $dbConnection = getenv('DB_CONNECTION');
-    $bootMarker = '/tmp/quickstay/.db_bootstrapped';
-    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped';
+    $bootMarker = '/tmp/quickstay/.db_bootstrapped_ormin_v1';
+    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_ormin_v1';
 
     if ($dbConnection === 'sqlite') {
         $dbFile = getenv('DB_DATABASE') ?: '/tmp/quickstay/database.sqlite';
@@ -111,7 +111,7 @@ if (getenv('VERCEL')) {
                     @touch($sqliteBootMarker);
                 }
             } catch (\Throwable $e) {
-                error_log('QuickStay SQLite init warning: ' . $e->getMessage());
+                error_log('MindoroStay SQLite init warning: ' . $e->getMessage());
                 @unlink($sqliteBootMarker);
             } finally {
                 if ($lockHandle) {
@@ -124,13 +124,14 @@ if (getenv('VERCEL')) {
         try {
             $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
             $schema = $app->make('db')->connection('pgsql')->getSchemaBuilder();
-            if (!$schema->hasTable('users') || !$schema->hasTable('properties')) {
-                $kernel->call('migrate', ['--force' => true]);
+            $needsSeed = !$schema->hasTable('users') || !$schema->hasTable('properties');
+            $kernel->call('migrate', ['--force' => true]);
+            if ($needsSeed) {
                 $kernel->call('db:seed', ['--force' => true]);
             }
             @touch($bootMarker);
         } catch (\Throwable $e) {
-            error_log('QuickStay Supabase PostgreSQL bootstrap warning: ' . $e->getMessage());
+            error_log('MindoroStay Supabase PostgreSQL bootstrap warning: ' . $e->getMessage());
         }
     }
 }

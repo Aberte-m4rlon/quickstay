@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Users & Host Verification — QuickStay Admin')
+@section('title', 'Users & Host Verification — MindoroStay Admin')
 @section('page-title', 'User Directory & Host Verification')
 
 @section('content')

@@ -1,7 +1,10 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
+import L from 'leaflet';
+import 'leaflet/dist/leaflet.css';
 
 window.Alpine = Alpine;
+window.L = L;
 Alpine.start();
 
 // Feature-detect discrete `display` transition for top-layer <dialog> exit fallback
@@ -743,4 +746,402 @@ document.addEventListener('DOMContentLoaded', () => {
             btn.classList.add('opacity-80', 'cursor-wait');
         });
     });
+
+    // 19. Interactive Oriental Mindoro Leaflet Maps (Explore / Detail / Owner Pin Picker)
+    initMindoroMaps(prefersMotion);
 });
+
+function createMapTileLayer() {
+    const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: 19,
+    });
+    return tileLayer;
+}
+
+function createPinPopupNode(item) {
+    const wrap = document.createElement('div');
+    wrap.className = 'overflow-hidden text-charcoal-900';
+
+    const media = document.createElement('div');
+    media.className = 'relative h-28 bg-cream-200 overflow-hidden';
+    const img = document.createElement('img');
+    img.src = item.image || '/images/properties/studio-bgc.jpg';
+    img.alt = item.title || 'Boarding House';
+    img.className = 'w-full h-full object-cover';
+    media.appendChild(img);
+
+    const badgeRow = document.createElement('div');
+    badgeRow.className = 'absolute top-2 left-2 flex items-center gap-1';
+    const statusPill = document.createElement('span');
+    statusPill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide shadow-sm bg-white text-charcoal-900';
+    statusPill.textContent = item.status === 'available' ? 'Available' : (item.status === 'partial' ? 'Partial' : 'Full');
+    badgeRow.appendChild(statusPill);
+    media.appendChild(badgeRow);
+    wrap.appendChild(media);
+
+    const body = document.createElement('div');
+    body.className = 'p-3 space-y-2';
+
+    const typeRow = document.createElement('div');
+    typeRow.className = 'flex items-center justify-between gap-2 text-[11px] font-semibold text-gold-700';
+    const typeSpan = document.createElement('span');
+    typeSpan.textContent = item.type || 'Boarding House';
+    typeRow.appendChild(typeSpan);
+    if (item.rating && Number(item.rating) > 0) {
+        const ratingSpan = document.createElement('span');
+        ratingSpan.className = 'text-charcoal-900 font-bold';
+        ratingSpan.textContent = `★ ${Number(item.rating).toFixed(1)}`;
+        typeRow.appendChild(ratingSpan);
+    }
+    body.appendChild(typeRow);
+
+    const titleEl = document.createElement('div');
+    titleEl.className = 'font-bold text-sm leading-snug text-charcoal-900';
+    titleEl.textContent = item.title || 'Boarding House';
+    body.appendChild(titleEl);
+
+    const locEl = document.createElement('div');
+    locEl.className = 'text-xs text-taupe-600';
+    locEl.textContent = item.location_label || item.city || 'Oriental Mindoro';
+    body.appendChild(locEl);
+
+    const footer = document.createElement('div');
+    footer.className = 'pt-2 border-t border-beige-100 flex items-center justify-between gap-2';
+
+    const priceEl = document.createElement('div');
+    priceEl.className = 'font-mono font-extrabold text-sm text-charcoal-900';
+    priceEl.textContent = `₱${Number(item.price || 0).toLocaleString()}/mo`;
+    footer.appendChild(priceEl);
+
+    const cta = document.createElement('a');
+    cta.href = item.url || '#';
+    cta.className = 'px-3 py-1.5 rounded-full bg-gold-500 hover:bg-gold-400 text-charcoal-900 text-[11px] font-bold transition';
+    cta.textContent = 'View Stay';
+    footer.appendChild(cta);
+
+    body.appendChild(footer);
+    wrap.appendChild(body);
+    return wrap;
+}
+
+function statusDotColor(status) {
+    if (status === 'available') return '#2E7D5B';
+    if (status === 'partial') return '#C99642';
+    return '#B84A44';
+}
+
+function initMindoroMaps(prefersMotion) {
+    const mapHosts = document.querySelectorAll('[data-mindoro-map]');
+    if (!mapHosts.length || typeof L === 'undefined') return;
+
+    mapHosts.forEach((canvas) => {
+        const mode = canvas.getAttribute('data-mindoro-map') || 'explore';
+        const wrap = canvas.closest('[data-mindoro-map-wrap]') || canvas.parentElement;
+
+        if (mode === 'explore') {
+            const payloadId = canvas.getAttribute('data-map-source');
+            const payloadEl = payloadId ? document.getElementById(payloadId) : null;
+            let items = [];
+            try {
+                items = payloadEl ? JSON.parse(payloadEl.textContent || '[]') : [];
+            } catch {
+                items = [];
+            }
+
+            const defaultCenter = [13.0650, 121.3000];
+            const map = L.map(canvas, {
+                center: defaultCenter,
+                zoom: 9,
+                minZoom: 8,
+                maxZoom: 18,
+                scrollWheelZoom: false,
+            });
+            createMapTileLayer().addTo(map);
+
+            const markers = [];
+            const boundsList = [];
+            const pinElements = [];
+
+            const selectEl = wrap?.querySelector('[data-map-selected]');
+            const selectImg = wrap?.querySelector('[data-map-selected-img]');
+            const selectTitle = wrap?.querySelector('[data-map-selected-title]');
+            const selectLoc = wrap?.querySelector('[data-map-selected-loc]');
+            const selectPrice = wrap?.querySelector('[data-map-selected-price]');
+            const selectType = wrap?.querySelector('[data-map-selected-type]');
+            const selectLink = wrap?.querySelector('[data-map-selected-link]');
+
+            const updateSelectedBanner = (item) => {
+                if (!selectEl || !item) return;
+                selectEl.classList.remove('hidden');
+                if (selectImg) {
+                    selectImg.src = item.image || '/images/properties/studio-bgc.jpg';
+                    selectImg.alt = item.title || 'Boarding House';
+                }
+                if (selectTitle) selectTitle.textContent = item.title || 'Boarding House';
+                if (selectLoc) selectLoc.textContent = item.location_label || item.city || 'Oriental Mindoro';
+                if (selectPrice) selectPrice.textContent = `₱${Number(item.price || 0).toLocaleString()}/mo`;
+                if (selectType) selectType.textContent = item.type || 'Boarding House';
+                if (selectLink) selectLink.href = item.url || '#';
+            };
+
+            items.forEach((item) => {
+                const lat = Number(item.lat);
+                const lng = Number(item.lng);
+                if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+                const iconEl = document.createElement('div');
+                iconEl.className = 'qs-map-pin';
+                const dot = document.createElement('span');
+                dot.className = 'qs-map-pin-dot';
+                dot.style.backgroundColor = statusDotColor(item.status);
+                const label = document.createElement('span');
+                label.textContent = `₱${Number(item.price || 0).toLocaleString()}`;
+                iconEl.appendChild(dot);
+                iconEl.appendChild(label);
+
+                const icon = L.divIcon({
+                    className: 'qs-map-pin-wrap',
+                    html: iconEl,
+                    iconSize: [0, 0],
+                    iconAnchor: [0, 0],
+                });
+
+                const marker = L.marker([lat, lng], { icon, title: item.title || 'Boarding House' }).addTo(map);
+                marker.bindPopup(() => createPinPopupNode(item), { maxWidth: 260, offset: [0, -14] });
+                marker.on('click', () => {
+                    pinElements.forEach((p) => p.classList.remove('is-active'));
+                    const domPin = marker.getElement()?.querySelector('.qs-map-pin');
+                    if (domPin) domPin.classList.add('is-active');
+                    updateSelectedBanner(item);
+                });
+
+                markers.push({ marker, item });
+                boundsList.push([lat, lng]);
+            });
+
+            if (items[0]) {
+                updateSelectedBanner(items[0]);
+            }
+
+            const fitAllMarkers = () => {
+                if (boundsList.length > 0) {
+                    const bounds = L.latLngBounds(boundsList);
+                    map.fitBounds(bounds.pad(0.18), { maxZoom: 13, animate: prefersMotion });
+                } else {
+                    map.setView(defaultCenter, 9, { animate: prefersMotion });
+                }
+            };
+            fitAllMarkers();
+
+            // Observe marker elements once mounted for active pin highlight tracking
+            map.eachLayer((layer) => {
+                const el = typeof layer.getElement === 'function' ? layer.getElement() : null;
+                const pin = el?.querySelector('.qs-map-pin');
+                if (pin) pinElements.push(pin);
+            });
+
+            const cityButtons = wrap ? Array.from(wrap.querySelectorAll('[data-map-focus-city]')) : [];
+            cityButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const targetCity = btn.getAttribute('data-map-focus-city') || 'all';
+                    cityButtons.forEach((b) => {
+                        const active = b === btn;
+                        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+                        b.classList.toggle('bg-charcoal-900', active);
+                        b.classList.toggle('text-ivory-100', active);
+                        b.classList.toggle('border-charcoal-900', active);
+                        b.classList.toggle('bg-white', !active);
+                        b.classList.toggle('text-charcoal-800', !active);
+                    });
+
+                    if (targetCity === 'all') {
+                        map.closePopup();
+                        fitAllMarkers();
+                        return;
+                    }
+
+                    const matched = markers.filter((m) => (m.item.city || '').toLowerCase() === targetCity.toLowerCase());
+                    if (matched.length > 0) {
+                        const subBounds = L.latLngBounds(matched.map((m) => m.marker.getLatLng()));
+                        map.fitBounds(subBounds.pad(0.35), { maxZoom: 14, animate: prefersMotion });
+                        matched[0].marker.openPopup();
+                        updateSelectedBanner(matched[0].item);
+                    } else {
+                        const lat = Number(btn.getAttribute('data-city-lat'));
+                        const lng = Number(btn.getAttribute('data-city-lng'));
+                        if (Number.isFinite(lat) && Number.isFinite(lng)) {
+                            map.setView([lat, lng], 13, { animate: prefersMotion });
+                        }
+                    }
+                });
+            });
+
+            wrap?.querySelector('[data-map-reset]')?.addEventListener('click', () => {
+                cityButtons.forEach((b) => {
+                    const isAll = b.getAttribute('data-map-focus-city') === 'all';
+                    b.setAttribute('aria-pressed', isAll ? 'true' : 'false');
+                    b.classList.toggle('bg-charcoal-900', isAll);
+                    b.classList.toggle('text-ivory-100', isAll);
+                    b.classList.toggle('border-charcoal-900', isAll);
+                    b.classList.toggle('bg-white', !isAll);
+                    b.classList.toggle('text-charcoal-800', !isAll);
+                });
+                map.closePopup();
+                fitAllMarkers();
+            });
+
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(() => map.invalidateSize()).observe(canvas);
+            }
+            return;
+        }
+
+        if (mode === 'detail') {
+            const lat = Number(canvas.getAttribute('data-lat') || 13.4149);
+            const lng = Number(canvas.getAttribute('data-lng') || 121.1788);
+            const title = canvas.getAttribute('data-title') || 'Boarding House';
+            const city = canvas.getAttribute('data-city') || 'Oriental Mindoro';
+            const address = canvas.getAttribute('data-address') || city;
+            const isGuest = canvas.getAttribute('data-guest') === 'true';
+
+            const map = L.map(canvas, {
+                center: [lat, lng],
+                zoom: isGuest ? 13 : 15,
+                minZoom: 9,
+                maxZoom: 18,
+                scrollWheelZoom: false,
+            });
+            createMapTileLayer().addTo(map);
+
+            if (isGuest) {
+                L.circle([lat, lng], {
+                    radius: 650,
+                    color: '#C99642',
+                    weight: 2,
+                    dashArray: '6 5',
+                    fillColor: '#E6B45E',
+                    fillOpacity: 0.22,
+                }).addTo(map);
+
+                const areaPinEl = document.createElement('div');
+                areaPinEl.className = 'qs-map-pin is-active';
+                const dot = document.createElement('span');
+                dot.className = 'qs-map-pin-dot';
+                dot.style.backgroundColor = '#E6B45E';
+                const txt = document.createElement('span');
+                txt.textContent = `${city} Area`;
+                areaPinEl.appendChild(dot);
+                areaPinEl.appendChild(txt);
+
+                L.marker([lat, lng], {
+                    icon: L.divIcon({ className: 'qs-map-pin-wrap', html: areaPinEl, iconSize: [0, 0], iconAnchor: [0, 0] }),
+                }).addTo(map);
+            } else {
+                const pinEl = document.createElement('div');
+                pinEl.className = 'qs-map-pin is-active';
+                const dot = document.createElement('span');
+                dot.className = 'qs-map-pin-dot';
+                dot.style.backgroundColor = '#2E7D5B';
+                const txt = document.createElement('span');
+                txt.textContent = city;
+                pinEl.appendChild(dot);
+                pinEl.appendChild(txt);
+
+                const marker = L.marker([lat, lng], {
+                    icon: L.divIcon({ className: 'qs-map-pin-wrap', html: pinEl, iconSize: [0, 0], iconAnchor: [0, 0] }),
+                }).addTo(map);
+
+                const popupWrap = document.createElement('div');
+                popupWrap.className = 'p-3 space-y-1 text-charcoal-900';
+                const h = document.createElement('div');
+                h.className = 'font-bold text-sm';
+                h.textContent = title;
+                const p = document.createElement('div');
+                p.className = 'text-xs text-taupe-600';
+                p.textContent = address;
+                popupWrap.appendChild(h);
+                popupWrap.appendChild(p);
+                marker.bindPopup(popupWrap, { offset: [0, -14] });
+            }
+
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(() => map.invalidateSize()).observe(canvas);
+            }
+            return;
+        }
+
+        if (mode === 'picker') {
+            const latInput = document.getElementById(canvas.getAttribute('data-lat-input') || 'latitude');
+            const lngInput = document.getElementById(canvas.getAttribute('data-lng-input') || 'longitude');
+            const readout = wrap?.querySelector('[data-coords-readout]');
+            const citySelect = document.querySelector('[data-map-city-select]');
+            const muniJsonEl = document.getElementById('orientalMindoroCoords');
+            let municipalities = {};
+            try {
+                municipalities = muniJsonEl ? JSON.parse(muniJsonEl.textContent || '{}') : {};
+            } catch {
+                municipalities = {};
+            }
+
+            const startLat = Number(latInput?.value) || 13.4149;
+            const startLng = Number(lngInput?.value) || 121.1788;
+
+            const map = L.map(canvas, {
+                center: [startLat, startLng],
+                zoom: 12,
+                minZoom: 8,
+                maxZoom: 18,
+            });
+            createMapTileLayer().addTo(map);
+
+            const pinEl = document.createElement('div');
+            pinEl.className = 'qs-map-pin is-active';
+            const dot = document.createElement('span');
+            dot.className = 'qs-map-pin-dot';
+            dot.style.backgroundColor = '#E6B45E';
+            const txt = document.createElement('span');
+            txt.textContent = 'Boarding Pin';
+            pinEl.appendChild(dot);
+            pinEl.appendChild(txt);
+
+            const marker = L.marker([startLat, startLng], {
+                draggable: true,
+                icon: L.divIcon({ className: 'qs-map-pin-wrap', html: pinEl, iconSize: [0, 0], iconAnchor: [0, 0] }),
+            }).addTo(map);
+
+            const syncInputs = (lat, lng) => {
+                const fLat = Number(lat).toFixed(6);
+                const fLng = Number(lng).toFixed(6);
+                if (latInput) latInput.value = fLat;
+                if (lngInput) lngInput.value = fLng;
+                if (readout) readout.textContent = `${fLat}, ${fLng}`;
+            };
+            syncInputs(startLat, startLng);
+
+            marker.on('dragend', (e) => {
+                const pos = e.target.getLatLng();
+                syncInputs(pos.lat, pos.lng);
+            });
+
+            map.on('click', (e) => {
+                marker.setLatLng(e.latlng);
+                syncInputs(e.latlng.lat, e.latlng.lng);
+            });
+
+            citySelect?.addEventListener('change', () => {
+                const chosen = municipalities[citySelect.value];
+                if (chosen && Number.isFinite(Number(chosen.lat)) && Number.isFinite(Number(chosen.lng))) {
+                    const nextLatLng = [Number(chosen.lat), Number(chosen.lng)];
+                    marker.setLatLng(nextLatLng);
+                    map.setView(nextLatLng, 13, { animate: prefersMotion });
+                    syncInputs(chosen.lat, chosen.lng);
+                }
+            });
+
+            if ('ResizeObserver' in window) {
+                new ResizeObserver(() => map.invalidateSize()).observe(canvas);
+            }
+        }
+    });
+}

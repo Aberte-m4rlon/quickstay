@@ -66,6 +66,8 @@ class PropertyController extends Controller
             'price' => 'required|numeric|min:0',
             'capacity' => 'nullable|integer|min:1|max:50',
             'available_rooms' => 'nullable|integer|min:0|max:50',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'status' => 'required|in:available,partial,full',
             'description' => 'nullable|string|max:3000',
             'rules' => 'nullable|string|max:1500',
@@ -73,6 +75,9 @@ class PropertyController extends Controller
             'amenities.*' => 'string|max:80',
             'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
         ]);
+
+        $cityName = $validated['city'] ?? 'Calapan City';
+        $muniFallback = config("oriental_mindoro.municipalities.{$cityName}", ['lat' => 13.4149, 'lng' => 121.1788]);
 
         $imageUrl = '/images/properties/studio-bgc.jpg';
         if ($request->hasFile('image')) {
@@ -82,9 +87,11 @@ class PropertyController extends Controller
         Property::create([
             'owner_id' => auth()->id(),
             'title' => $validated['title'],
-            'property_type' => $validated['property_type'] ?? 'Apartment',
+            'property_type' => $validated['property_type'] ?? 'Single Room',
             'address' => $validated['address'],
-            'city' => $validated['city'] ?? null,
+            'city' => $cityName,
+            'latitude' => $validated['latitude'] ?? $muniFallback['lat'],
+            'longitude' => $validated['longitude'] ?? $muniFallback['lng'],
             'description' => $validated['description'] ?? null,
             'rules' => $validated['rules'] ?? null,
             'amenities' => $validated['amenities'] ?? [],
@@ -97,7 +104,7 @@ class PropertyController extends Controller
         ]);
 
         return redirect()->route('owner.dashboard')
-            ->with('success', 'Property added! It is now queued for admin verification.');
+            ->with('success', 'Boarding house added! It is now queued for admin verification.');
     }
 
     public function edit($id)
@@ -118,6 +125,8 @@ class PropertyController extends Controller
             'price' => 'required|numeric|min:0',
             'capacity' => 'nullable|integer|min:1|max:50',
             'available_rooms' => 'nullable|integer|min:0|max:50',
+            'latitude' => 'nullable|numeric|between:-90,90',
+            'longitude' => 'nullable|numeric|between:-180,180',
             'status' => 'required|in:available,partial,full',
             'description' => 'nullable|string|max:3000',
             'rules' => 'nullable|string|max:1500',
@@ -130,11 +139,16 @@ class PropertyController extends Controller
             $validated['image_url'] = $storage->upload($request->file('image'), 'properties', true);
         }
 
+        $cityName = $validated['city'] ?? ($property->city ?: 'Calapan City');
+        $muniFallback = config("oriental_mindoro.municipalities.{$cityName}", ['lat' => 13.4149, 'lng' => 121.1788]);
+
         $property->update([
             'title' => $validated['title'],
             'property_type' => $validated['property_type'] ?? $property->property_type,
             'address' => $validated['address'],
-            'city' => $validated['city'] ?? $property->city,
+            'city' => $cityName,
+            'latitude' => $validated['latitude'] ?? $property->latitude ?? $muniFallback['lat'],
+            'longitude' => $validated['longitude'] ?? $property->longitude ?? $muniFallback['lng'],
             'price' => $validated['price'],
             'capacity' => $validated['capacity'] ?? $property->capacity,
             'available_rooms' => $validated['available_rooms'] ?? $property->available_rooms,
@@ -145,7 +159,7 @@ class PropertyController extends Controller
             'image_url' => $validated['image_url'] ?? $property->image_url,
         ]);
 
-        return redirect()->route('owner.dashboard')->with('success', 'Property updated successfully!');
+        return redirect()->route('owner.dashboard')->with('success', 'Boarding house updated successfully!');
     }
 
     public function destroy($id)

@@ -12,7 +12,7 @@
     $amenities = array_slice($allAmenities, 0, $amenityLimit);
     $extraAmenitiesCount = max(0, count($allAmenities) - $amenityLimit);
     $displayLocation = $isGuest
-        ? (($property->city ?: 'Metro Area') . ' • Street unlocked on login')
+        ? (($property->city ?: 'Oriental Mindoro') . ' • Street unlocked on login')
         : $property->address;
 @endphp
 
@@ -43,8 +43,8 @@
             <button
                 type="button"
                 data-open-dialog="guestAuthModal"
-                data-dialog-title="Sign in to save favorite stays"
-                data-dialog-subtitle="Create a free QuickStay account to bookmark {{ $property->title }}, compare monthly rates, and message verified hosts directly."
+                data-dialog-title="Sign in to save favorite boarding houses"
+                data-dialog-subtitle="Create a free MindoroStay account to bookmark {{ $property->title }}, compare monthly rates, and message verified hosts directly."
                 aria-label="Save {{ $property->title }} (requires sign in)"
                 class="qs-heart-btn {{ $adaptive ? 'hidden md:inline-flex' : 'inline-flex' }} items-center justify-center absolute top-2.5 right-2.5 sm:top-3 sm:right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-white text-charcoal-800 border border-beige-200 shadow-sm transition active:scale-90"
             >
@@ -66,7 +66,7 @@
         {{-- Bottom Image Metadata --}}
         <div class="absolute bottom-2.5 left-2.5 right-2.5 sm:bottom-3 sm:left-3 sm:right-3 flex items-end justify-between gap-2 pointer-events-none">
             <span class="qs-card-type-pill inline-flex items-center px-2.5 py-1 rounded-lg bg-charcoal-950/80 text-ivory-100 text-[11px] font-semibold">
-                {{ $property->property_type ?? 'Apartment' }}
+                {{ $property->property_type ?? 'Boarding House' }}
             </span>
         </div>
     </div>

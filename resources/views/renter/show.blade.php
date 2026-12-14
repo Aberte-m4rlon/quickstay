@@ -1,6 +1,6 @@
 @extends(auth()->check() && auth()->user()->role === 'renter' ? 'layouts.renter' : 'layouts.app')
 
-@section('title', $property->title . ' — QuickStay')
+@section('title', $property->title . ' — MindoroStay')
 @section('page-title', $property->title)
 
 @php
@@ -24,9 +24,13 @@
     $ownerDisplayName = $isGuest && count($ownerParts) > 1
         ? $ownerParts[0] . ' ' . mb_substr(end($ownerParts), 0, 1) . '.'
         : $ownerFullName;
+    $cityLabel = $property->city ?: 'Calapan City';
     $locationLabel = $isGuest
-        ? (($property->city ?: 'Metro Area') . ' District • Sign in to reveal exact street address')
+        ? ($cityLabel . ', Oriental Mindoro • Sign in to reveal exact street address')
         : $property->address;
+    $muniFallback = config("oriental_mindoro.municipalities.{$cityLabel}", ['lat' => 13.4149, 'lng' => 121.1788]);
+    $pinLat = $property->latitude ?: $muniFallback['lat'];
+    $pinLng = $property->longitude ?: $muniFallback['lng'];
 @endphp
 
 @section('content')
@@ -38,7 +42,7 @@
                     <x-icon name="eye" class="w-3.5 h-3.5 text-gold-700" />
                     <span>Guest Preview</span>
                 </span>
-                <span>You have limited preview access. Sign in to unlock the exact street address, full photo gallery, housemates, resident reviews, and direct owner chat.</span>
+                <span>You have limited preview access. Sign in to unlock the exact street pin &amp; directions, full photo gallery, co-boarders, resident reviews, and direct landlord chat.</span>
             </div>
             <div class="flex items-center gap-2 shrink-0">
                 <a href="{{ route('login') }}" class="flex-1 sm:flex-none text-center px-4 py-2 rounded-full qs-btn-dark text-xs whitespace-nowrap">
@@ -56,7 +60,7 @@
         <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') . '#listings' }}"
            class="group inline-flex items-center gap-2 text-sm font-semibold text-charcoal-800 hover:text-gold-700 transition">
             <x-icon name="arrow-left" class="w-4 h-4 text-gold-600 group-hover:-translate-x-0.5 transition-transform" />
-            <span>Back to listings</span>
+            <span>Back to boarding houses</span>
         </a>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -112,7 +116,7 @@
                     <button type="button"
                         data-open-dialog="guestAuthModal"
                         data-dialog-title="Sign in to view full gallery"
-                        data-dialog-subtitle="Create a free QuickStay account to inspect every room photo for {{ $property->title }}."
+                        data-dialog-subtitle="Create a free MindoroStay account to inspect every room photo for {{ $property->title }}."
                         class="relative rounded-2xl overflow-hidden border border-dashed border-gold-400 aspect-[16/10] bg-charcoal-900 text-left group active:scale-[0.98] transition">
                         <img src="{{ $photoUrl }}" alt="" class="w-full h-full object-cover opacity-40 blur-[2px] group-hover:scale-105 transition duration-500">
                         <span class="absolute inset-0 flex flex-col items-center justify-center p-3 text-center text-white bg-charcoal-950/50">
@@ -138,7 +142,7 @@
                 <div class="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <span class="inline-flex items-center px-3 py-1 rounded-full bg-gold-50 border border-gold-200 text-gold-700 text-xs font-bold mb-2">
-                            {{ $property->property_type ?? 'Apartment' }}
+                            {{ $property->property_type ?? 'Boarding House' }}
                         </span>
                         <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">{{ $property->title }}</h1>
                         <p class="text-sm text-taupe-500 mt-1 flex items-center gap-1.5">
@@ -163,11 +167,11 @@
                         <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">₱{{ number_format($property->price, 0) }}</dd>
                     </div>
                     <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
-                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Capacity</dt>
-                        <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">{{ $property->capacity ?? 1 }} {{ Str::plural('guest', $property->capacity ?? 1) }}</dd>
+                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Room Capacity</dt>
+                        <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">{{ $property->capacity ?? 1 }} {{ Str::plural('boarder', $property->capacity ?? 1) }}</dd>
                     </div>
                     <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
-                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Open Units</dt>
+                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Open Slots</dt>
                         <dd class="text-xs sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate flex items-center gap-1">
                             @if($isGuest)
                                 <x-icon name="lock" class="w-3.5 h-3.5 text-gold-600" />
@@ -180,11 +184,11 @@
                 </dl>
 
                 <div class="space-y-2 pt-2">
-                    <h2 class="font-display text-lg font-bold text-charcoal-900">About this stay</h2>
+                    <h2 class="font-display text-lg font-bold text-charcoal-900">About this boarding house</h2>
                     <p class="text-sm sm:text-base text-charcoal-700 leading-relaxed {{ $isGuest ? 'qs-teaser-fade' : '' }}">
                         {{ $isGuest
-                            ? Str::limit($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.', 165)
-                            : ($property->description ?: 'Clean, comfortable urban accommodation listed on QuickStay.') }}
+                            ? Str::limit($property->description ?: 'Clean, verified boarding house accommodation listed on MindoroStay.', 165)
+                            : ($property->description ?: 'Clean, verified boarding house accommodation listed on MindoroStay.') }}
                     </p>
                 </div>
 
@@ -203,7 +207,7 @@
                                     <button type="button"
                                         data-open-dialog="guestAuthModal"
                                         data-dialog-title="Unlock all amenities"
-                                        data-dialog-subtitle="Sign in to view all {{ count($amenities) }} included amenities and full unit specs."
+                                        data-dialog-subtitle="Sign in to view all {{ count($amenities) }} included boarding house amenities."
                                         class="w-full h-full flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-cream-100 hover:bg-cream-200 border border-dashed border-gold-400 text-xs font-semibold text-charcoal-900 transition">
                                         <x-icon name="lock" class="w-3.5 h-3.5 text-gold-600" />
                                         <span>+{{ $lockedAmenitiesCount }} more</span>
@@ -214,6 +218,53 @@
                     </div>
                 @endif
 
+                {{-- Interactive Oriental Mindoro Location Map Card --}}
+                <div class="space-y-3 pt-4 border-t border-beige-100">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="font-display text-lg font-bold text-charcoal-900 flex items-center gap-2">
+                                <x-icon name="map" class="w-5 h-5 text-gold-600" />
+                                <span>Boarding House Location — {{ $cityLabel }}, Oriental Mindoro</span>
+                            </h2>
+                            <p class="text-xs text-taupe-500 mt-0.5">
+                                @if($isGuest)
+                                    Showing approximate barangay zone for privacy. Sign in to reveal the exact pin and directions.
+                                @else
+                                    {{ $property->address }} ({{ number_format((float) $pinLat, 4) }}, {{ number_format((float) $pinLng, 4) }})
+                                @endif
+                            </p>
+                        </div>
+
+                        @if(!$isGuest)
+                            <a
+                                href="https://www.google.com/maps/search/?api=1&query={{ $pinLat }},{{ $pinLng }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="qs-btn-cream px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5 shrink-0 self-start sm:self-auto"
+                            >
+                                <x-icon name="navigation" class="w-3.5 h-3.5 text-gold-600" />
+                                <span>Open Google Maps</span>
+                            </a>
+                        @endif
+                    </div>
+
+                    <div class="qs-map-shell h-64 sm:h-72">
+                        <div
+                            id="propertyDetailMap"
+                            data-mindoro-map="detail"
+                            data-lat="{{ $pinLat }}"
+                            data-lng="{{ $pinLng }}"
+                            data-title="{{ $property->title }}"
+                            data-city="{{ $cityLabel }}"
+                            data-address="{{ $isGuest ? ($cityLabel . ', Oriental Mindoro') : $property->address }}"
+                            data-guest="{{ $isGuest ? 'true' : 'false' }}"
+                            role="region"
+                            aria-label="Boarding house location map in {{ $cityLabel }}, Oriental Mindoro"
+                            class="qs-map-canvas"
+                        ></div>
+                    </div>
+                </div>
+
                 @if($isGuest)
                     <div class="p-5 rounded-2xl bg-cream-100 border border-dashed border-gold-400 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div>
@@ -221,8 +272,8 @@
                                 <x-icon name="lock" class="w-3.5 h-3.5" />
                                 <span>Members-Only Details</span>
                             </div>
-                            <h2 class="text-base font-bold text-charcoal-900 mt-1">House Rules, Exact Address &amp; Housemate Roster</h2>
-                            <p class="text-xs text-taupe-600 mt-1">For resident privacy and host safety, full lease terms and current roommate profiles require sign-in.</p>
+                            <h2 class="text-base font-bold text-charcoal-900 mt-1">Curfew Rules, Exact Address Pin &amp; Co-Boarders</h2>
+                            <p class="text-xs text-taupe-600 mt-1">For boarder safety, full house rules and current co-boarder profiles require free sign-in.</p>
                         </div>
                         <a href="{{ route('login') }}" class="qs-btn-gold px-5 py-2.5 rounded-full text-xs shrink-0 text-center">
                             Sign In to View
@@ -233,7 +284,7 @@
                         <div class="p-4 rounded-2xl bg-gold-50/70 border border-gold-200 space-y-1">
                             <h2 class="text-sm font-bold text-charcoal-900 flex items-center gap-1.5">
                                 <x-icon name="file-text" class="w-4 h-4 text-gold-600" />
-                                <span>House Rules &amp; Lease Terms</span>
+                                <span>House Rules &amp; Boarding Terms</span>
                             </h2>
                             <p class="text-sm text-charcoal-800">{{ $property->rules }}</p>
                         </div>
@@ -304,7 +355,7 @@
                                 <x-icon name="lock" class="w-4 h-4 text-gold-600" />
                                 <span>Read all {{ $totalReviews }} resident reviews &amp; leave feedback</span>
                             </div>
-                            <p class="text-xs text-taupe-600 mt-0.5">Sign in with a free QuickStay account to read unredacted resident experiences and submit ratings.</p>
+                            <p class="text-xs text-taupe-600 mt-0.5">Sign in with a free MindoroStay account to read unredacted boarder reviews and submit ratings.</p>
                         </div>
                         <a href="{{ route('login') }}" class="qs-btn-gold px-4 py-2.5 rounded-full text-xs shrink-0 text-center">
                             Sign In to Unlock Reviews

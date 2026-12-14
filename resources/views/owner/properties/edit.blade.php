@@ -1,9 +1,18 @@
 @extends('layouts.owner')
 
-@section('title', 'Edit ' . $property->title . ' — QuickStay')
-@section('page-title', 'Edit Property')
+@section('title', 'Edit ' . $property->title . ' — MindoroStay')
+@section('page-title', 'Edit Boarding House')
 
 @section('content')
+    @php
+        $amenityOptions = config('oriental_mindoro.amenities', []);
+        $boardingTypes = config('oriental_mindoro.boarding_types', ['Single Room', 'Bedspacer', 'Shared Room', 'Female-Only Boarding', 'Male-Only Boarding', 'Studio Boarding']);
+        $municipalities = array_keys(config('oriental_mindoro.municipalities', ['Calapan City' => []]));
+        $selectedAmenities = old('amenities', is_array($property->amenities) ? $property->amenities : []);
+        $currentCity = old('city', $property->city ?: 'Calapan City');
+        $muniFallback = config("oriental_mindoro.municipalities.{$currentCity}", ['lat' => 13.4149, 'lng' => 121.1788]);
+    @endphp
+
     <div class="max-w-3xl space-y-6">
         <div class="flex items-center justify-between">
             <a href="{{ route('owner.dashboard') }}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-charcoal-800 hover:text-gold-700">
@@ -15,16 +24,11 @@
         <div class="qs-card p-6 sm:p-8 space-y-6">
             <div class="flex items-start justify-between gap-4">
                 <div>
-                    <h1 class="font-display text-2xl font-extrabold text-charcoal-900">Edit Listing Details</h1>
-                    <p class="text-sm text-taupe-500 mt-1">Update pricing, availability, amenities, or cover image.</p>
+                    <h1 class="font-display text-2xl font-extrabold text-charcoal-900">Edit Boarding House Details</h1>
+                    <p class="text-sm text-taupe-500 mt-1">Update pricing, map pin coordinates, open slots, amenities, or cover photo.</p>
                 </div>
                 <x-status-badge :type="$property->is_verified ? 'verified' : 'pending'" />
             </div>
-
-            @php
-                $amenityOptions = ['Wi-Fi 200Mbps', 'Air Conditioning', 'En-suite Bath', 'Work Desk', 'Kitchenette', 'Laundry Area', '24/7 Security', 'CCTV', 'Balcony', 'Study Lounge'];
-                $selectedAmenities = old('amenities', is_array($property->amenities) ? $property->amenities : []);
-            @endphp
 
             <form method="POST" action="{{ route('owner.properties.update', $property->id) }}" enctype="multipart/form-data" class="space-y-5">
                 @csrf
@@ -32,32 +36,44 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label for="title" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Property Title</label>
+                        <label for="title" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Boarding House Title</label>
                         <input id="title" type="text" name="title" value="{{ old('title', $property->title) }}" required
                             class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                     </div>
 
                     <div>
-                        <label for="property_type" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Property Type</label>
+                        <label for="property_type" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Boarding Type</label>
                         <select id="property_type" name="property_type" class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
-                            @foreach(['Studio', 'Co-Living Suite', 'Apartment', 'Loft', 'Dormitory', 'Private Room'] as $type)
+                            @foreach($boardingTypes as $type)
                                 <option value="{{ $type }}" @selected(old('property_type', $property->property_type) === $type)>{{ $type }}</option>
                             @endforeach
                         </select>
                     </div>
 
                     <div>
-                        <label for="city" class="block text-sm font-semibold text-charcoal-900 mb-1.5">City</label>
-                        <input id="city" type="text" name="city" value="{{ old('city', $property->city) }}"
-                            class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                        <label for="city" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Municipality / City (Oriental Mindoro)</label>
+                        <select id="city" name="city" data-map-city-select class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                            @foreach($municipalities as $muni)
+                                <option value="{{ $muni }}" @selected($currentCity === $muni)>{{ $muni }}</option>
+                            @endforeach
+                            @if(!in_array($currentCity, $municipalities, true))
+                                <option value="{{ $currentCity }}" selected>{{ $currentCity }}</option>
+                            @endif
+                        </select>
                     </div>
                 </div>
 
                 <div>
-                    <label for="address" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Address</label>
+                    <label for="address" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Full Street &amp; Barangay Address</label>
                     <input id="address" type="text" name="address" value="{{ old('address', $property->address) }}" required
                         class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                 </div>
+
+                {{-- Interactive Oriental Mindoro Location Pin Picker --}}
+                <x-location-picker-map
+                    :latitude="$property->latitude ?? $muniFallback['lat']"
+                    :longitude="$property->longitude ?? $muniFallback['lng']"
+                />
 
                 <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                     <div class="sm:col-span-2">
@@ -89,7 +105,7 @@
                 </div>
 
                 <fieldset>
-                    <legend class="block text-sm font-semibold text-charcoal-900 mb-2">Included Amenities</legend>
+                    <legend class="block text-sm font-semibold text-charcoal-900 mb-2">Included Boarding Amenities</legend>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                         @foreach($amenityOptions as $amenity)
                             <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-beige-200 bg-ivory-100 text-xs font-medium text-charcoal-900 cursor-pointer hover:bg-cream-100 has-[:checked]:border-gold-500 has-[:checked]:bg-gold-50 transition active:scale-95">
@@ -121,7 +137,7 @@
                 <div class="flex items-center justify-end gap-3 pt-3 border-t border-beige-100">
                     <a href="{{ route('owner.dashboard') }}" class="qs-btn-cream px-5 py-2.5 rounded-full text-sm">Cancel</a>
                     <button type="submit" class="qs-shine qs-btn-gold px-6 py-2.5 rounded-full text-sm shadow-sm">
-                        Update Property
+                        Update Boarding House
                     </button>
                 </div>
             </form>

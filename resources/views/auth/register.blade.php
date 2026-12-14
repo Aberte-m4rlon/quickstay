@@ -1,9 +1,9 @@
-<x-guest-layout title="Create Account — QuickStay">
+<x-guest-layout title="Create Account — MindoroStay">
     <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
         {{-- Left Visual Showcase --}}
         <div class="hidden lg:flex lg:col-span-5 bg-charcoal-950 text-ivory-100 p-12 flex-col justify-between relative overflow-hidden">
             <div class="absolute inset-0">
-                <img src="/images/properties/villa-cebu.jpg" alt="QuickStay Verified Property" class="w-full h-full object-cover opacity-30">
+                <img src="/images/properties/villa-cebu.jpg" alt="MindoroStay Verified Boarding House" class="w-full h-full object-cover opacity-30">
                 <div class="absolute inset-0 bg-gradient-to-t from-charcoal-950 via-charcoal-950/80 to-charcoal-950/55"></div>
             </div>
 
@@ -13,10 +13,10 @@
 
             <div class="relative z-10 space-y-6 qs-hero-anim" style="--qs-delay: 80ms">
                 <h1 class="font-display text-4xl font-extrabold leading-tight text-white">
-                    Start your QuickStay journey in under two minutes.
+                    Start your MindoroStay search in under two minutes.
                 </h1>
                 <p class="text-ivory-200/85 text-base leading-relaxed">
-                    Whether you're searching for a verified student studio near campus or listing boutique apartments for professionals, every conversation and verification stays transparent.
+                    Whether you're searching for a verified student bedspacer near campus in Calapan or Victoria, or pinning your boarding house on the Oriental Mindoro map, every step stays transparent.
                 </p>
 
                 <ul class="space-y-3 text-sm text-ivory-100">
@@ -24,25 +24,25 @@
                         <span class="w-6 h-6 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center shrink-0">
                             <x-icon name="check" class="w-3.5 h-3.5" />
                         </span>
-                        <span>Direct messaging between renters &amp; verified owners</span>
+                        <span>Direct messaging between boarders &amp; verified landlords</span>
                     </li>
                     <li class="flex items-center gap-2.5">
                         <span class="w-6 h-6 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center shrink-0">
                             <x-icon name="check" class="w-3.5 h-3.5" />
                         </span>
-                        <span>Government ID review for every property host</span>
+                        <span>Government ID review for every boarding house host</span>
                     </li>
                     <li class="flex items-center gap-2.5">
                         <span class="w-6 h-6 rounded-full bg-gold-500/20 text-gold-400 flex items-center justify-center shrink-0">
                             <x-icon name="check" class="w-3.5 h-3.5" />
                         </span>
-                        <span>Live availability badges &amp; verified resident ratings</span>
+                        <span>Exact Oriental Mindoro map pins &amp; verified reviews</span>
                     </li>
                 </ul>
             </div>
 
             <div class="relative z-10 text-xs text-taupe-400">
-                &copy; {{ date('Y') }} QuickStay &bull; Stay Better. Live Brighter.
+                &copy; {{ date('Y') }} MindoroStay &bull; Oriental Mindoro Boarding Houses
             </div>
         </div>
 

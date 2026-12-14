@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'QuickStay — Verified Stays Across the Philippines')
+@section('title', 'MindoroStay — Verified Boarding Houses in Oriental Mindoro')
 
 @section('content')
     @php
         $isGuest = !auth()->check();
     @endphp
 
-    {{-- Panoramic Luxury Hero with Integrated Search --}}
+    {{-- Panoramic Luxury Hero with Integrated Boarding House Search --}}
     <section class="relative bg-charcoal-950 text-ivory-100">
         <div class="relative min-h-[29rem] sm:min-h-[34rem] lg:min-h-[36rem] flex items-center overflow-hidden">
-            {{-- Background Panoramic Luxury Apartment Image --}}
+            {{-- Background Panoramic Residence Photograph --}}
             <img
                 src="/images/hero-luxury-stay.png"
-                alt="Luxury QuickStay apartment suite overlooking the city skyline"
+                alt="Sunlit MindoroStay boarding residence interior in Oriental Mindoro"
                 fetchpriority="high"
                 class="absolute inset-0 w-full h-full object-cover object-center"
             >
@@ -25,15 +25,15 @@
                 <div class="max-w-2xl space-y-5">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal-900/80 border border-gold-400/40 text-xs font-semibold text-gold-300 qs-hero-anim" style="--qs-delay: 0ms">
                         <span class="qs-beacon bg-gold-400" aria-hidden="true"></span>
-                        <span>Verified Listings &bull; ID-Checked Hosts &bull; Metro Manila &amp; Cebu</span>
+                        <span>Verified Boarding Houses &bull; ID-Checked Hosts &bull; Oriental Mindoro</span>
                     </div>
 
-                    <h1 class="font-display font-extrabold tracking-tight leading-[1.08] text-white qs-hero-anim" style="--qs-delay: 70ms; font-size: clamp(2rem, 1.35rem + 2.6vw, 3.6rem);">
-                        Find a verified stay that feels like <span class="text-gold-400">home</span> from day one.
+                    <h1 class="font-display font-extrabold tracking-tight leading-[1.08] text-white qs-hero-anim" style="--qs-delay: 70ms; font-size: clamp(2rem, 1.35rem + 2.6vw, 3.55rem);">
+                        Find a verified boarding house that feels like <span class="text-gold-400">home</span> in Oriental Mindoro.
                     </h1>
 
                     <p class="text-sm sm:text-base lg:text-lg text-ivory-200/90 max-w-xl leading-relaxed qs-hero-anim" style="--qs-delay: 130ms">
-                        Discover verified studios, dormitories, apartments, and co-living spaces across the Philippines.
+                        Browse verified student bedspacers, private single rooms, and ladies&rsquo; or gentlemen&rsquo;s boarding houses across Calapan, Victoria, Pinamalayan, Puerto Galera, and nearby towns.
                     </p>
 
                     {{-- Trust Highlight Badges --}}
@@ -42,19 +42,19 @@
                             <span class="w-7 h-7 rounded-lg bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-400">
                                 <x-icon name="shield-check" class="w-4 h-4" />
                             </span>
-                            <span>Verified Listings</span>
+                            <span>Verified Boarding Houses</span>
+                        </span>
+                        <span class="inline-flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-lg bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-400">
+                                <x-icon name="map-pin" class="w-4 h-4" />
+                            </span>
+                            <span>Interactive Town Map</span>
                         </span>
                         <span class="inline-flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-400">
                                 <x-icon name="handshake" class="w-4 h-4" />
                             </span>
-                            <span>Trusted Hosts</span>
-                        </span>
-                        <span class="inline-flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-lg bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-400">
-                                <x-icon name="headphones" class="w-4 h-4" />
-                            </span>
-                            <span>Direct Support</span>
+                            <span>Trusted Local Hosts</span>
                         </span>
                     </div>
                 </div>
@@ -66,33 +66,33 @@
             <search>
                 <form action="{{ route('home') }}#listings" method="GET"
                     class="bg-white p-3 sm:p-2.5 rounded-2xl sm:rounded-full shadow-elevated border border-beige-200 grid grid-cols-1 md:grid-cols-12 gap-2 sm:gap-1 items-center text-charcoal-900">
-                    {{-- Location --}}
+                    {{-- Municipality / Keyword --}}
                     <div class="md:col-span-4 flex items-center gap-3 px-3.5 py-2 rounded-xl md:rounded-full hover:bg-ivory-100 transition">
                         <span class="w-9 h-9 rounded-full bg-cream-100 text-charcoal-800 flex items-center justify-center shrink-0">
                             <x-icon name="map-pin" class="w-4 h-4 text-gold-600" />
                         </span>
                         <div class="min-w-0 flex-1">
-                            <label for="home-search" class="block text-[11px] font-bold uppercase tracking-wider text-charcoal-900">Location</label>
+                            <label for="home-search" class="block text-[11px] font-bold uppercase tracking-wider text-charcoal-900">Municipality or Area</label>
                             <input
                                 id="home-search"
                                 type="search"
                                 name="search"
                                 value="{{ request('search') }}"
-                                placeholder="e.g. Makati, BGC, Cebu..."
+                                placeholder="e.g. Calapan, Victoria, Pinamalayan..."
                                 class="w-full p-0 border-0 focus:ring-0 text-sm text-charcoal-900 placeholder:text-taupe-400 bg-transparent"
                             >
                         </div>
                     </div>
 
-                    {{-- Property Type --}}
+                    {{-- Boarding Type --}}
                     <div class="md:col-span-3 flex items-center gap-3 px-3.5 py-2 border-t md:border-t-0 md:border-l border-beige-200 rounded-xl md:rounded-none hover:bg-ivory-100 transition">
                         <span class="w-9 h-9 rounded-full bg-cream-100 text-charcoal-800 flex items-center justify-center shrink-0">
-                            <x-icon name="home" class="w-4 h-4 text-gold-600" />
+                            <x-icon name="bed-double" class="w-4 h-4 text-gold-600" />
                         </span>
                         <div class="min-w-0 flex-1">
-                            <label for="home-type" class="block text-[11px] font-bold uppercase tracking-wider text-charcoal-900">Property Type</label>
+                            <label for="home-type" class="block text-[11px] font-bold uppercase tracking-wider text-charcoal-900">Room Type</label>
                             <select id="home-type" name="type" class="w-full p-0 pr-6 border-0 focus:ring-0 text-sm font-medium text-charcoal-800 bg-transparent">
-                                <option value="all">Any Type</option>
+                                <option value="all">Any Boarding Type</option>
                                 @foreach($propertyTypes as $ptype)
                                     <option value="{{ $ptype }}" @selected(request('type') === $ptype)>{{ $ptype }}</option>
                                 @endforeach
@@ -100,19 +100,19 @@
                         </div>
                     </div>
 
-                    {{-- Budget --}}
+                    {{-- Monthly Budget --}}
                     <div class="md:col-span-3 flex items-center gap-3 px-3.5 py-2 border-t md:border-t-0 md:border-l border-beige-200 rounded-xl md:rounded-none hover:bg-ivory-100 transition">
                         <span class="w-9 h-9 rounded-full bg-cream-100 text-charcoal-800 flex items-center justify-center shrink-0">
                             <x-icon name="wallet" class="w-4 h-4 text-gold-600" />
                         </span>
                         <div class="min-w-0 flex-1">
-                            <label for="home-budget" class="block text-[11px] font-bold uppercase tracking-wider text-charcoal-900">Budget</label>
+                            <label for="home-budget" class="block text-[11px] font-bold uppercase tracking-wider text-charcoal-900">Monthly Budget</label>
                             <select id="home-budget" name="max_price" class="w-full p-0 pr-6 border-0 focus:ring-0 text-sm font-medium text-charcoal-800 bg-transparent">
                                 <option value="">Any Budget</option>
+                                <option value="2500" @selected((string) request('max_price') === '2500')>Under ₱2,500/mo</option>
+                                <option value="3500" @selected((string) request('max_price') === '3500')>Under ₱3,500/mo</option>
+                                <option value="5000" @selected((string) request('max_price') === '5000')>Under ₱5,000/mo</option>
                                 <option value="8000" @selected((string) request('max_price') === '8000')>Under ₱8,000/mo</option>
-                                <option value="12000" @selected((string) request('max_price') === '12000')>Under ₱12,000/mo</option>
-                                <option value="18000" @selected((string) request('max_price') === '18000')>Under ₱18,000/mo</option>
-                                <option value="25000" @selected((string) request('max_price') === '25000')>Under ₱25,000/mo</option>
                             </select>
                         </div>
                     </div>
@@ -121,7 +121,7 @@
                     <div class="md:col-span-2 pt-1 md:pt-0">
                         <button type="submit" class="qs-shine qs-btn-gold w-full min-h-[48px] px-5 py-3 rounded-xl md:rounded-full text-sm inline-flex items-center justify-center gap-2 shadow-gold">
                             <x-icon name="search" class="w-4 h-4" />
-                            <span>Search Stay</span>
+                            <span>Find Rooms</span>
                         </button>
                     </div>
                 </form>
@@ -130,7 +130,7 @@
     </section>
 
     {{-- Real Database Trust Strip --}}
-    <section aria-label="Platform verified metrics" class="bg-ivory-100 border-b border-beige-200">
+    <section aria-label="Oriental Mindoro verified metrics" class="bg-ivory-100 border-b border-beige-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <dl data-reveal class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 <div class="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
@@ -139,7 +139,7 @@
                     </span>
                     <div>
                         <dd class="text-xl sm:text-2xl font-extrabold font-mono text-charcoal-900" data-count-to="{{ $stats['verified_stays'] }}">{{ $stats['verified_stays'] }}</dd>
-                        <dt class="text-xs font-medium text-taupe-500">Verified Properties</dt>
+                        <dt class="text-xs font-medium text-taupe-500">Boarding Houses</dt>
                     </div>
                 </div>
 
@@ -159,7 +159,7 @@
                     </span>
                     <div>
                         <dd class="text-xl sm:text-2xl font-extrabold font-mono text-charcoal-900" data-count-to="{{ $stats['cities'] }}">{{ $stats['cities'] }}</dd>
-                        <dt class="text-xs font-medium text-taupe-500">Cities Covered</dt>
+                        <dt class="text-xs font-medium text-taupe-500">Oriental Mindoro Towns</dt>
                     </div>
                 </div>
 
@@ -180,8 +180,18 @@
         </div>
     </section>
 
-    {{-- Featured Stays Horizontal Carousel + City Filter Strip --}}
-    <section id="featured-scroll" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-6 space-y-6">
+    {{-- Interactive Oriental Mindoro Property Locations Map --}}
+    <section id="mindoro-map" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-2">
+        <x-boarding-map
+            :properties="$properties"
+            map-id="landingMindoroMap"
+            title="Boarding House Map — Oriental Mindoro"
+            subtitle="Explore verified boarding houses across Calapan City, Victoria, Puerto Galera, Naujan, Pinamalayan, Socorro, and Roxas. Click any price pin for details."
+        />
+    </section>
+
+    {{-- Featured Stays Horizontal Carousel + Municipality Filter Strip --}}
+    <section id="featured-scroll" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-10 pb-6 space-y-6">
         @if($isGuest)
             <div data-reveal class="p-4 sm:p-5 rounded-2xl bg-cream-100 border border-beige-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
                 <div class="flex items-start sm:items-center gap-3 text-xs sm:text-sm text-charcoal-800">
@@ -190,7 +200,7 @@
                         <span>Guest Preview</span>
                     </span>
                     <span>
-                        Scroll and preview verified properties freely. <strong class="font-semibold text-charcoal-900">Exact street addresses, full photo galleries, housemates, reviews, and direct host chat</strong> unlock after sign-in.
+                        Scroll and locate Oriental Mindoro boarding houses freely. <strong class="font-semibold text-charcoal-900">Exact street addresses, full photo galleries, co-boarders, reviews, and direct landlord chat</strong> unlock after sign-in.
                     </span>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
@@ -204,17 +214,17 @@
             </div>
         @endif
 
-        {{-- Horizontally Scrollable City Quick Filter Pills --}}
+        {{-- Horizontally Scrollable Oriental Mindoro Municipality Quick Filter Pills --}}
         @if($cities->isNotEmpty())
             <div data-reveal class="space-y-2">
                 <div class="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-taupe-500">
-                    <span>Explore by City</span>
+                    <span>Explore by Oriental Mindoro Municipality</span>
                     <span class="sm:hidden">Swipe</span>
                 </div>
-                <div class="qs-pill-scroll" role="navigation" aria-label="Filter verified stays by city">
+                <div class="qs-pill-scroll" role="navigation" aria-label="Filter verified boarding houses by municipality">
                     <a href="{{ route('home', array_filter(['type' => request('type'), 'status' => request('status'), 'max_price' => request('max_price')])) }}#featured-scroll"
                        class="shrink-0 px-4 py-2 rounded-full text-xs font-semibold border transition active:scale-95 {{ !request('city') || request('city') === 'all' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900 shadow-sm' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
-                        All Cities ({{ $stats['verified_stays'] }})
+                        All Towns ({{ $stats['verified_stays'] }})
                     </a>
                     @foreach($cities as $cityName)
                         <a href="{{ route('home', array_filter(['city' => $cityName, 'type' => request('type'), 'status' => request('status'), 'max_price' => request('max_price')])) }}#featured-scroll"
@@ -228,16 +238,16 @@
 
         {{-- Carousel Section --}}
         @if($carouselProperties->isNotEmpty())
-            <div data-carousel data-reveal aria-roledescription="carousel" aria-label="Scrollable verified properties showcase" class="qs-wide-carousel space-y-4">
+            <div data-carousel data-reveal aria-roledescription="carousel" aria-label="Scrollable verified boarding houses showcase" class="qs-wide-carousel space-y-4">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div class="flex items-start gap-3">
                         <span class="w-1 h-8 rounded-full bg-gold-500 mt-1 shrink-0" aria-hidden="true"></span>
                         <div>
                             <h2 class="font-display text-xl sm:text-3xl font-extrabold text-charcoal-900">
-                                {{ $hasActiveFilter ? 'Matching Verified Stays' : 'Scroll Featured Verified Stays' }}
+                                {{ $hasActiveFilter ? 'Matching Boarding Houses' : 'Scroll Featured Boarding Houses' }}
                             </h2>
                             <p class="text-xs sm:text-sm text-taupe-500 mt-0.5">
-                                Handpicked stays inspected for your comfort and peace of mind.
+                                Handpicked Oriental Mindoro boarding houses checked for safety, clean utilities, and accessible campus routes.
                             </p>
                         </div>
                     </div>
@@ -246,20 +256,20 @@
                         <span class="text-xs font-mono font-semibold text-taupe-500 mr-1" data-carousel-counter>
                             1 / {{ $carouselProperties->count() }}
                         </span>
-                        <button type="button" data-direction="previous" aria-label="Previous property" class="w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-90">
+                        <button type="button" data-direction="previous" aria-label="Previous boarding house" class="w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-90">
                             <x-icon name="chevron-left" class="w-5 h-5" />
                         </button>
-                        <button type="button" data-direction="next" aria-label="Next property" class="w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-90">
+                        <button type="button" data-direction="next" aria-label="Next boarding house" class="w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-90">
                             <x-icon name="chevron-right" class="w-5 h-5" />
                         </button>
                         <a href="#listings" class="hidden sm:inline-flex items-center gap-1.5 ml-2 px-4 py-2 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-xs font-semibold text-charcoal-900 shadow-sm transition">
-                            <span>View All Properties</span>
+                            <span>View All Boarding Houses</span>
                             <x-icon name="arrow-right" class="w-3.5 h-3.5 text-gold-600" />
                         </a>
                     </div>
                 </div>
 
-                <div class="qs-carousel-track" tabindex="0" role="group" aria-label="Scrollable verified property cards">
+                <div class="qs-carousel-track" tabindex="0" role="group" aria-label="Scrollable verified boarding house cards">
                     @foreach($carouselProperties as $idx => $carouselProp)
                         <div role="group" aria-roledescription="slide" aria-label="{{ $idx + 1 }} of {{ $carouselProperties->count() }}" class="qs-carousel-slide">
                             <x-property-card :property="$carouselProp" />
@@ -268,25 +278,25 @@
                 </div>
 
                 <p class="visually-hidden" role="status" aria-live="polite" data-carousel-status></p>
-                <nav class="qs-carousel-markers flex items-center justify-center gap-1 flex-wrap" aria-label="Choose a featured property slide"></nav>
+                <nav class="qs-carousel-markers flex items-center justify-center gap-1 flex-wrap" aria-label="Choose a featured boarding house slide"></nav>
             </div>
         @endif
     </section>
 
-    {{-- Explore by Property Type + Verified Directory Grid --}}
+    {{-- Verified Boarding Directory Grid --}}
     <section id="listings" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
         <div data-reveal class="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div class="flex items-start gap-3">
                 <span class="w-1 h-8 rounded-full bg-gold-500 mt-1 shrink-0" aria-hidden="true"></span>
                 <div>
                     <h2 class="font-display text-xl sm:text-3xl font-extrabold text-charcoal-900">
-                        {{ $isGuest ? 'Verified Stays Preview' : 'All Verified Properties' }}
+                        {{ $isGuest ? 'Oriental Mindoro Boarding Preview' : 'All Verified Boarding Houses' }}
                     </h2>
                     <p class="text-xs sm:text-sm text-taupe-500 mt-1">
                         @if($isGuest && $lockedPropertiesCount > 0)
-                            Showing {{ $visibleProperties->count() }} of {{ $properties->count() }} verified listings in Guest Preview.
+                            Showing {{ $visibleProperties->count() }} of {{ $properties->count() }} verified boarding houses in Guest Preview.
                         @else
-                            Showing {{ $visibleProperties->count() }} {{ Str::plural('property', $visibleProperties->count()) }} verified by QuickStay.
+                            Showing {{ $visibleProperties->count() }} verified {{ Str::plural('boarding house', $visibleProperties->count()) }} in Oriental Mindoro.
                         @endif
                     </p>
                 </div>
@@ -295,13 +305,13 @@
             {{-- Filter Chips --}}
             <div class="qs-pill-scroll md:flex-wrap md:overflow-visible items-center gap-2">
                 <a href="{{ route('home') }}#listings" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition active:scale-95 {{ !request('status') && (!request('type') || request('type') === 'all') && (!request('city') || request('city') === 'all') && !request('max_price') ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900 shadow-sm' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
-                    All Stays
+                    All Rooms
                 </a>
                 <a href="{{ route('home', array_filter(['status' => 'available', 'city' => request('city'), 'type' => request('type'), 'max_price' => request('max_price')])) }}#listings" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition active:scale-95 {{ request('status') === 'available' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900 shadow-sm' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
-                    Available Only
+                    Available Now
                 </a>
                 <a href="{{ route('home', array_filter(['status' => 'partial', 'city' => request('city'), 'type' => request('type'), 'max_price' => request('max_price')])) }}#listings" class="shrink-0 px-3.5 py-2 rounded-full text-xs font-semibold border transition active:scale-95 {{ request('status') === 'partial' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900 shadow-sm' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
-                    Partial Slots
+                    Bedspaces Left
                 </a>
                 @foreach($propertyTypes->take(4) as $ptype)
                     <a href="{{ route('home', array_filter(['type' => $ptype, 'city' => request('city'), 'status' => request('status'), 'max_price' => request('max_price')])) }}#listings"
@@ -326,17 +336,17 @@
                     <div class="space-y-2 max-w-2xl">
                         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-charcoal-800 border border-gold-500/40 text-xs font-semibold text-gold-400">
                             <x-icon name="lock" class="w-3.5 h-3.5" />
-                            <span>Member Access Required for Full Catalog</span>
+                            <span>Member Access Required for Full Directory</span>
                         </span>
                         <h3 class="font-display text-xl sm:text-2xl font-bold text-white">
                             @if($lockedPropertiesCount > 0)
-                                Unlock {{ $lockedPropertiesCount }} more verified {{ Str::plural('stay', $lockedPropertiesCount) }} &amp; direct host messaging
+                                Unlock {{ $lockedPropertiesCount }} more verified boarding {{ Str::plural('house', $lockedPropertiesCount) }} across Oriental Mindoro
                             @else
-                                Unlock exact street addresses, full reviews &amp; direct host chat
+                                Unlock exact street addresses, map directions &amp; direct host chat
                             @endif
                         </h3>
                         <p class="text-sm text-ivory-200/80 leading-relaxed">
-                            Create a free QuickStay account to inspect exact addresses, browse complete photo galleries, view house rules &amp; housemates, and send viewing inquiries directly.
+                            Create a free MindoroStay account to reveal exact street pins, view full photo galleries, check curfew rules &amp; co-boarders, and message landlords directly.
                         </p>
                     </div>
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
@@ -355,8 +365,8 @@
                 <div class="w-12 h-12 rounded-2xl bg-cream-100 border border-beige-200 text-gold-600 flex items-center justify-center mx-auto">
                     <x-icon name="search" class="w-5 h-5" />
                 </div>
-                <h3 class="text-lg font-bold text-charcoal-900">No matching verified stays found</h3>
-                <p class="text-sm text-taupe-500 max-w-md mx-auto">Try widening your budget ceiling or clearing search keywords to view available verified spaces.</p>
+                <h3 class="text-lg font-bold text-charcoal-900">No matching Oriental Mindoro boarding houses found</h3>
+                <p class="text-sm text-taupe-500 max-w-md mx-auto">Try widening your monthly budget or clearing town filters to view available rooms across the province.</p>
                 <a href="{{ route('home') }}#listings" class="mt-2 inline-flex items-center gap-2 px-5 py-2.5 rounded-full qs-btn-gold text-sm">
                     <x-icon name="rotate-ccw" class="w-4 h-4" />
                     <span>Reset Filters</span>
@@ -365,12 +375,12 @@
         @endif
     </section>
 
-    {{-- Dark Charcoal Panoramic Banner: How QuickStay Works --}}
+    {{-- Dark Charcoal Panoramic Banner: How MindoroStay Works --}}
     <section id="how-it-works" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div data-reveal class="rounded-3xl bg-charcoal-900 text-ivory-100 overflow-hidden shadow-elevated border border-charcoal-800">
             <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div class="lg:col-span-4 relative min-h-[13rem] h-full hidden sm:block">
-                    <img src="/images/properties/coliving-makati.jpg" alt="Warm luxury QuickStay lounge interior" class="w-full h-full object-cover">
+                    <img src="/images/properties/coliving-makati.jpg" alt="Sunlit MindoroStay common study and dining area" class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-transparent to-charcoal-900/95"></div>
                 </div>
 
@@ -378,8 +388,8 @@
                     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div>
                             <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Simple Process</span>
-                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">How QuickStay works?</h2>
-                            <p class="text-xs sm:text-sm text-ivory-200/75 mt-1">Find your verified stay in 3 straightforward steps.</p>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">How MindoroStay works?</h2>
+                            <p class="text-xs sm:text-sm text-ivory-200/75 mt-1">Find your Oriental Mindoro boarding house in 3 easy steps.</p>
                         </div>
                         <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="qs-shine qs-btn-gold inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm shrink-0 self-start sm:self-auto">
                             <span>Explore More</span>
@@ -392,10 +402,10 @@
                             <span class="w-8 h-8 rounded-full bg-gold-500 text-charcoal-900 font-bold text-sm flex items-center justify-center shrink-0">1</span>
                             <div>
                                 <div class="font-bold text-sm text-white flex items-center gap-1.5">
-                                    <x-icon name="search" class="w-4 h-4 text-gold-400" />
-                                    <span>Browse Verified Stays</span>
+                                    <x-icon name="map-pin" class="w-4 h-4 text-gold-400" />
+                                    <span>Locate on Mindoro Map</span>
                                 </div>
-                                <p class="text-xs text-ivory-200/75 mt-1 leading-relaxed">Compare rooms, studios, and co-living suites by city, budget, and real availability.</p>
+                                <p class="text-xs text-ivory-200/75 mt-1 leading-relaxed">Filter boarding houses by municipality, campus proximity, room type, and monthly budget.</p>
                             </div>
                         </div>
 
@@ -404,9 +414,9 @@
                             <div>
                                 <div class="font-bold text-sm text-white flex items-center gap-1.5">
                                     <x-icon name="message-circle" class="w-4 h-4 text-gold-400" />
-                                    <span>Message Trusted Hosts</span>
+                                    <span>Chat Verified Landlords</span>
                                 </div>
-                                <p class="text-xs text-ivory-200/75 mt-1 leading-relaxed">Chat directly with ID-verified owners to schedule ocular visits or confirm slot inclusions.</p>
+                                <p class="text-xs text-ivory-200/75 mt-1 leading-relaxed">Message ID-checked boarding house owners to schedule an ocular visit or ask utility inclusions.</p>
                             </div>
                         </div>
 
@@ -417,7 +427,7 @@
                                     <x-icon name="shield-check" class="w-4 h-4 text-gold-400" />
                                     <span>Move In Confidently</span>
                                 </div>
-                                <p class="text-xs text-ivory-200/75 mt-1 leading-relaxed">Review house rules, utilities, and verified resident feedback before committing.</p>
+                                <p class="text-xs text-ivory-200/75 mt-1 leading-relaxed">Review curfew rules, drinking water/Wi-Fi perks, and verified boarder feedback before settling in.</p>
                             </div>
                         </div>
                     </div>
@@ -426,29 +436,29 @@
         </div>
     </section>
 
-    {{-- Why Choose QuickStay / About Section + FAQ --}}
+    {{-- Why Choose MindoroStay / About Section + FAQ --}}
     <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
         <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div class="lg:col-span-5 space-y-4">
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-50 border border-gold-200 text-xs font-bold uppercase tracking-wider text-gold-700">
-                    Why Choose QuickStay
+                    Why Choose MindoroStay
                 </span>
                 <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">
-                    Built for transparency, privacy, and peace of mind.
+                    Trusted by students and workers across Oriental Mindoro.
                 </h2>
                 <p class="text-sm sm:text-base text-taupe-500 leading-relaxed">
-                    Whether you are relocating for work or enrolling near university hubs, QuickStay verifies property hosts and moderates resident reviews before listings ever go live.
+                    Whether you are studying at DWCC, MinSU Calapan, Victoria, or Bongabong, or working around Pinamalayan, Puerto Galera, or Roxas, MindoroStay verifies every host ID and moderates boarder feedback before listings go live.
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     <div class="p-4 rounded-2xl bg-white border border-beige-200 space-y-1.5">
                         <x-icon name="badge-check" class="w-5 h-5 text-gold-600" />
-                        <div class="font-bold text-sm text-charcoal-900">Admin Moderation</div>
-                        <p class="text-xs text-taupe-500">Every property and owner ID passes manual review before going public.</p>
+                        <div class="font-bold text-sm text-charcoal-900">Verified Landlords</div>
+                        <p class="text-xs text-taupe-500">Every host ID and boarding house photo is manually checked by admins.</p>
                     </div>
                     <div class="p-4 rounded-2xl bg-white border border-beige-200 space-y-1.5">
                         <x-icon name="lock" class="w-5 h-5 text-gold-600" />
-                        <div class="font-bold text-sm text-charcoal-900">Resident Privacy</div>
-                        <p class="text-xs text-taupe-500">Exact unit addresses and roommate profiles are shared only with signed-in members.</p>
+                        <div class="font-bold text-sm text-charcoal-900">Boarder Privacy</div>
+                        <p class="text-xs text-taupe-500">Exact house pins and current co-boarders unlock only for signed-in accounts.</p>
                     </div>
                 </div>
             </div>
@@ -457,36 +467,36 @@
             <div id="faq" class="lg:col-span-7 space-y-3">
                 <div class="mb-4">
                     <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Frequently Asked Questions</span>
-                    <h3 class="font-display text-xl sm:text-2xl font-bold text-charcoal-900 mt-1">Common questions answered</h3>
+                    <h3 class="font-display text-xl sm:text-2xl font-bold text-charcoal-900 mt-1">Common boarding house questions</h3>
                 </div>
 
                 <details class="qs-accordion" open>
                     <summary>
-                        <span>What can guests see without signing in?</span>
+                        <span>Can I check Oriental Mindoro boarding house locations on the map without signing in?</span>
                         <x-icon name="chevron-down" class="w-4 h-4 text-gold-600 qs-accordion-icon" />
                     </summary>
                     <p class="px-4 pb-4 text-xs sm:text-sm text-taupe-600 leading-relaxed">
-                        Guests can browse the interactive property carousel, filter verified stays by city, property type, or budget, check monthly rent ranges, and preview listing details. Exact street addresses, housemates, full photo galleries, and owner messaging unlock upon sign-in.
+                        Yes! Visitors can freely zoom across the Oriental Mindoro map, jump to towns like Calapan City, Victoria, Pinamalayan, or Roxas, and compare monthly bedspace rates. Exact street pins, curfew rules, co-boarders, and landlord messaging unlock after free sign-in.
                     </p>
                 </details>
 
                 <details class="qs-accordion">
                     <summary>
-                        <span>How does QuickStay verify property owners?</span>
+                        <span>How does MindoroStay verify boarding house landlords?</span>
                         <x-icon name="chevron-down" class="w-4 h-4 text-gold-600 qs-accordion-icon" />
                     </summary>
                     <p class="px-4 pb-4 text-xs sm:text-sm text-taupe-600 leading-relaxed">
-                        Every host submits a valid government ID and contact number during onboarding. QuickStay administrators verify both identity records and submitted listings before granting Verified status.
+                        Every landlord submits a valid government ID and local mobile number during sign-up. MindoroStay administrators verify identity records and pinned boarding house details before granting Verified status.
                     </p>
                 </details>
 
                 <details class="qs-accordion">
                     <summary>
-                        <span>Are there platform fees to message or inquire with owners?</span>
+                        <span>Are there booking fees for students or boarders?</span>
                         <x-icon name="chevron-down" class="w-4 h-4 text-gold-600 qs-accordion-icon" />
                     </summary>
                     <p class="px-4 pb-4 text-xs sm:text-sm text-taupe-600 leading-relaxed">
-                        Zero platform fees for renters. Creating an account is free and immediately unlocks direct host chat, viewing inquiry tracking, favorite saving, and verified resident reviews.
+                        Zero finder fees for boarders. Signing up is completely free and lets you save favorites, send inquiries, read unredacted reviews, and chat landlords directly.
                     </p>
                 </details>
             </div>
@@ -497,10 +507,10 @@
     <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div data-reveal="scale" class="rounded-3xl bg-cream-100 border border-beige-200 p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="space-y-2 max-w-xl">
-                <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Have a property or need assistance?</span>
-                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">List your verified property or connect with our team</h2>
+                <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Own a boarding house in Oriental Mindoro?</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">Pin your boarding house on the Oriental Mindoro map</h2>
                 <p class="text-sm text-taupe-600">
-                    Questions about listing verification or renter accounts? Reach us at <a href="mailto:hello@quickstay.ph" class="font-semibold text-charcoal-900 underline decoration-gold-500">hello@quickstay.ph</a> or open a host account in minutes.
+                    Questions about listing verification or boarder accounts? Reach us at <a href="mailto:hello@mindorostay.ph" class="font-semibold text-charcoal-900 underline decoration-gold-500">hello@mindorostay.ph</a> or register as a host in minutes.
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
@@ -512,7 +522,7 @@
                 @else
                     <a href="{{ route('register') }}?role=owner" class="qs-shine qs-btn-gold min-h-[46px] px-6 py-2.5 rounded-full text-sm inline-flex items-center justify-center gap-2">
                         <x-icon name="building-2" class="w-4 h-4" />
-                        <span>List a Property</span>
+                        <span>List Boarding House</span>
                     </a>
                     <a href="{{ route('login') }}" class="qs-btn-dark min-h-[46px] px-6 py-2.5 rounded-full text-sm inline-flex items-center justify-center">
                         Sign In

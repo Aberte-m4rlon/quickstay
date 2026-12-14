@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'System & Database Telemetry — QuickStay Admin')
+@section('title', 'System & Database Telemetry — MindoroStay Admin')
 @section('page-title', 'System & Supabase Status')
 
 @section('content')

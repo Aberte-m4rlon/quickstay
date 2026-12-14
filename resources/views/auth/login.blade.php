@@ -1,9 +1,9 @@
-<x-guest-layout title="Sign In — QuickStay">
+<x-guest-layout title="Sign In — MindoroStay">
     <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
         {{-- Left Visual Showcase --}}
         <div class="hidden lg:flex lg:col-span-6 bg-charcoal-950 text-ivory-100 p-12 flex-col justify-between relative overflow-hidden">
             <div class="absolute inset-0">
-                <img src="/images/hero-luxury-stay.png" alt="QuickStay Luxury Residence" class="w-full h-full object-cover opacity-35">
+                <img src="/images/hero-luxury-stay.png" alt="MindoroStay Boarding Residence" class="w-full h-full object-cover opacity-35">
                 <div class="absolute inset-0 bg-gradient-to-t from-charcoal-950 via-charcoal-950/75 to-charcoal-950/55"></div>
             </div>
 
@@ -16,33 +16,33 @@
             <div class="relative z-10 max-w-lg space-y-6 qs-hero-anim" style="--qs-delay: 80ms">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-charcoal-900/90 border border-gold-400/40 text-xs font-semibold text-gold-300">
                     <span class="qs-beacon bg-gold-400" aria-hidden="true"></span>
-                    <span>Verified Boarding &amp; Co-Living Platform</span>
+                    <span>Oriental Mindoro Boarding House Platform</span>
                 </div>
                 <h1 class="font-display text-4xl font-extrabold leading-tight text-white">
-                    Welcome back to your <span class="text-gold-400">QuickStay</span> account.
+                    Welcome back to your <span class="text-gold-400">MindoroStay</span> account.
                 </h1>
                 <p class="text-ivory-200/85 text-base leading-relaxed">
-                    Sign in to unlock exact unit addresses, inspect complete room galleries, reply to renter inquiries, or moderate new host submissions.
+                    Sign in to reveal exact boarding house map pins &amp; street directions, inspect full photo galleries, chat landlords, or moderate new host submissions.
                 </p>
 
                 <div class="p-4 rounded-2xl bg-charcoal-900/90 border border-gold-500/30 shadow-elevated">
                     <div class="flex items-center justify-between text-xs text-gold-400 font-semibold uppercase tracking-wider mb-1.5">
                         <span class="inline-flex items-center gap-1.5">
                             <x-icon name="shield-check" class="w-3.5 h-3.5" />
-                            <span>Featured Residence</span>
+                            <span>Featured Boarding House</span>
                         </span>
                         <span class="inline-flex items-center gap-1">
                             <x-icon name="star" class="w-3.5 h-3.5 fill-gold-400" />
                             <span>Verified</span>
                         </span>
                     </div>
-                    <div class="font-bold text-white">Uptown Parkview Sunlit Studio — BGC</div>
-                    <div class="text-sm text-ivory-200/80 mt-0.5">₱18,500/mo &bull; 200Mbps Fiber &bull; Keyless Access</div>
+                    <div class="font-bold text-white">Ibaba East Scholar&rsquo;s Boarding House — Calapan City</div>
+                    <div class="text-sm text-ivory-200/80 mt-0.5">₱3,800/mo &bull; Free Wi-Fi &bull; Near DWCC &amp; Market</div>
                 </div>
             </div>
 
             <div class="relative z-10 text-xs text-taupe-400">
-                &copy; {{ date('Y') }} QuickStay &bull; Stay Better. Live Brighter.
+                &copy; {{ date('Y') }} MindoroStay &bull; Oriental Mindoro Boarding Houses
             </div>
         </div>
 
@@ -133,7 +133,7 @@
                         </div>
 
                         <button type="submit" class="qs-shine qs-btn-gold w-full min-h-[48px] py-3 px-4 rounded-full text-sm shadow-sm flex items-center justify-center gap-2">
-                            <span>Sign In to QuickStay</span>
+                            <span>Sign In to MindoroStay</span>
                             <x-icon name="arrow-right" class="w-4 h-4" />
                         </button>
                     </form>

@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Feedback Moderation — QuickStay Admin')
+@section('title', 'Feedback Moderation — MindoroStay Admin')
 @section('page-title', 'Resident Feedback & Ratings')
 
 @section('content')

@@ -1,6 +1,6 @@
 @extends('layouts.owner')
 
-@section('title', 'Host Profile — QuickStay')
+@section('title', 'Host Profile — MindoroStay')
 @section('page-title', 'Host Profile')
 
 @section('content')

@@ -1,19 +1,21 @@
 @extends('layouts.owner')
 
-@section('title', 'Add Property — QuickStay Owner')
-@section('page-title', 'Add New Property')
+@section('title', 'Add Boarding House — MindoroStay Host')
+@section('page-title', 'Add New Boarding House')
 
 @section('content')
     @php
-        $amenityOptions = ['Wi-Fi 200Mbps', 'Air Conditioning', 'En-suite Bath', 'Work Desk', 'Kitchenette', 'Laundry Area', '24/7 Security', 'CCTV', 'Balcony', 'Study Lounge'];
+        $amenityOptions = config('oriental_mindoro.amenities', []);
+        $boardingTypes = config('oriental_mindoro.boarding_types', ['Single Room', 'Bedspacer', 'Shared Room', 'Female-Only Boarding', 'Male-Only Boarding', 'Studio Boarding']);
+        $municipalities = array_keys(config('oriental_mindoro.municipalities', ['Calapan City' => []]));
     @endphp
 
     <div
         x-data="{
-            title: @js(old('title', 'Sunlit Studio Suite')),
-            type: @js(old('property_type', 'Studio')),
-            city: @js(old('city', 'Makati')),
-            price: @js(old('price', 12500)),
+            title: @js(old('title', 'Ibaba East Scholar Boarding')),
+            type: @js(old('property_type', 'Single Room')),
+            city: @js(old('city', 'Calapan City')),
+            price: @js(old('price', 3000)),
             status: @js(old('status', 'available'))
         }"
         class="space-y-6"
@@ -28,8 +30,8 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             <div class="lg:col-span-7 qs-card p-6 sm:p-8 space-y-6">
                 <div>
-                    <h1 class="font-display text-2xl font-extrabold text-charcoal-900">List a New Property</h1>
-                    <p class="text-sm text-taupe-500 mt-1">Provide clear details and high-quality photos so renters can evaluate your stay confidently.</p>
+                    <h1 class="font-display text-2xl font-extrabold text-charcoal-900">List a Boarding House in Oriental Mindoro</h1>
+                    <p class="text-sm text-taupe-500 mt-1">Select your municipality, pin your exact street location on the map, and share room rates cleanly.</p>
                 </div>
 
                 <form action="{{ route('owner.properties.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
@@ -37,49 +39,55 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div class="sm:col-span-2">
-                            <label for="title" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Property Title</label>
-                            <input id="title" type="text" name="title" x-model="title" value="{{ old('title') }}" required placeholder="e.g., Uptown Parkview Sunlit Studio"
+                            <label for="title" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Boarding House Title</label>
+                            <input id="title" type="text" name="title" x-model="title" value="{{ old('title') }}" required placeholder="e.g., Ibaba East Scholar's Boarding House"
                                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                         </div>
 
                         <div>
-                            <label for="property_type" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Property Type</label>
+                            <label for="property_type" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Boarding Type</label>
                             <select id="property_type" name="property_type" x-model="type" class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
-                                @foreach(['Studio', 'Co-Living Suite', 'Apartment', 'Loft', 'Dormitory', 'Private Room'] as $ptype)
+                                @foreach($boardingTypes as $ptype)
                                     <option value="{{ $ptype }}" @selected(old('property_type') === $ptype)>{{ $ptype }}</option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div>
-                            <label for="city" class="block text-sm font-semibold text-charcoal-900 mb-1.5">City / District</label>
-                            <input id="city" type="text" name="city" x-model="city" value="{{ old('city') }}" placeholder="e.g., Taguig, Makati, Quezon City"
-                                class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                            <label for="city" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Municipality / City (Oriental Mindoro)</label>
+                            <select id="city" name="city" x-model="city" data-map-city-select class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                                @foreach($municipalities as $muni)
+                                    <option value="{{ $muni }}" @selected(old('city', 'Calapan City') === $muni)>{{ $muni }}</option>
+                                @endforeach
+                            </select>
                         </div>
                     </div>
 
                     <div>
-                        <label for="address" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Full Street Address</label>
-                        <input id="address" type="text" name="address" value="{{ old('address') }}" required placeholder="Street, Barangay, City"
+                        <label for="address" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Full Street &amp; Barangay Address</label>
+                        <input id="address" type="text" name="address" value="{{ old('address') }}" required placeholder="Street, Barangay, Municipality, Oriental Mindoro"
                             class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                     </div>
+
+                    {{-- Interactive Oriental Mindoro Location Pin Picker --}}
+                    <x-location-picker-map />
 
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                         <div class="sm:col-span-2">
                             <label for="price" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Monthly Rate (₱)</label>
-                            <input id="price" type="number" name="price" x-model.number="price" step="0.01" min="0" value="{{ old('price') }}" required placeholder="12500"
+                            <input id="price" type="number" name="price" x-model.number="price" step="0.01" min="0" value="{{ old('price') }}" required placeholder="3000"
                                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-mono text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                         </div>
 
                         <div>
                             <label for="capacity" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Capacity</label>
-                            <input id="capacity" type="number" name="capacity" min="1" value="{{ old('capacity', 2) }}"
+                            <input id="capacity" type="number" name="capacity" min="1" value="{{ old('capacity', 4) }}"
                                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                         </div>
 
                         <div>
                             <label for="available_rooms" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Open Slots</label>
-                            <input id="available_rooms" type="number" name="available_rooms" min="0" value="{{ old('available_rooms', 1) }}"
+                            <input id="available_rooms" type="number" name="available_rooms" min="0" value="{{ old('available_rooms', 2) }}"
                                 class="w-full min-h-[44px] px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
                         </div>
                     </div>
@@ -94,7 +102,7 @@
                     </div>
 
                     <fieldset>
-                        <legend class="block text-sm font-semibold text-charcoal-900 mb-2">Included Amenities</legend>
+                        <legend class="block text-sm font-semibold text-charcoal-900 mb-2">Included Boarding Amenities</legend>
                         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                             @foreach($amenityOptions as $amenity)
                                 <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-beige-200 bg-ivory-100 text-xs font-medium text-charcoal-900 cursor-pointer hover:bg-cream-100 has-[:checked]:border-gold-500 has-[:checked]:bg-gold-50 transition active:scale-95">
@@ -107,13 +115,13 @@
 
                     <div>
                         <label for="description" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Description</label>
-                        <textarea id="description" name="description" rows="4" placeholder="Describe natural lighting, nearby transit, inclusions..."
+                        <textarea id="description" name="description" rows="4" placeholder="Mention nearby schools (DWCC, MinSU, etc.), jeepney route, curfew policy, and utility setup..."
                             class="w-full px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">{{ old('description') }}</textarea>
                     </div>
 
                     <div>
-                        <label for="rules" class="block text-sm font-semibold text-charcoal-900 mb-1.5">House Rules &amp; Terms (optional)</label>
-                        <textarea id="rules" name="rules" rows="2" placeholder="Quiet hours, visitor policy, minimum stay..."
+                        <label for="rules" class="block text-sm font-semibold text-charcoal-900 mb-1.5">House Rules &amp; Curfew Terms (optional)</label>
+                        <textarea id="rules" name="rules" rows="2" placeholder="Curfew hours, visitor rules, utility share policy..."
                             class="w-full px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">{{ old('rules') }}</textarea>
                     </div>
 
@@ -126,7 +134,7 @@
                     <div class="flex items-center justify-end gap-3 pt-3 border-t border-beige-100">
                         <a href="{{ route('owner.dashboard') }}" class="qs-btn-cream px-5 py-2.5 rounded-full text-sm">Cancel</a>
                         <button type="submit" class="qs-shine qs-btn-gold px-6 py-2.5 rounded-full text-sm shadow-sm">
-                            Publish Property
+                            Publish Boarding House
                         </button>
                     </div>
                 </form>
@@ -144,13 +152,13 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-charcoal-950/60 via-transparent to-transparent"></div>
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-xs font-semibold text-charcoal-900 shadow-sm capitalize" x-text="status"></span>
                         <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between text-white">
-                            <span class="px-2.5 py-1 rounded-lg bg-charcoal-950/80 text-xs font-medium" x-text="type || 'Studio'"></span>
+                            <span class="px-2.5 py-1 rounded-lg bg-charcoal-950/80 text-xs font-medium" x-text="type || 'Single Room'"></span>
                             <span class="font-mono font-bold text-base bg-white text-charcoal-900 px-3 py-1 rounded-full shadow" x-text="'₱' + Number(price || 0).toLocaleString() + '/mo'"></span>
                         </div>
                     </div>
                     <div class="p-5 space-y-2">
-                        <h2 class="font-bold text-lg text-charcoal-900" x-text="title || 'Your Stay Title'"></h2>
-                        <p class="text-sm text-taupe-500" x-text="(city || 'City') + ' • Exact street unlocked for members'"></p>
+                        <h2 class="font-bold text-lg text-charcoal-900" x-text="title || 'Your Boarding House Title'"></h2>
+                        <p class="text-sm text-taupe-500" x-text="(city || 'Calapan City') + ', Oriental Mindoro • Exact street unlocked for members'"></p>
                     </div>
                 </div>
             </aside>

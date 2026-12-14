@@ -1,6 +1,6 @@
 @extends('layouts.owner')
 
-@section('title', 'Owner Messages — QuickStay')
+@section('title', 'Owner Messages — MindoroStay')
 @section('page-title', 'Renter Inbox')
 
 @section('content')

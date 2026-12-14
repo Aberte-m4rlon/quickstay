@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 class UserTableSeeder extends Seeder
 {
     /**
-     * Run the user seeds.
+     * Run the user seeds for Oriental Mindoro boarding houses.
      */
     public function run(): void
     {
@@ -23,8 +23,8 @@ class UserTableSeeder extends Seeder
                 'is_verified' => true,
                 'phone' => '+63 917 555 0100',
                 'contact_number' => '+63 917 555 0100',
-                'address' => 'Ayala Triangle, Makati City',
-                'bio' => 'QuickStay Platform Administrator & Trust Operations Lead.',
+                'address' => 'Brgy. Camilmil, Calapan City, Oriental Mindoro',
+                'bio' => 'MindoroStay Administrator & Oriental Mindoro Host Verification Lead.',
             ],
             [
                 'email' => 'owner@example.com',
@@ -33,8 +33,8 @@ class UserTableSeeder extends Seeder
                 'is_verified' => true,
                 'phone' => '+63 917 812 4401',
                 'contact_number' => '+63 917 812 4401',
-                'address' => 'Bonifacio Global City, Taguig',
-                'bio' => 'Boutique urban residence host in BGC and Makati with 5+ years hosting young professionals.',
+                'address' => 'Brgy. Ibaba East, Calapan City, Oriental Mindoro',
+                'bio' => 'Accredited boarding house operator in Calapan City and Naujan serving college students and provincial government staff.',
             ],
             [
                 'email' => 'claire.owner@example.com',
@@ -43,8 +43,8 @@ class UserTableSeeder extends Seeder
                 'is_verified' => true,
                 'phone' => '+63 918 643 2219',
                 'contact_number' => '+63 918 643 2219',
-                'address' => 'Katipunan Ave, Quezon City',
-                'bio' => 'Student-friendly loft & study residence operator near Ateneo and UP Diliman.',
+                'address' => 'Brgy. Poblacion, Victoria, Oriental Mindoro',
+                'bio' => 'Student boarding house host near MinSU Main Campus in Victoria and Socorro.',
             ],
             [
                 'email' => 'rafael.owner@example.com',
@@ -53,8 +53,8 @@ class UserTableSeeder extends Seeder
                 'is_verified' => false,
                 'phone' => '+63 922 709 8832',
                 'contact_number' => '+63 922 709 8832',
-                'address' => 'Lahug, Cebu City',
-                'bio' => 'Tropical courtyard boarding residences in Cebu IT Park and Pasig.',
+                'address' => 'Zone II, Pinamalayan, Oriental Mindoro',
+                'bio' => 'Southern Oriental Mindoro boarding house host with stays across Pinamalayan, Roxas, and Bongabong.',
             ],
             [
                 'email' => 'renter@example.com',
@@ -63,8 +63,8 @@ class UserTableSeeder extends Seeder
                 'is_verified' => true,
                 'phone' => '+63 917 320 9912',
                 'contact_number' => '+63 917 320 9912',
-                'address' => 'Salcedo Village, Makati',
-                'bio' => 'Product designer looking for quiet, sunlit studios with reliable fiber internet.',
+                'address' => 'Brgy. Lalud, Calapan City, Oriental Mindoro',
+                'bio' => 'Board reviewee looking for a quiet, bright single boarding room near downtown Calapan.',
             ],
             [
                 'email' => 'miguel.renter@example.com',
@@ -73,8 +73,8 @@ class UserTableSeeder extends Seeder
                 'is_verified' => true,
                 'phone' => '+63 919 441 7765',
                 'contact_number' => '+63 919 441 7765',
-                'address' => 'Loyola Heights, Quezon City',
-                'bio' => 'Graduate architecture student seeking co-living spaces near Katipunan.',
+                'address' => 'Poblacion, Victoria, Oriental Mindoro',
+                'bio' => 'Agriculture engineering student searching for affordable bedspacer rooms near MinSU Victoria.',
             ],
             [
                 'email' => 'camille.renter@example.com',
@@ -83,8 +83,8 @@ class UserTableSeeder extends Seeder
                 'is_verified' => true,
                 'phone' => '+63 917 654 1180',
                 'contact_number' => '+63 917 654 1180',
-                'address' => 'Ortigas Center, Pasig',
-                'bio' => 'Software engineer working hybrid in Ortigas & BGC.',
+                'address' => 'Brgy. Poblacion, Puerto Galera, Oriental Mindoro',
+                'bio' => 'Hospitality specialist needing a clean studio boarding stay near Sabang and Poblacion.',
             ],
             [
                 'email' => 'joshua.renter@example.com',
@@ -93,8 +93,8 @@ class UserTableSeeder extends Seeder
                 'is_verified' => true,
                 'phone' => '+63 927 890 3314',
                 'contact_number' => '+63 927 890 3314',
-                'address' => 'Malate, Manila',
-                'bio' => 'Medical intern near Taft Avenue.',
+                'address' => 'Bagumbayan, Roxas, Oriental Mindoro',
+                'bio' => 'Maritime cadet looking for safe male-only boarding quarters near Roxas port.',
             ],
         ];
 
