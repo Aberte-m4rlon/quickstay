@@ -149,11 +149,29 @@ if (getenv('VERCEL')) {
         try {
             $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
             $kernel->bootstrap();
-            $schema = $app->make('db')->connection('pgsql')->getSchemaBuilder();
-            $needsSeed = !$schema->hasTable('users') || !$schema->hasTable('properties') || !$schema->hasTable('roles');
-            $kernel->call('migrate', ['--force' => true]);
-            if ($needsSeed) {
-                $kernel->call('db:seed', ['--force' => true]);
+            $db = $app->make('db')->connection('pgsql');
+            $schema = $db->getSchemaBuilder();
+            $alreadyReady = $schema->hasTable('migrations')
+                && $schema->hasTable('roles')
+                && $schema->hasTable('bedspaces')
+                && $db->table('users')->exists()
+                && $db->table('properties')->exists()
+                && $db->table('roles')->exists()
+                && $db->table('bedspaces')->exists();
+
+            if (!$alreadyReady) {
+                $kernel->call('migrate', ['--force' => true]);
+                $needsSeed = !$schema->hasTable('users')
+                    || !$schema->hasTable('properties')
+                    || !$schema->hasTable('roles')
+                    || !$schema->hasTable('bedspaces')
+                    || !$db->table('users')->exists()
+                    || !$db->table('properties')->exists()
+                    || !$db->table('roles')->exists()
+                    || !$db->table('bedspaces')->exists();
+                if ($needsSeed) {
+                    $kernel->call('db:seed', ['--force' => true]);
+                }
             }
             @touch($bootMarker);
         } catch (\Throwable $e) {
