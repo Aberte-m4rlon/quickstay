@@ -24,7 +24,7 @@ if (getenv('VERCEL')) {
         }
     };
 
-    $setEnv('APP_NAME', 'MindoroStay');
+    $setEnv('APP_NAME', 'QuickStay');
     $setEnv('APP_ENV', 'production');
     $setEnv('APP_DEBUG', 'false');
     if (!empty($_SERVER['HTTP_HOST'])) {
@@ -87,8 +87,8 @@ if (getenv('VERCEL')) {
     $app->useStoragePath('/tmp/quickstay/storage');
 
     $dbConnection = getenv('DB_CONNECTION');
-    $bootMarker = '/tmp/quickstay/.db_bootstrapped_ormin_v2';
-    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_ormin_v2';
+    $bootMarker = '/tmp/quickstay/.db_bootstrapped_quickstay_v3';
+    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_quickstay_v3';
 
     if ($dbConnection === 'sqlite') {
         $dbFile = getenv('DB_DATABASE') ?: '/tmp/quickstay/database.sqlite';
@@ -106,16 +106,25 @@ if (getenv('VERCEL')) {
                         @touch($dbFile);
                     }
                     $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+                    $kernel->bootstrap();
                     $kernel->call('migrate', ['--force' => true]);
 
                     $db = $app->make('db')->connection('sqlite');
-                    if (!$db->table('users')->exists() || !$db->table('properties')->exists()) {
+                    $schema = $db->getSchemaBuilder();
+                    if (
+                        !$schema->hasTable('users')
+                        || !$schema->hasTable('properties')
+                        || !$schema->hasTable('bedspaces')
+                        || !$db->table('users')->exists()
+                        || !$db->table('properties')->exists()
+                        || !$db->table('roles')->exists()
+                    ) {
                         $kernel->call('db:seed', ['--force' => true]);
                     }
                     @touch($sqliteBootMarker);
                 }
             } catch (\Throwable $e) {
-                error_log('MindoroStay SQLite init warning: ' . $e->getMessage());
+                error_log('QuickStay SQLite init warning: ' . $e->getMessage());
                 @unlink($sqliteBootMarker);
             } finally {
                 if ($lockHandle) {
@@ -127,15 +136,16 @@ if (getenv('VERCEL')) {
     } elseif ($dbConnection === 'pgsql' && !file_exists($bootMarker)) {
         try {
             $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
+            $kernel->bootstrap();
             $schema = $app->make('db')->connection('pgsql')->getSchemaBuilder();
-            $needsSeed = !$schema->hasTable('users') || !$schema->hasTable('properties');
+            $needsSeed = !$schema->hasTable('users') || !$schema->hasTable('properties') || !$schema->hasTable('roles');
             $kernel->call('migrate', ['--force' => true]);
             if ($needsSeed) {
                 $kernel->call('db:seed', ['--force' => true]);
             }
             @touch($bootMarker);
         } catch (\Throwable $e) {
-            error_log('MindoroStay Supabase PostgreSQL bootstrap warning: ' . $e->getMessage());
+            error_log('QuickStay Supabase PostgreSQL bootstrap warning: ' . $e->getMessage());
         }
     }
 }

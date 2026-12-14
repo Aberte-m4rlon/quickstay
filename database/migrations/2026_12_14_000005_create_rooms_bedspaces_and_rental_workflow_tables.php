@@ -44,8 +44,14 @@ return new class extends Migration
                 $table->unique(['room_id', 'bed_code']);
             });
 
-            if (in_array($driver, ['pgsql', 'sqlite'], true)) {
+            if ($driver === 'pgsql') {
                 DB::statement('CREATE UNIQUE INDEX bedspaces_active_tenant_unique ON bedspaces (active_tenant_id) WHERE active_tenant_id IS NOT NULL');
+            } elseif ($driver === 'sqlite') {
+                try {
+                    DB::statement('CREATE UNIQUE INDEX bedspaces_active_tenant_unique ON bedspaces (active_tenant_id) WHERE active_tenant_id IS NOT NULL');
+                } catch (\Throwable $e) {
+                    // Older SQLite runtimes (< 3.8.0) do not support partial WHERE indexes; RentalWorkflowService enforces single active bedspace per tenant.
+                }
             }
         }
 
