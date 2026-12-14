@@ -102,12 +102,18 @@ if (getenv('VERCEL')) {
                 clearstatcache(true, $sqliteBootMarker);
 
                 if (!file_exists($sqliteBootMarker)) {
+                    $bootLog = '/tmp/quickstay/.boot_error.log';
+                    @unlink($bootLog);
                     if (!file_exists($dbFile)) {
                         @touch($dbFile);
                     }
                     $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
                     $kernel->bootstrap();
-                    $kernel->call('migrate', ['--force' => true]);
+                    $migrateExit = $kernel->call('migrate', ['--force' => true]);
+                    $migrateOut = trim($kernel->output());
+                    if ($migrateExit !== 0) {
+                        @file_put_contents($bootLog, "migrate exit={$migrateExit}: {$migrateOut}");
+                    }
 
                     $db = $app->make('db')->connection('sqlite');
                     $schema = $db->getSchemaBuilder();
@@ -119,12 +125,18 @@ if (getenv('VERCEL')) {
                         || !$db->table('properties')->exists()
                         || !$db->table('roles')->exists()
                     ) {
-                        $kernel->call('db:seed', ['--force' => true]);
+                        $seedExit = $kernel->call('db:seed', ['--force' => true]);
+                        $seedOut = trim($kernel->output());
+                        if ($seedExit !== 0) {
+                            @file_put_contents($bootLog, "seed exit={$seedExit}: {$seedOut}\n", FILE_APPEND);
+                        }
                     }
                     @touch($sqliteBootMarker);
                 }
             } catch (\Throwable $e) {
-                error_log('QuickStay SQLite init warning: ' . $e->getMessage());
+                $msg = get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+                error_log('QuickStay SQLite init warning: ' . $msg);
+                @file_put_contents('/tmp/quickstay/.boot_error.log', $msg);
                 @unlink($sqliteBootMarker);
             } finally {
                 if ($lockHandle) {
@@ -145,7 +157,9 @@ if (getenv('VERCEL')) {
             }
             @touch($bootMarker);
         } catch (\Throwable $e) {
-            error_log('QuickStay Supabase PostgreSQL bootstrap warning: ' . $e->getMessage());
+            $msg = get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine();
+            error_log('QuickStay Supabase PostgreSQL bootstrap warning: ' . $msg);
+            @file_put_contents('/tmp/quickstay/.boot_error.log', $msg);
         }
     }
 }
