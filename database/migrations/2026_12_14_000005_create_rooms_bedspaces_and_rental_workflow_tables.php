@@ -7,6 +7,21 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    private function columnExists(string $table, string $column): bool
+    {
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            $safeTable = str_replace('"', '', $table);
+            foreach (DB::select("PRAGMA table_info(\"{$safeTable}\")") as $col) {
+                if (($col->name ?? null) === $column) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        return Schema::hasColumn($table, $column);
+    }
+
     public function up(): void
     {
         $driver = DB::connection()->getDriverName();
@@ -259,15 +274,16 @@ return new class extends Migration
             });
         }
 
-        Schema::table('messages', function (Blueprint $table) use ($driver) {
-            if (!Schema::hasColumn('messages', 'conversation_id')) {
+        $hasConvId = $this->columnExists('messages', 'conversation_id');
+        if (!$hasConvId) {
+            Schema::table('messages', function (Blueprint $table) use ($driver) {
                 if ($driver === 'sqlite') {
                     $table->unsignedBigInteger('conversation_id')->nullable();
                 } else {
                     $table->foreignId('conversation_id')->nullable()->constrained('conversations')->nullOnDelete();
                 }
-            }
-        });
+            });
+        }
 
         if (!Schema::hasTable('notifications')) {
             Schema::create('notifications', function (Blueprint $table) {
@@ -285,28 +301,37 @@ return new class extends Migration
             });
         }
 
-        Schema::table('reviews', function (Blueprint $table) use ($driver) {
-            if (!Schema::hasColumn('reviews', 'status')) {
-                $table->string('status')->default('published')->index();
-            }
-            if (!Schema::hasColumn('reviews', 'moderation_notes')) {
-                $table->text('moderation_notes')->nullable();
-            }
-            if (!Schema::hasColumn('reviews', 'moderated_by')) {
-                if ($driver === 'sqlite') {
-                    $table->unsignedBigInteger('moderated_by')->nullable();
-                } else {
-                    $table->foreignId('moderated_by')->nullable()->constrained('users')->nullOnDelete();
+        $reviewCols = [
+            'status' => $this->columnExists('reviews', 'status'),
+            'moderation_notes' => $this->columnExists('reviews', 'moderation_notes'),
+            'moderated_by' => $this->columnExists('reviews', 'moderated_by'),
+            'contract_id' => $this->columnExists('reviews', 'contract_id'),
+        ];
+
+        if (in_array(false, $reviewCols, true)) {
+            Schema::table('reviews', function (Blueprint $table) use ($driver, $reviewCols) {
+                if (!$reviewCols['status']) {
+                    $table->string('status')->default('published')->index();
                 }
-            }
-            if (!Schema::hasColumn('reviews', 'contract_id')) {
-                if ($driver === 'sqlite') {
-                    $table->unsignedBigInteger('contract_id')->nullable();
-                } else {
-                    $table->foreignId('contract_id')->nullable()->constrained('rental_contracts')->nullOnDelete();
+                if (!$reviewCols['moderation_notes']) {
+                    $table->text('moderation_notes')->nullable();
                 }
-            }
-        });
+                if (!$reviewCols['moderated_by']) {
+                    if ($driver === 'sqlite') {
+                        $table->unsignedBigInteger('moderated_by')->nullable();
+                    } else {
+                        $table->foreignId('moderated_by')->nullable()->constrained('users')->nullOnDelete();
+                    }
+                }
+                if (!$reviewCols['contract_id']) {
+                    if ($driver === 'sqlite') {
+                        $table->unsignedBigInteger('contract_id')->nullable();
+                    } else {
+                        $table->foreignId('contract_id')->nullable()->constrained('rental_contracts')->nullOnDelete();
+                    }
+                }
+            });
+        }
 
         if (!Schema::hasTable('owner_verifications')) {
             Schema::create('owner_verifications', function (Blueprint $table) {

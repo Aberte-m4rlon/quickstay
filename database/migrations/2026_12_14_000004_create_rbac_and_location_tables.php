@@ -7,27 +7,52 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    private function columnExists(string $table, string $column): bool
+    {
+        if (DB::connection()->getDriverName() === 'sqlite') {
+            $safeTable = str_replace('"', '', $table);
+            foreach (DB::select("PRAGMA table_info(\"{$safeTable}\")") as $col) {
+                if (($col->name ?? null) === $column) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        return Schema::hasColumn($table, $column);
+    }
+
     public function up(): void
     {
         $driver = DB::connection()->getDriverName();
 
-        Schema::table('users', function (Blueprint $table) {
-            if (!Schema::hasColumn('users', 'account_status')) {
-                $table->string('account_status')->default('active')->index();
-            }
-            if (!Schema::hasColumn('users', 'suspended_at')) {
-                $table->timestamp('suspended_at')->nullable();
-            }
-            if (!Schema::hasColumn('users', 'suspended_reason')) {
-                $table->text('suspended_reason')->nullable();
-            }
-            if (!Schema::hasColumn('users', 'emergency_contact')) {
-                $table->string('emergency_contact')->nullable();
-            }
-            if (!Schema::hasColumn('users', 'school_or_workplace')) {
-                $table->string('school_or_workplace')->nullable();
-            }
-        });
+        $userCols = [
+            'account_status' => $this->columnExists('users', 'account_status'),
+            'suspended_at' => $this->columnExists('users', 'suspended_at'),
+            'suspended_reason' => $this->columnExists('users', 'suspended_reason'),
+            'emergency_contact' => $this->columnExists('users', 'emergency_contact'),
+            'school_or_workplace' => $this->columnExists('users', 'school_or_workplace'),
+        ];
+
+        if (in_array(false, $userCols, true)) {
+            Schema::table('users', function (Blueprint $table) use ($userCols) {
+                if (!$userCols['account_status']) {
+                    $table->string('account_status')->default('active')->index();
+                }
+                if (!$userCols['suspended_at']) {
+                    $table->timestamp('suspended_at')->nullable();
+                }
+                if (!$userCols['suspended_reason']) {
+                    $table->text('suspended_reason')->nullable();
+                }
+                if (!$userCols['emergency_contact']) {
+                    $table->string('emergency_contact')->nullable();
+                }
+                if (!$userCols['school_or_workplace']) {
+                    $table->string('school_or_workplace')->nullable();
+                }
+            });
+        }
 
         if (!Schema::hasTable('roles')) {
             Schema::create('roles', function (Blueprint $table) {
@@ -92,82 +117,109 @@ return new class extends Migration
             });
         }
 
-        Schema::table('properties', function (Blueprint $table) use ($driver) {
-            if (!Schema::hasColumn('properties', 'location_id')) {
-                if ($driver === 'sqlite') {
-                    $table->unsignedBigInteger('location_id')->nullable();
-                } else {
-                    $table->foreignId('location_id')->nullable()->constrained('locations')->nullOnDelete();
+        $propCols = [
+            'location_id' => $this->columnExists('properties', 'location_id'),
+            'publication_status' => $this->columnExists('properties', 'publication_status'),
+            'province' => $this->columnExists('properties', 'province'),
+            'barangay' => $this->columnExists('properties', 'barangay'),
+            'curfew_time' => $this->columnExists('properties', 'curfew_time'),
+            'gender_policy' => $this->columnExists('properties', 'gender_policy'),
+            'advance_months' => $this->columnExists('properties', 'advance_months'),
+            'deposit_amount' => $this->columnExists('properties', 'deposit_amount'),
+            'electricity_policy' => $this->columnExists('properties', 'electricity_policy'),
+            'water_policy' => $this->columnExists('properties', 'water_policy'),
+            'visitor_policy' => $this->columnExists('properties', 'visitor_policy'),
+            'utilities_policy' => $this->columnExists('properties', 'utilities_policy'),
+            'quiet_hours' => $this->columnExists('properties', 'quiet_hours'),
+            'furnished' => $this->columnExists('properties', 'furnished'),
+            'has_wifi' => $this->columnExists('properties', 'has_wifi'),
+            'has_ac' => $this->columnExists('properties', 'has_ac'),
+            'electricity_included' => $this->columnExists('properties', 'electricity_included'),
+            'water_included' => $this->columnExists('properties', 'water_included'),
+            'due_day_of_month' => $this->columnExists('properties', 'due_day_of_month'),
+            'rejection_reason' => $this->columnExists('properties', 'rejection_reason'),
+            'approved_at' => $this->columnExists('properties', 'approved_at'),
+            'approved_by' => $this->columnExists('properties', 'approved_by'),
+        ];
+
+        if (in_array(false, $propCols, true)) {
+            Schema::table('properties', function (Blueprint $table) use ($driver, $propCols) {
+                if (!$propCols['location_id']) {
+                    if ($driver === 'sqlite') {
+                        $table->unsignedBigInteger('location_id')->nullable();
+                    } else {
+                        $table->foreignId('location_id')->nullable()->constrained('locations')->nullOnDelete();
+                    }
                 }
-            }
-            if (!Schema::hasColumn('properties', 'publication_status')) {
-                $table->string('publication_status')->default('pending_verification')->index();
-            }
-            if (!Schema::hasColumn('properties', 'province')) {
-                $table->string('province')->default('Oriental Mindoro')->index();
-            }
-            if (!Schema::hasColumn('properties', 'barangay')) {
-                $table->string('barangay')->nullable()->index();
-            }
-            if (!Schema::hasColumn('properties', 'curfew_time')) {
-                $table->string('curfew_time')->nullable();
-            }
-            if (!Schema::hasColumn('properties', 'gender_policy')) {
-                $table->string('gender_policy')->default('Co-ed / Mixed');
-            }
-            if (!Schema::hasColumn('properties', 'advance_months')) {
-                $table->unsignedSmallInteger('advance_months')->default(1);
-            }
-            if (!Schema::hasColumn('properties', 'deposit_amount')) {
-                $table->decimal('deposit_amount', 10, 2)->nullable();
-            }
-            if (!Schema::hasColumn('properties', 'electricity_policy')) {
-                $table->string('electricity_policy')->nullable();
-            }
-            if (!Schema::hasColumn('properties', 'water_policy')) {
-                $table->string('water_policy')->nullable();
-            }
-            if (!Schema::hasColumn('properties', 'visitor_policy')) {
-                $table->text('visitor_policy')->nullable();
-            }
-            if (!Schema::hasColumn('properties', 'utilities_policy')) {
-                $table->text('utilities_policy')->nullable();
-            }
-            if (!Schema::hasColumn('properties', 'quiet_hours')) {
-                $table->string('quiet_hours')->nullable();
-            }
-            if (!Schema::hasColumn('properties', 'furnished')) {
-                $table->boolean('furnished')->default(false);
-            }
-            if (!Schema::hasColumn('properties', 'has_wifi')) {
-                $table->boolean('has_wifi')->default(false);
-            }
-            if (!Schema::hasColumn('properties', 'has_ac')) {
-                $table->boolean('has_ac')->default(false);
-            }
-            if (!Schema::hasColumn('properties', 'electricity_included')) {
-                $table->boolean('electricity_included')->default(false);
-            }
-            if (!Schema::hasColumn('properties', 'water_included')) {
-                $table->boolean('water_included')->default(false);
-            }
-            if (!Schema::hasColumn('properties', 'due_day_of_month')) {
-                $table->unsignedSmallInteger('due_day_of_month')->default(5);
-            }
-            if (!Schema::hasColumn('properties', 'rejection_reason')) {
-                $table->text('rejection_reason')->nullable();
-            }
-            if (!Schema::hasColumn('properties', 'approved_at')) {
-                $table->timestamp('approved_at')->nullable();
-            }
-            if (!Schema::hasColumn('properties', 'approved_by')) {
-                if ($driver === 'sqlite') {
-                    $table->unsignedBigInteger('approved_by')->nullable();
-                } else {
-                    $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+                if (!$propCols['publication_status']) {
+                    $table->string('publication_status')->default('pending_verification')->index();
                 }
-            }
-        });
+                if (!$propCols['province']) {
+                    $table->string('province')->default('Oriental Mindoro')->index();
+                }
+                if (!$propCols['barangay']) {
+                    $table->string('barangay')->nullable()->index();
+                }
+                if (!$propCols['curfew_time']) {
+                    $table->string('curfew_time')->nullable();
+                }
+                if (!$propCols['gender_policy']) {
+                    $table->string('gender_policy')->default('Co-ed / Mixed');
+                }
+                if (!$propCols['advance_months']) {
+                    $table->unsignedSmallInteger('advance_months')->default(1);
+                }
+                if (!$propCols['deposit_amount']) {
+                    $table->decimal('deposit_amount', 10, 2)->nullable();
+                }
+                if (!$propCols['electricity_policy']) {
+                    $table->string('electricity_policy')->nullable();
+                }
+                if (!$propCols['water_policy']) {
+                    $table->string('water_policy')->nullable();
+                }
+                if (!$propCols['visitor_policy']) {
+                    $table->text('visitor_policy')->nullable();
+                }
+                if (!$propCols['utilities_policy']) {
+                    $table->text('utilities_policy')->nullable();
+                }
+                if (!$propCols['quiet_hours']) {
+                    $table->string('quiet_hours')->nullable();
+                }
+                if (!$propCols['furnished']) {
+                    $table->boolean('furnished')->default(false);
+                }
+                if (!$propCols['has_wifi']) {
+                    $table->boolean('has_wifi')->default(false);
+                }
+                if (!$propCols['has_ac']) {
+                    $table->boolean('has_ac')->default(false);
+                }
+                if (!$propCols['electricity_included']) {
+                    $table->boolean('electricity_included')->default(false);
+                }
+                if (!$propCols['water_included']) {
+                    $table->boolean('water_included')->default(false);
+                }
+                if (!$propCols['due_day_of_month']) {
+                    $table->unsignedSmallInteger('due_day_of_month')->default(5);
+                }
+                if (!$propCols['rejection_reason']) {
+                    $table->text('rejection_reason')->nullable();
+                }
+                if (!$propCols['approved_at']) {
+                    $table->timestamp('approved_at')->nullable();
+                }
+                if (!$propCols['approved_by']) {
+                    if ($driver === 'sqlite') {
+                        $table->unsignedBigInteger('approved_by')->nullable();
+                    } else {
+                        $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
+                    }
+                }
+            });
+        }
 
         if ($driver === 'pgsql') {
             DB::statement('ALTER TABLE properties DROP CONSTRAINT IF EXISTS properties_status_check');
