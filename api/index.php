@@ -27,6 +27,10 @@ if (getenv('VERCEL')) {
     $setEnv('APP_NAME', 'MindoroStay');
     $setEnv('APP_ENV', 'production');
     $setEnv('APP_DEBUG', 'false');
+    if (!empty($_SERVER['HTTP_HOST'])) {
+        $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+        $setEnv('APP_URL', ($isHttps ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST']);
+    }
     $setEnv('APP_KEY', 'base64:' . base64_encode(hash('sha256', 'quickstay-vercel-app-key', true)));
     $setEnv('LOG_CHANNEL', 'stderr');
     $setEnv('SESSION_DRIVER', 'cookie');
@@ -83,8 +87,8 @@ if (getenv('VERCEL')) {
     $app->useStoragePath('/tmp/quickstay/storage');
 
     $dbConnection = getenv('DB_CONNECTION');
-    $bootMarker = '/tmp/quickstay/.db_bootstrapped_ormin_v1';
-    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_ormin_v1';
+    $bootMarker = '/tmp/quickstay/.db_bootstrapped_ormin_v2';
+    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_ormin_v2';
 
     if ($dbConnection === 'sqlite') {
         $dbFile = getenv('DB_DATABASE') ?: '/tmp/quickstay/database.sqlite';

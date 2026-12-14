@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasQuickStayRbac;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasQuickStayRbac;
 
     protected $fillable = [
         'name',
@@ -16,11 +17,16 @@ class User extends Authenticatable
         'password',
         'role',
         'is_verified',
+        'account_status',
+        'suspended_at',
+        'suspended_reason',
         'phone',
         'contact_number',
         'valid_id',
         'address',
         'bio',
+        'emergency_contact',
+        'school_or_workplace',
         'profile_photo',
         'avatar',
         'veriff_session_id',
@@ -35,6 +41,7 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
         'is_verified' => 'boolean',
+        'suspended_at' => 'datetime',
     ];
 
     public function getAvatarUrlAttribute(): ?string
@@ -87,6 +94,47 @@ class User extends Authenticatable
     public function messagesReceived()
     {
         return $this->hasMany(Message::class, 'receiver_id');
+    }
+
+    protected ?array $cachedFavoriteIds = null;
+
+    public function favorites()
+    {
+        return $this->hasMany(Favorite::class);
+    }
+
+    public function favoriteProperties()
+    {
+        return $this->belongsToMany(Property::class, 'favorites')->withTimestamps();
+    }
+
+    /**
+     * Request-cached list of verified property IDs favorited by this user.
+     *
+     * @return array<int>
+     */
+    public function favoriteIds(): array
+    {
+        if ($this->cachedFavoriteIds !== null) {
+            return $this->cachedFavoriteIds;
+        }
+
+        try {
+            $this->cachedFavoriteIds = $this->favoriteProperties()
+                ->where('properties.is_verified', true)
+                ->pluck('properties.id')
+                ->map(fn ($id) => (int) $id)
+                ->all();
+        } catch (\Throwable $e) {
+            $this->cachedFavoriteIds = [];
+        }
+
+        return $this->cachedFavoriteIds;
+    }
+
+    public function hasFavorited(int $propertyId): bool
+    {
+        return in_array($propertyId, $this->favoriteIds(), true);
     }
 
     public function allMessages()

@@ -1,6 +1,6 @@
 @extends('layouts.owner')
 
-@section('title', 'Host Dashboard — MindoroStay')
+@section('title', 'Host Dashboard — QuickStay')
 @section('page-title', 'Boarding House Portfolio')
 
 @section('topbar-actions')
@@ -19,12 +19,40 @@
                     <x-icon name="clock" class="w-4 h-4 text-gold-700 mt-0.5 sm:mt-0 shrink-0" />
                     <span>
                         <strong class="font-bold">Host Verification Pending:</strong>
-                        Your submitted ID is currently in the admin verification queue. You can still draft listings while waiting.
+                        Your submitted ID is currently in the admin verification queue. Submit additional details anytime.
                     </span>
                 </div>
-                <x-status-badge type="pending" />
+                <a href="{{ route('owner.verification') }}" class="qs-btn-gold px-3.5 py-1.5 rounded-full text-xs whitespace-nowrap">Review Verification</a>
             </div>
         @endif
+
+        {{-- Operational Quick-Nav Strip --}}
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <a href="{{ route('owner.rooms.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+                <div class="text-[11px] font-bold uppercase text-taupe-500">Rooms &amp; Beds</div>
+                <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-0.5">{{ $occupiedBeds ?? 0 }}/{{ $totalBeds ?? 0 }} Occ</div>
+            </a>
+            <a href="{{ route('owner.applications.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+                <div class="text-[11px] font-bold uppercase text-taupe-500">Applications</div>
+                <div class="font-mono text-lg font-extrabold text-gold-700 mt-0.5">{{ $pendingApplicationsCount ?? 0 }} Pending</div>
+            </a>
+            <a href="{{ route('owner.tenants.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+                <div class="text-[11px] font-bold uppercase text-taupe-500">Tenants</div>
+                <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-0.5">Manage Stay</div>
+            </a>
+            <a href="{{ route('owner.billing.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+                <div class="text-[11px] font-bold uppercase text-taupe-500">Rent Collected</div>
+                <div class="font-mono text-lg font-extrabold text-success-700 mt-0.5">₱{{ number_format((float) ($monthlyCollected ?? 0), 0) }}</div>
+            </a>
+            <a href="{{ route('owner.expenses.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+                <div class="text-[11px] font-bold uppercase text-taupe-500">Expenses</div>
+                <div class="text-xs font-bold text-charcoal-900 mt-1">Track Bills &rarr;</div>
+            </a>
+            <a href="{{ route('owner.reports.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+                <div class="text-[11px] font-bold uppercase text-taupe-500">Reports</div>
+                <div class="text-xs font-bold text-charcoal-900 mt-1">Occupancy &amp; P&amp;L &rarr;</div>
+            </a>
+        </div>
 
         {{-- KPI Cards --}}
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -205,28 +233,70 @@
             </div>
 
             @if($inquiries->isNotEmpty())
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     @foreach($inquiries as $inq)
                         <div class="qs-card p-5 space-y-3">
                             <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <div class="font-bold text-sm text-charcoal-900">{{ $inq->user->name ?? 'Renter' }}</div>
-                                    <div class="text-xs text-gold-700 font-semibold">{{ $inq->property->title ?? 'Property' }} &bull; {{ $inq->created_at?->diffForHumans() }}</div>
+                                <div class="min-w-0">
+                                    <div class="font-bold text-sm text-charcoal-900 truncate">{{ $inq->user->name ?? 'Renter' }}</div>
+                                    <div class="text-xs text-gold-700 font-semibold truncate">
+                                        {{ $inq->property->title ?? 'Property' }} &bull; {{ $inq->created_at?->diffForHumans() }}
+                                    </div>
+                                    <div class="text-xs text-taupe-500 mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                                        @if($inq->contact_number ?: $inq->user?->phone)
+                                            <a href="tel:{{ preg_replace('/[^+\d]/', '', $inq->contact_number ?: $inq->user->phone) }}" class="inline-flex items-center gap-1 font-semibold text-charcoal-800 hover:underline">
+                                                <x-icon name="phone" class="w-3 h-3 text-gold-600" />
+                                                <span>{{ $inq->contact_number ?: $inq->user->phone }}</span>
+                                            </a>
+                                        @elseif($inq->user?->email)
+                                            <span>{{ $inq->user->email }}</span>
+                                        @endif
+                                        @if($inq->preferred_move_in)
+                                            <span>Move-in: {{ $inq->preferred_move_in->format('M j, Y') }}</span>
+                                        @endif
+                                        <span>{{ $inq->occupants ?? 1 }} {{ Str::plural('boarder', $inq->occupants ?? 1) }}</span>
+                                    </div>
                                 </div>
-                                <x-status-badge :type="$inq->status" />
+                                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                    <x-status-badge :type="$inq->status" />
+                                    @if(($inq->decision ?? 'pending') !== 'pending')
+                                        <x-status-badge :type="$inq->decision" />
+                                    @endif
+                                </div>
                             </div>
+
                             <p class="text-sm text-charcoal-800 bg-ivory-100 rounded-xl p-3 border border-beige-200">{{ $inq->message }}</p>
-                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                <form action="{{ route('owner.inquiries.status', $inq->id) }}" method="POST" class="inline-flex items-center gap-2">
-                                    @csrf
-                                    <label for="inq-status-{{ $inq->id }}" class="visually-hidden">Inquiry status</label>
-                                    <select id="inq-status-{{ $inq->id }}" name="status" class="text-xs rounded-full border-beige-200 py-1 px-2.5 bg-white text-charcoal-900">
-                                        <option value="new" @selected($inq->status === 'new')>New</option>
-                                        <option value="read" @selected($inq->status === 'read')>Viewed</option>
-                                        <option value="responded" @selected($inq->status === 'responded')>Responded</option>
-                                    </select>
-                                    <button type="submit" class="qs-btn-cream px-3 py-1 rounded-full text-xs">Update</button>
-                                </form>
+
+                            <form action="{{ route('owner.inquiries.status', $inq->id) }}" method="POST" class="space-y-2.5 pt-2 border-t border-beige-100">
+                                @csrf
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label for="inq-status-{{ $inq->id }}" class="block text-[11px] font-semibold text-taupe-500 mb-1">Inquiry Status</label>
+                                        <select id="inq-status-{{ $inq->id }}" name="status" class="w-full text-xs rounded-xl border-beige-200 py-1.5 px-2.5 bg-white text-charcoal-900">
+                                            <option value="new" @selected($inq->status === 'new')>New</option>
+                                            <option value="read" @selected($inq->status === 'read')>Viewed</option>
+                                            <option value="responded" @selected($inq->status === 'responded')>Responded</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="inq-decision-{{ $inq->id }}" class="block text-[11px] font-semibold text-taupe-500 mb-1">Host Decision</label>
+                                        <select id="inq-decision-{{ $inq->id }}" name="decision" class="w-full text-xs rounded-xl border-beige-200 py-1.5 px-2.5 bg-white text-charcoal-900">
+                                            <option value="pending" @selected(($inq->decision ?? 'pending') === 'pending')>Pending</option>
+                                            <option value="approved" @selected(($inq->decision ?? 'pending') === 'approved')>Approve Visit</option>
+                                            <option value="declined" @selected(($inq->decision ?? 'pending') === 'declined')>Decline / Full</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <label for="inq-notes-{{ $inq->id }}" class="visually-hidden">Host note for renter</label>
+                                    <input id="inq-notes-{{ $inq->id }}" type="text" name="host_notes" value="{{ $inq->host_notes }}" placeholder="Add schedule confirmation or room note..."
+                                        class="min-w-0 flex-1 text-xs rounded-xl border border-beige-200 bg-white px-3 py-1.5 text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                                    <button type="submit" class="qs-btn-gold px-3.5 py-1.5 rounded-full text-xs shrink-0">Save</button>
+                                </div>
+                            </form>
+
+                            <div class="flex justify-end">
                                 <a href="{{ route('owner.messages.index', ['user' => $inq->user_id]) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-gold-700 hover:underline">
                                     <span>Reply in Chat</span>
                                     <x-icon name="arrow-right" class="w-3.5 h-3.5" />

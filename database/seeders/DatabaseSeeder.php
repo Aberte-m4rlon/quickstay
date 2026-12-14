@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UserTableSeeder::class,
             QuickStayDataSeeder::class,
+            RbacAndCatalogSeeder::class,
+            MindoroBoardingWorkflowSeeder::class,
         ]);
     }
 }

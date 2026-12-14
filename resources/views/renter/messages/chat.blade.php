@@ -1,6 +1,6 @@
 @extends('layouts.renter')
 
-@section('title', 'Chat with ' . $owner->name . ' — MindoroStay')
+@section('title', 'Chat with ' . $owner->name . ' — QuickStay')
 @section('page-title', 'Chat with ' . $owner->name)
 
 @section('content')
@@ -15,7 +15,15 @@
             </a>
         </div>
 
-        <div class="qs-card overflow-hidden">
+        @php
+            $lastRenterMsgId = $messages->last()?->id ?? 0;
+        @endphp
+
+        <div class="qs-card overflow-hidden"
+             data-live-chat
+             data-feed-url="{{ route('renter.messages.feed', $property->id) }}"
+             data-last-message-id="{{ $lastRenterMsgId }}"
+             data-partner-name="{{ $owner->name }}">
             {{-- Property Context Header --}}
             <div class="p-4 sm:p-5 bg-charcoal-900 text-ivory-100 flex items-center justify-between gap-4">
                 <div class="flex items-center gap-3.5 min-w-0">
@@ -29,10 +37,10 @@
             </div>
 
             {{-- Message Stream --}}
-            <div id="renterChatStream" class="p-4 sm:p-6 space-y-4 max-h-[50vh] overflow-y-auto bg-ivory-100">
+            <div id="renterChatStream" data-chat-stream class="p-4 sm:p-6 space-y-4 max-h-[50vh] overflow-y-auto bg-ivory-100">
                 @forelse($messages as $msg)
                     @if($msg->user_id === auth()->id())
-                        <div class="flex justify-end">
+                        <div class="flex justify-end" data-message-id="{{ $msg->id }}">
                             <div class="max-w-[78%] space-y-1 text-right">
                                 <div class="inline-block px-4 py-2.5 rounded-2xl rounded-br-sm bg-charcoal-900 text-ivory-100 text-sm shadow-sm text-left">
                                     {{ $msg->content }}
@@ -41,7 +49,7 @@
                             </div>
                         </div>
                     @else
-                        <div class="flex justify-start">
+                        <div class="flex justify-start" data-message-id="{{ $msg->id }}">
                             <div class="max-w-[78%] space-y-1">
                                 <div class="inline-block px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-beige-200 text-charcoal-900 text-sm shadow-sm">
                                     {{ $msg->content }}
@@ -51,7 +59,7 @@
                         </div>
                     @endif
                 @empty
-                    <div class="text-center py-10 text-sm text-taupe-500">
+                    <div data-chat-empty class="text-center py-10 text-sm text-taupe-500">
                         Say hello to {{ $owner->name }}! Ask about room availability, lease terms, or viewing schedules.
                     </div>
                 @endforelse
@@ -74,7 +82,7 @@
             </div>
 
             {{-- Compose Box --}}
-            <form method="POST" action="{{ route('renter.messages.send') }}" class="p-3 sm:p-4 bg-white border-t border-beige-200 flex items-center gap-2.5 sm:gap-3">
+            <form method="POST" action="{{ route('renter.messages.send') }}" data-chat-form class="p-3 sm:p-4 bg-white border-t border-beige-200 flex items-center gap-2.5 sm:gap-3">
                 @csrf
                 <input type="hidden" name="property_id" value="{{ $property->id }}">
                 <input type="hidden" name="receiver_id" value="{{ $owner->id }}">

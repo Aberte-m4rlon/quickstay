@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'MindoroStay — Verified Boarding Houses in Oriental Mindoro')
+@section('title', 'QuickStay — Verified Boarding Houses Across Mindoro')
 
 @section('content')
     @php
@@ -13,7 +13,7 @@
             {{-- Background Panoramic Residence Photograph --}}
             <img
                 src="/images/hero-luxury-stay.png"
-                alt="Sunlit MindoroStay boarding residence interior in Oriental Mindoro"
+                alt="Sunlit QuickStay boarding residence interior in Mindoro"
                 fetchpriority="high"
                 class="absolute inset-0 w-full h-full object-cover object-center"
             >
@@ -25,15 +25,15 @@
                 <div class="max-w-2xl space-y-5">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal-900/80 border border-gold-400/40 text-xs font-semibold text-gold-300 qs-hero-anim" style="--qs-delay: 0ms">
                         <span class="qs-beacon bg-gold-400" aria-hidden="true"></span>
-                        <span>Verified Boarding Houses &bull; ID-Checked Hosts &bull; Oriental Mindoro</span>
+                        <span>Verified Boarding Houses &bull; ID-Checked Owners &bull; Oriental &amp; Occidental Mindoro</span>
                     </div>
 
                     <h1 class="font-display font-extrabold tracking-tight leading-[1.08] text-white qs-hero-anim" style="--qs-delay: 70ms; font-size: clamp(2rem, 1.35rem + 2.6vw, 3.55rem);">
-                        Find a verified boarding house that feels like <span class="text-gold-400">home</span> in Oriental Mindoro.
+                        Find a verified boarding house that feels like <span class="text-gold-400">home</span> in Mindoro.
                     </h1>
 
                     <p class="text-sm sm:text-base lg:text-lg text-ivory-200/90 max-w-xl leading-relaxed qs-hero-anim" style="--qs-delay: 130ms">
-                        Browse verified student bedspacers, private single rooms, and ladies&rsquo; or gentlemen&rsquo;s boarding houses across Calapan, Victoria, Pinamalayan, Puerto Galera, and nearby towns.
+                        Discover verified private rooms, shared student dormitories, and bedspaces across Calapan City, San Jose, Pinamalayan, Victoria, Mamburao, and Sablayan.
                     </p>
 
                     {{-- Trust Highlight Badges --}}
@@ -46,15 +46,15 @@
                         </span>
                         <span class="inline-flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-400">
-                                <x-icon name="map-pin" class="w-4 h-4" />
+                                <x-icon name="bed-double" class="w-4 h-4" />
                             </span>
-                            <span>Interactive Town Map</span>
+                            <span>Real-Time Bedspace Slots</span>
                         </span>
                         <span class="inline-flex items-center gap-2">
                             <span class="w-7 h-7 rounded-lg bg-gold-500/20 border border-gold-400/40 flex items-center justify-center text-gold-400">
                                 <x-icon name="handshake" class="w-4 h-4" />
                             </span>
-                            <span>Trusted Local Hosts</span>
+                            <span>Trusted Local Landlords</span>
                         </span>
                     </div>
                 </div>
@@ -78,7 +78,7 @@
                                 type="search"
                                 name="search"
                                 value="{{ request('search') }}"
-                                placeholder="e.g. Calapan, Victoria, Pinamalayan..."
+                                placeholder="e.g. Calapan, San Jose, Pinamalayan..."
                                 class="w-full p-0 border-0 focus:ring-0 text-sm text-charcoal-900 placeholder:text-taupe-400 bg-transparent"
                             >
                         </div>
@@ -130,7 +130,7 @@
     </section>
 
     {{-- Real Database Trust Strip --}}
-    <section aria-label="Oriental Mindoro verified metrics" class="bg-ivory-100 border-b border-beige-200">
+    <section aria-label="Mindoro verified metrics" class="bg-ivory-100 border-b border-beige-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <dl data-reveal class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 <div class="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
@@ -145,11 +145,11 @@
 
                 <div class="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
                     <span class="w-11 h-11 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center text-gold-600 shrink-0">
-                        <x-icon name="users" class="w-5 h-5" />
+                        <x-icon name="bed-double" class="w-5 h-5" />
                     </span>
                     <div>
-                        <dd class="text-xl sm:text-2xl font-extrabold font-mono text-charcoal-900" data-count-to="{{ $stats['verified_owners'] }}">{{ $stats['verified_owners'] }}</dd>
-                        <dt class="text-xs font-medium text-taupe-500">Verified Hosts</dt>
+                        <dd class="text-xl sm:text-2xl font-extrabold font-mono text-charcoal-900" data-count-to="{{ $stats['available_bedspaces'] ?? $stats['verified_owners'] }}">{{ $stats['available_bedspaces'] ?? $stats['verified_owners'] }}</dd>
+                        <dt class="text-xs font-medium text-taupe-500">Open Bedspaces</dt>
                     </div>
                 </div>
 
@@ -346,7 +346,7 @@
                             @endif
                         </h3>
                         <p class="text-sm text-ivory-200/80 leading-relaxed">
-                            Create a free MindoroStay account to reveal exact street pins, view full photo galleries, check curfew rules &amp; co-boarders, and message landlords directly.
+                            Create a free QuickStay account to reveal exact street pins, view full photo galleries, check curfew rules &amp; co-boarders, and message landlords directly.
                         </p>
                     </div>
                     <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
@@ -375,12 +375,12 @@
         @endif
     </section>
 
-    {{-- Dark Charcoal Panoramic Banner: How MindoroStay Works --}}
+    {{-- Dark Charcoal Panoramic Banner: How QuickStay Works --}}
     <section id="how-it-works" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div data-reveal class="rounded-3xl bg-charcoal-900 text-ivory-100 overflow-hidden shadow-elevated border border-charcoal-800">
             <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div class="lg:col-span-4 relative min-h-[13rem] h-full hidden sm:block">
-                    <img src="/images/properties/coliving-makati.jpg" alt="Sunlit MindoroStay common study and dining area" class="w-full h-full object-cover">
+                    <img src="/images/properties/coliving-makati.jpg" alt="Sunlit QuickStay common study and dining area" class="w-full h-full object-cover">
                     <div class="absolute inset-0 bg-gradient-to-r from-transparent to-charcoal-900/95"></div>
                 </div>
 
@@ -388,7 +388,7 @@
                     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                         <div>
                             <span class="text-xs font-bold uppercase tracking-wider text-gold-400">Simple Process</span>
-                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">How MindoroStay works?</h2>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-white mt-1">How QuickStay works?</h2>
                             <p class="text-xs sm:text-sm text-ivory-200/75 mt-1">Find your Oriental Mindoro boarding house in 3 easy steps.</p>
                         </div>
                         <a href="{{ auth()->check() ? route('dashboard') : route('register') }}" class="qs-shine qs-btn-gold inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm shrink-0 self-start sm:self-auto">
@@ -436,57 +436,66 @@
         </div>
     </section>
 
-    {{-- Why Choose MindoroStay / About Section + FAQ --}}
+    {{-- Why Choose QuickStay / About Section + FAQ --}}
     <section id="about" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-10">
         <div data-reveal class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div class="lg:col-span-5 space-y-4">
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-50 border border-gold-200 text-xs font-bold uppercase tracking-wider text-gold-700">
-                    Why Choose MindoroStay
+                    Why Choose QuickStay
                 </span>
                 <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">
-                    Trusted by students and workers across Oriental Mindoro.
+                    Trusted by boarders &amp; landlords across Mindoro.
                 </h2>
                 <p class="text-sm sm:text-base text-taupe-500 leading-relaxed">
-                    Whether you are studying at DWCC, MinSU Calapan, Victoria, or Bongabong, or working around Pinamalayan, Puerto Galera, or Roxas, MindoroStay verifies every host ID and moderates boarder feedback before listings go live.
+                    Whether you are studying at DWCC, MinSU, or OMSC, or working in Calapan, San Jose, Pinamalayan, Mamburao, Sablayan, Puerto Galera, or Roxas, QuickStay verifies owner IDs and tracks live room and bedspace availability before listings publish.
                 </p>
+                <div class="pt-1">
+                    <a href="{{ route('boarding-houses.index') }}" class="qs-btn-cream inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold">
+                        <x-icon name="sliders-horizontal" class="w-4 h-4 text-gold-600" />
+                        <span>Browse All Mindoro Filters</span>
+                    </a>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                     <div class="p-4 rounded-2xl bg-white border border-beige-200 space-y-1.5">
                         <x-icon name="badge-check" class="w-5 h-5 text-gold-600" />
                         <div class="font-bold text-sm text-charcoal-900">Verified Landlords</div>
-                        <p class="text-xs text-taupe-500">Every host ID and boarding house photo is manually checked by admins.</p>
+                        <p class="text-xs text-taupe-500">Every owner government ID and boarding house listing is inspected before going live.</p>
                     </div>
                     <div class="p-4 rounded-2xl bg-white border border-beige-200 space-y-1.5">
                         <x-icon name="lock" class="w-5 h-5 text-gold-600" />
                         <div class="font-bold text-sm text-charcoal-900">Boarder Privacy</div>
-                        <p class="text-xs text-taupe-500">Exact house pins and current co-boarders unlock only for signed-in accounts.</p>
+                        <p class="text-xs text-taupe-500">Exact house pins, contracts, and co-boarders unlock only for signed-in accounts.</p>
                     </div>
                 </div>
             </div>
 
             {{-- Frequently Asked Questions Accordion --}}
             <div id="faq" class="lg:col-span-7 space-y-3">
-                <div class="mb-4">
-                    <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Frequently Asked Questions</span>
-                    <h3 class="font-display text-xl sm:text-2xl font-bold text-charcoal-900 mt-1">Common boarding house questions</h3>
+                <div class="mb-4 flex items-end justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Frequently Asked Questions</span>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-charcoal-900 mt-1">Common boarding house questions</h3>
+                    </div>
+                    <a href="{{ route('faq') }}" class="text-xs font-bold text-gold-700 hover:underline whitespace-nowrap">All FAQs &rarr;</a>
                 </div>
 
                 <details class="qs-accordion" open>
                     <summary>
-                        <span>Can I check Oriental Mindoro boarding house locations on the map without signing in?</span>
+                        <span>Can I browse Oriental &amp; Occidental Mindoro boarding houses on the map before signing in?</span>
                         <x-icon name="chevron-down" class="w-4 h-4 text-gold-600 qs-accordion-icon" />
                     </summary>
                     <p class="px-4 pb-4 text-xs sm:text-sm text-taupe-600 leading-relaxed">
-                        Yes! Visitors can freely zoom across the Oriental Mindoro map, jump to towns like Calapan City, Victoria, Pinamalayan, or Roxas, and compare monthly bedspace rates. Exact street pins, curfew rules, co-boarders, and landlord messaging unlock after free sign-in.
+                        Yes! Visitors can freely browse towns across Oriental and Occidental Mindoro (Calapan City, San Jose, Victoria, Pinamalayan, Mamburao, Sablayan, Roxas, Puerto Galera) and compare monthly room/bedspace prices. Exact street pins, room applications, and landlord chat unlock upon free sign-in.
                     </p>
                 </details>
 
                 <details class="qs-accordion">
                     <summary>
-                        <span>How does MindoroStay verify boarding house landlords?</span>
+                        <span>How does QuickStay verify boarding house landlords?</span>
                         <x-icon name="chevron-down" class="w-4 h-4 text-gold-600 qs-accordion-icon" />
                     </summary>
                     <p class="px-4 pb-4 text-xs sm:text-sm text-taupe-600 leading-relaxed">
-                        Every landlord submits a valid government ID and local mobile number during sign-up. MindoroStay administrators verify identity records and pinned boarding house details before granting Verified status.
+                        Every landlord submits a valid government ID and local mobile number during sign-up. QuickStay administrators verify identity records and pinned boarding house details before granting Verified status.
                     </p>
                 </details>
 
@@ -496,7 +505,7 @@
                         <x-icon name="chevron-down" class="w-4 h-4 text-gold-600 qs-accordion-icon" />
                     </summary>
                     <p class="px-4 pb-4 text-xs sm:text-sm text-taupe-600 leading-relaxed">
-                        Zero finder fees for boarders. Signing up is completely free and lets you save favorites, send inquiries, read unredacted reviews, and chat landlords directly.
+                        Zero finder fees for boarders. Signing up is completely free and lets you save favorites, apply for rooms or bedspaces, track invoices, and chat landlords directly.
                     </p>
                 </details>
             </div>
@@ -507,10 +516,10 @@
     <section id="contact" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
         <div data-reveal="scale" class="rounded-3xl bg-cream-100 border border-beige-200 p-6 sm:p-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div class="space-y-2 max-w-xl">
-                <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Own a boarding house in Oriental Mindoro?</span>
-                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">Pin your boarding house on the Oriental Mindoro map</h2>
+                <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Own a boarding house in Mindoro?</span>
+                <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">List your rooms &amp; bedspaces on QuickStay Mindoro</h2>
                 <p class="text-sm text-taupe-600">
-                    Questions about listing verification or boarder accounts? Reach us at <a href="mailto:hello@mindorostay.ph" class="font-semibold text-charcoal-900 underline decoration-gold-500">hello@mindorostay.ph</a> or register as a host in minutes.
+                    Questions about listing verification or tenant billing? Reach us at <a href="mailto:hello@quickstay.ph" class="font-semibold text-charcoal-900 underline decoration-gold-500">hello@quickstay.ph</a> or open our <a href="{{ route('contact') }}" class="font-semibold text-gold-700 underline">support form</a>.
                 </p>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">

@@ -21,14 +21,13 @@ class RenterMessageController extends Controller
             ->orderBy('created_at', 'asc')
             ->get();
 
-        // Build threads grouped by property (falling back to owner's first property)
         $threads = collect();
         $grouped = $messages->groupBy(function ($m) use ($renterId) {
             $otherId = $m->user_id === $renterId ? $m->receiver_id : $m->user_id;
             return ($m->property_id ?: 'direct') . ':' . $otherId;
         });
 
-        foreach ($grouped as $key => $msgs) {
+        foreach ($grouped as $msgs) {
             $last = $msgs->last();
             $otherId = $last->user_id === $renterId ? $last->receiver_id : $last->user_id;
             $owner = User::find($otherId);
@@ -36,8 +35,8 @@ class RenterMessageController extends Controller
                 continue;
             }
             $property = $msgs->pluck('property')->filter()->first()
-                ?? Property::where('owner_id', $owner->id)->first();
-            if (!$property) {
+                ?? Property::where('owner_id', $owner->id)->where('is_verified', true)->first();
+            if (!$property || !$property->is_verified) {
                 continue;
             }
 
@@ -62,21 +61,48 @@ class RenterMessageController extends Controller
         abort_unless($property->is_verified && $owner !== null, 404);
         $renterId = auth()->id();
 
-        $messages = Message::where(function ($q) use ($owner, $renterId) {
-            $q->where('user_id', $renterId)
-              ->where('receiver_id', $owner->id);
-        })->orWhere(function ($q) use ($owner, $renterId) {
-            $q->where('user_id', $owner->id)
-              ->where('receiver_id', $renterId);
-        })->orderBy('created_at', 'asc')->get();
+        $messages = $this->scopedThreadMessages($renterId, $owner->id, $property->id);
 
-        // Mark unread messages from this owner as read
         Message::where('user_id', $owner->id)
             ->where('receiver_id', $renterId)
+            ->where(function ($q) use ($property) {
+                $q->where('property_id', $property->id)->orWhereNull('property_id');
+            })
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
         return view('renter.messages.chat', compact('property', 'owner', 'messages'));
+    }
+
+    public function feed(Request $request, Property $property)
+    {
+        $property->load('owner');
+        $owner = $property->owner;
+        abort_unless($property->is_verified && $owner !== null, 404);
+
+        $renterId = auth()->id();
+        $afterId = (int) $request->query('after_id', 0);
+
+        $messages = $this->scopedThreadMessages($renterId, $owner->id, $property->id, $afterId);
+
+        Message::where('user_id', $owner->id)
+            ->where('receiver_id', $renterId)
+            ->where(function ($q) use ($property) {
+                $q->where('property_id', $property->id)->orWhereNull('property_id');
+            })
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return response()->json([
+            'messages' => $messages->map(fn (Message $m) => [
+                'id' => $m->id,
+                'user_id' => $m->user_id,
+                'sender_name' => $m->user_id === $renterId ? 'You' : $owner->name,
+                'content' => $m->content,
+                'time' => $m->created_at?->format('M j, g:i A') ?? 'Just now',
+                'is_mine' => $m->user_id === $renterId,
+            ])->values(),
+        ]);
     }
 
     public function send(Request $request)
@@ -89,9 +115,9 @@ class RenterMessageController extends Controller
 
         $property = Property::where('is_verified', true)->findOrFail($validated['property_id']);
         $receiverId = $property->owner_id ?: $validated['receiver_id'];
-        abort_unless($receiverId !== null, 404);
+        abort_unless($receiverId !== null && (int) $receiverId !== (int) auth()->id(), 422);
 
-        Message::create([
+        $message = Message::create([
             'user_id' => auth()->id(),
             'receiver_id' => $receiverId,
             'property_id' => $property->id,
@@ -99,7 +125,39 @@ class RenterMessageController extends Controller
             'is_read' => false,
         ]);
 
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'message' => [
+                    'id' => $message->id,
+                    'user_id' => $message->user_id,
+                    'sender_name' => 'You',
+                    'content' => $message->content,
+                    'time' => $message->created_at?->format('M j, g:i A') ?? 'Just now',
+                    'is_mine' => true,
+                ],
+            ], 201);
+        }
+
         return redirect()->route('renter.messages.chat', $property->id)
             ->with('success', 'Message sent to property owner.');
+    }
+
+    private function scopedThreadMessages(int $renterId, int $ownerId, int $propertyId, int $afterId = 0)
+    {
+        $query = Message::where(function ($q) use ($renterId, $ownerId) {
+            $q->where(function ($pair) use ($renterId, $ownerId) {
+                $pair->where('user_id', $renterId)->where('receiver_id', $ownerId);
+            })->orWhere(function ($pair) use ($renterId, $ownerId) {
+                $pair->where('user_id', $ownerId)->where('receiver_id', $renterId);
+            });
+        })->where(function ($q) use ($propertyId) {
+            $q->where('property_id', $propertyId)->orWhereNull('property_id');
+        });
+
+        if ($afterId > 0) {
+            $query->where('id', '>', $afterId);
+        }
+
+        return $query->orderBy('created_at', 'asc')->orderBy('id', 'asc')->get();
     }
 }

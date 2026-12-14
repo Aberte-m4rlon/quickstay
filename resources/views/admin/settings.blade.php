@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Admin Settings — MindoroStay')
+@section('title', 'Admin Settings — QuickStay')
 @section('page-title', 'Account Settings')
 
 @section('content')
@@ -81,6 +81,45 @@
                     <button type="submit" class="qs-shine qs-btn-gold inline-flex items-center justify-center min-h-[44px] px-6 py-2.5 rounded-full text-sm shadow-sm">
                         Save Changes
                     </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="qs-card p-6 sm:p-8 space-y-5">
+            <div>
+                <h2 class="font-display text-xl font-extrabold text-charcoal-900">Platform Policies &amp; Billing Configuration</h2>
+                <p class="text-sm text-taupe-500 mt-1">Configure Mindoro support contacts, reservation hold windows, and default rent billing rules.</p>
+            </div>
+            <form action="{{ route('admin.settings.update') }}" method="POST" class="space-y-4">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="settings_section" value="platform">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Support Email</label>
+                        <input type="email" name="support_email" value="{{ ($platformSettings['support_email'] ?? 'hello@quickstay.ph') }}" class="qs-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Support Mobile / Hotline</label>
+                        <input type="text" name="support_phone" value="{{ ($platformSettings['support_phone'] ?? '+63 43 288 4500') }}" class="qs-input">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Reservation Hold (Hours)</label>
+                        <input type="number" name="reservation_hold_hours" min="6" max="168" value="{{ ($platformSettings['reservation_hold_hours'] ?? 48) }}" class="qs-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Default Due Day</label>
+                        <input type="number" name="default_due_day" min="1" max="28" value="{{ ($platformSettings['default_due_day'] ?? 5) }}" class="qs-input">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Late Fee Policy (%)</label>
+                        <input type="number" name="late_fee_percent" step="0.5" min="0" max="30" value="{{ ($platformSettings['late_fee_percent'] ?? 5) }}" class="qs-input">
+                    </div>
+                </div>
+                <div class="flex justify-end">
+                    <button type="submit" class="qs-btn-dark px-6 py-2.5 rounded-full text-sm">Save Platform Settings</button>
                 </div>
             </form>
         </div>

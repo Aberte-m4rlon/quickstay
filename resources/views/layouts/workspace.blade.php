@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Workspace — MindoroStay')</title>
+    <title>@yield('title', 'Workspace — QuickStay')</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,15 +20,17 @@
         $authUser = auth()->user();
         $role = $authUser->role ?? 'renter';
         $roleLabel = match($role) {
+            'super_admin' => 'Super Administrator',
             'admin' => 'Platform Admin',
-            'owner' => 'Property Host',
-            default => 'Renter Hub',
+            'owner' => 'Boarding House Owner',
+            default => 'Tenant Portal',
         };
         $profileRoute = match($role) {
-            'admin' => route('admin.profile'),
+            'admin', 'super_admin' => route('admin.profile'),
             'owner' => route('owner.profile.edit'),
             default => route('renter.profile.edit'),
         };
+        $unreadAlerts = $authUser ? $authUser->unreadNotificationsCount() : 0;
     @endphp
 
     <div class="min-h-screen flex">
@@ -51,12 +53,12 @@
                     @endif
                     <div class="min-w-0">
                         <div class="font-bold text-sm text-charcoal-900 truncate">{{ $authUser->name }}</div>
-                        <div class="text-xs text-gold-700 font-semibold">{{ $roleLabel }}</div>
+                        <div class="text-xs text-gold-700 font-semibold truncate">{{ $roleLabel }}</div>
                     </div>
                 </a>
             </div>
 
-            <nav aria-label="Workspace navigation" class="flex-1 p-4 space-y-1.5">
+            <nav aria-label="Workspace navigation" class="flex-1 p-4 space-y-1">
                 @yield('sidebar-links')
             </nav>
 
@@ -79,7 +81,7 @@
                 <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
                     {{-- Mobile Brand Logo on Left (< lg); Desktop Page Title on Left (>= lg) --}}
                     <div class="flex items-center gap-3 min-w-0">
-                        <a href="{{ route('home') }}" class="lg:hidden rounded-xl transition-transform active:scale-95 shrink-0" aria-label="MindoroStay Home">
+                        <a href="{{ route('home') }}" class="lg:hidden rounded-xl transition-transform active:scale-95 shrink-0" aria-label="QuickStay Home">
                             <x-brand-logo size="sm" />
                         </a>
                         <div class="hidden lg:block min-w-0">
@@ -88,13 +90,20 @@
                         </div>
                     </div>
 
-                    {{-- Right Actions: Mobile = Strictly Account Icon + Role CTA only (NO HAMBURGER); Desktop = Topbar actions + Account Dropdown --}}
+                    {{-- Right Actions: Mobile = Strictly Account Icon + Notifications/CTA (NO HAMBURGER); Desktop = Topbar actions + Notification Bell + Dropdown --}}
                     <div class="flex items-center gap-2 sm:gap-3 shrink-0">
                         <div class="hidden sm:flex items-center gap-2">
                             @yield('topbar-actions')
                         </div>
 
-                        {{-- Mobile Quick Account Icon + Sign Out / Primary CTA (Strictly Zero Hamburger) --}}
+                        <a href="{{ route('notifications.index') }}" aria-label="Notifications" class="relative w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
+                            <x-icon name="bell" class="w-4 h-4 text-charcoal-800" />
+                            @if($unreadAlerts > 0)
+                                <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold-500 text-charcoal-900 text-[10px] font-bold flex items-center justify-center">{{ $unreadAlerts }}</span>
+                            @endif
+                        </a>
+
+                        {{-- Mobile Quick Account Icon + Primary CTA (Strictly Zero Hamburger) --}}
                         <a href="{{ $profileRoute }}" aria-label="My Profile" class="lg:hidden w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
                             @if($authUser->avatar_url)
                                 <img src="{{ $authUser->avatar_url }}" alt="{{ $authUser->name }}" class="w-full h-full rounded-full object-cover">
@@ -106,7 +115,7 @@
                         @if($role === 'owner')
                             <a href="{{ route('owner.properties.create') }}" class="lg:hidden qs-shine qs-btn-gold px-3.5 py-2 rounded-full text-xs whitespace-nowrap min-h-[38px] inline-flex items-center gap-1">
                                 <x-icon name="plus" class="w-3.5 h-3.5" />
-                                <span>Add Stay</span>
+                                <span>Add House</span>
                             </a>
                         @else
                             <button type="button" data-open-dialog="logoutConfirmModal" class="lg:hidden px-3 py-2 rounded-full border border-beige-200 bg-white hover:bg-danger-50 text-xs font-semibold text-charcoal-800 hover:text-danger-700 whitespace-nowrap min-h-[38px] inline-flex items-center gap-1.5 transition active:scale-95">
@@ -135,6 +144,10 @@
                                     <x-dropdown-link :href="$profileRoute">
                                         <x-icon name="user" class="w-4 h-4 text-gold-600" />
                                         <span>My Profile</span>
+                                    </x-dropdown-link>
+                                    <x-dropdown-link :href="route('notifications.index')">
+                                        <x-icon name="bell" class="w-4 h-4 text-taupe-500" />
+                                        <span>Notifications @if($unreadAlerts > 0)({{ $unreadAlerts }})@endif</span>
                                     </x-dropdown-link>
                                     <x-dropdown-link :href="route('home')">
                                         <x-icon name="home" class="w-4 h-4 text-taupe-500" />
@@ -201,7 +214,7 @@
                     <x-icon name="log-out" class="w-5 h-5" />
                 </div>
                 <div>
-                    <h1 id="logoutModalTitle" class="text-lg font-bold text-charcoal-900">Sign out of MindoroStay?</h1>
+                    <h1 id="logoutModalTitle" class="text-lg font-bold text-charcoal-900">Sign out of QuickStay?</h1>
                     <p class="text-xs text-taupe-500 mt-0.5">You can sign back in anytime with your email and password.</p>
                 </div>
             </div>

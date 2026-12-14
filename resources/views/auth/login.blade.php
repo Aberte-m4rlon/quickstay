@@ -1,9 +1,9 @@
-<x-guest-layout title="Sign In — MindoroStay">
+<x-guest-layout title="Sign In — QuickStay">
     <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
         {{-- Left Visual Showcase --}}
         <div class="hidden lg:flex lg:col-span-6 bg-charcoal-950 text-ivory-100 p-12 flex-col justify-between relative overflow-hidden">
             <div class="absolute inset-0">
-                <img src="/images/hero-luxury-stay.png" alt="MindoroStay Boarding Residence" class="w-full h-full object-cover opacity-35">
+                <img src="/images/hero-luxury-stay.png" alt="QuickStay Boarding Residence" class="w-full h-full object-cover opacity-35">
                 <div class="absolute inset-0 bg-gradient-to-t from-charcoal-950 via-charcoal-950/75 to-charcoal-950/55"></div>
             </div>
 
@@ -19,7 +19,7 @@
                     <span>Oriental Mindoro Boarding House Platform</span>
                 </div>
                 <h1 class="font-display text-4xl font-extrabold leading-tight text-white">
-                    Welcome back to your <span class="text-gold-400">MindoroStay</span> account.
+                    Welcome back to your <span class="text-gold-400">QuickStay</span> account.
                 </h1>
                 <p class="text-ivory-200/85 text-base leading-relaxed">
                     Sign in to reveal exact boarding house map pins &amp; street directions, inspect full photo galleries, chat landlords, or moderate new host submissions.
@@ -42,7 +42,7 @@
             </div>
 
             <div class="relative z-10 text-xs text-taupe-400">
-                &copy; {{ date('Y') }} MindoroStay &bull; Oriental Mindoro Boarding Houses
+                &copy; {{ date('Y') }} QuickStay &bull; Oriental Mindoro Boarding Houses
             </div>
         </div>
 
@@ -55,7 +55,13 @@
                             Member Access
                         </span>
                         <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-charcoal-900">Sign In</h1>
-                        <p class="text-sm text-taupe-500 mt-1">Enter your credentials or select a quick demo role below.</p>
+                        <p class="text-sm text-taupe-500 mt-1">
+                            @if(!app()->environment('production'))
+                                Enter your credentials or select a local test role below.
+                            @else
+                                Enter your email and password to access your QuickStay account.
+                            @endif
+                        </p>
                     </div>
 
                     @if (session('status'))
@@ -133,30 +139,32 @@
                         </div>
 
                         <button type="submit" class="qs-shine qs-btn-gold w-full min-h-[48px] py-3 px-4 rounded-full text-sm shadow-sm flex items-center justify-center gap-2">
-                            <span>Sign In to MindoroStay</span>
+                            <span>Sign In to QuickStay</span>
                             <x-icon name="arrow-right" class="w-4 h-4" />
                         </button>
                     </form>
 
-                    {{-- Quick Demo Role Switcher --}}
-                    <div class="pt-4 border-t border-beige-100 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-taupe-500">
-                            <span>Quick Demo Accounts</span>
-                            <code class="font-mono text-charcoal-900 bg-cream-100 border border-beige-200 px-2 py-0.5 rounded">pw: secret</code>
+                    @if(!app()->environment('production'))
+                        {{-- Local Dev Role Helper (Hidden in Production) --}}
+                        <div class="pt-4 border-t border-beige-100 space-y-2.5">
+                            <div class="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider text-taupe-500">
+                                <span>Local Test Accounts</span>
+                                <code class="font-mono text-charcoal-900 bg-cream-100 border border-beige-200 px-2 py-0.5 rounded">pw: secret</code>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" data-demo-email="renter@example.com" data-demo-label="Renter Hub ready" class="demo-fill-btn px-3 py-2.5 rounded-xl border border-beige-200 bg-ivory-100 hover:bg-cream-100 text-xs font-semibold text-charcoal-900 transition active:scale-95">
+                                    Renter
+                                </button>
+                                <button type="button" data-demo-email="owner@example.com" data-demo-label="Host Portfolio ready" class="demo-fill-btn px-3 py-2.5 rounded-xl border border-beige-200 bg-ivory-100 hover:bg-cream-100 text-xs font-semibold text-charcoal-900 transition active:scale-95">
+                                    Owner
+                                </button>
+                                <button type="button" data-demo-email="admin@example.com" data-demo-label="Admin Desk ready" class="demo-fill-btn px-3 py-2.5 rounded-xl border border-beige-200 bg-ivory-100 hover:bg-cream-100 text-xs font-semibold text-charcoal-900 transition active:scale-95">
+                                    Admin
+                                </button>
+                            </div>
+                            <p id="demoRoleStatus" class="hidden text-xs font-semibold text-success-700 bg-success-50 border border-success-200 rounded-xl px-3 py-2"></p>
                         </div>
-                        <div class="grid grid-cols-3 gap-2">
-                            <button type="button" data-demo-email="renter@example.com" data-demo-label="Renter Hub ready" class="demo-fill-btn px-3 py-2.5 rounded-xl border border-beige-200 bg-ivory-100 hover:bg-cream-100 text-xs font-semibold text-charcoal-900 transition active:scale-95">
-                                Renter
-                            </button>
-                            <button type="button" data-demo-email="owner@example.com" data-demo-label="Host Portfolio ready" class="demo-fill-btn px-3 py-2.5 rounded-xl border border-beige-200 bg-ivory-100 hover:bg-cream-100 text-xs font-semibold text-charcoal-900 transition active:scale-95">
-                                Owner
-                            </button>
-                            <button type="button" data-demo-email="admin@example.com" data-demo-label="Admin Desk ready" class="demo-fill-btn px-3 py-2.5 rounded-xl border border-beige-200 bg-ivory-100 hover:bg-cream-100 text-xs font-semibold text-charcoal-900 transition active:scale-95">
-                                Admin
-                            </button>
-                        </div>
-                        <p id="demoRoleStatus" class="hidden text-xs font-semibold text-success-700 bg-success-50 border border-success-200 rounded-xl px-3 py-2"></p>
-                    </div>
+                    @endif
 
                     <p class="text-center text-sm text-taupe-500">
                         Don't have an account?
@@ -167,22 +175,24 @@
         </div>
     </div>
 
-    <script>
-        document.querySelectorAll('.demo-fill-btn').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.demo-fill-btn').forEach((b) => b.classList.remove('ring-2', 'ring-gold-500', 'bg-gold-50'));
-                btn.classList.add('ring-2', 'ring-gold-500', 'bg-gold-50');
-                document.getElementById('email').value = btn.getAttribute('data-demo-email');
-                document.getElementById('password').value = 'secret';
-                const statusEl = document.getElementById('demoRoleStatus');
-                if (statusEl) {
-                    statusEl.textContent = `${btn.getAttribute('data-demo-label')} — press Sign In to continue.`;
-                    statusEl.classList.remove('hidden');
-                }
-                if (typeof window.qsToast === 'function') {
-                    window.qsToast(`${btn.textContent.trim()} credentials loaded`);
-                }
+    @if(!app()->environment('production'))
+        <script>
+            document.querySelectorAll('.demo-fill-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.demo-fill-btn').forEach((b) => b.classList.remove('ring-2', 'ring-gold-500', 'bg-gold-50'));
+                    btn.classList.add('ring-2', 'ring-gold-500', 'bg-gold-50');
+                    document.getElementById('email').value = btn.getAttribute('data-demo-email');
+                    document.getElementById('password').value = 'secret';
+                    const statusEl = document.getElementById('demoRoleStatus');
+                    if (statusEl) {
+                        statusEl.textContent = `${btn.getAttribute('data-demo-label')} — press Sign In to continue.`;
+                        statusEl.classList.remove('hidden');
+                    }
+                    if (typeof window.qsToast === 'function') {
+                        window.qsToast(`${btn.textContent.trim()} credentials loaded`);
+                    }
+                });
             });
-        });
-    </script>
+        </script>
+    @endif
 </x-guest-layout>

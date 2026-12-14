@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Admin Overview — MindoroStay')
+@section('title', 'Admin Overview — QuickStay')
 @section('page-title', 'Platform Operations & Moderation')
 
 @section('content')
@@ -54,6 +54,36 @@
                 </span>
             </div>
         </div>
+
+        {{-- Governance & Operations Quick-Nav Strip --}}
+        <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <a href="{{ route('admin.rentals.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+                <x-icon name="clipboard-check" class="w-4 h-4 text-gold-600 shrink-0" />
+                <span class="text-xs font-bold text-charcoal-900 truncate">Rentals</span>
+            </a>
+            <a href="{{ route('admin.payments.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+                <x-icon name="receipt" class="w-4 h-4 text-gold-600 shrink-0" />
+                <span class="text-xs font-bold text-charcoal-900 truncate">Payments</span>
+            </a>
+            <a href="{{ route('admin.complaints.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+                <x-icon name="shield-alert" class="w-4 h-4 text-gold-600 shrink-0" />
+                <span class="text-xs font-bold text-charcoal-900 truncate">Complaints</span>
+            </a>
+            <a href="{{ route('admin.analytics.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+                <x-icon name="bar-chart-3" class="w-4 h-4 text-gold-600 shrink-0" />
+                <span class="text-xs font-bold text-charcoal-900 truncate">Analytics</span>
+            </a>
+            @if(auth()->user()->isSuperAdmin())
+                <a href="{{ route('admin.roles.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+                    <x-icon name="lock" class="w-4 h-4 text-gold-600 shrink-0" />
+                    <span class="text-xs font-bold text-charcoal-900 truncate">Roles &amp; Admins</span>
+                </a>
+                <a href="{{ route('admin.audit_logs') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+                    <x-icon name="layers" class="w-4 h-4 text-gold-600 shrink-0" />
+                    <span class="text-xs font-bold text-charcoal-900 truncate">Audit Logs</span>
+                </a>
+            @endif
+        </section>
 
         {{-- Filter & Search Bar --}}
         <section data-reveal class="qs-card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -143,6 +173,10 @@
                                 </td>
                                 <td data-label="Moderation" class="text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
+                                        <a href="{{ route('stays.show', $property->id) }}" class="px-3 py-1.5 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 text-xs font-semibold">
+                                            Inspect
+                                        </a>
+
                                         @if(!$property->is_verified)
                                             <form action="{{ route('admin.properties.approve', $property->id) }}" method="POST">
                                                 @csrf
@@ -151,6 +185,12 @@
                                                 </button>
                                             </form>
                                         @else
+                                            <form action="{{ route('admin.properties.feature', $property->id) }}" method="POST">
+                                                @csrf
+                                                <button type="submit" class="px-3 py-1.5 rounded-full border text-xs font-semibold transition {{ $property->is_featured ? 'bg-gold-100 border-gold-400 text-charcoal-900' : 'bg-white border-beige-200 text-taupe-600 hover:bg-cream-100' }}">
+                                                    {{ $property->is_featured ? 'Featured' : 'Feature' }}
+                                                </button>
+                                            </form>
                                             <form action="{{ route('admin.properties.reject', $property->id) }}" method="POST">
                                                 @csrf
                                                 <button type="submit" class="px-3 py-1.5 rounded-full border border-beige-200 bg-cream-100 hover:bg-cream-200 text-charcoal-900 text-xs font-semibold">
@@ -164,7 +204,7 @@
                                             data-open-dialog="confirmActionModal"
                                             data-form-action="{{ route('admin.properties.destroy', $property->id) }}"
                                             data-dialog-title="Remove {{ $property->title }}?"
-                                            data-dialog-subtitle="This permanently deletes the listing from Supabase."
+                                            data-dialog-subtitle="This permanently deletes the listing from the database."
                                             class="px-3 py-1.5 rounded-full bg-danger-50 hover:bg-danger-100 border border-danger-200 text-danger-700 text-xs font-semibold"
                                         >
                                             Delete

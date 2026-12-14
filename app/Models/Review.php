@@ -9,7 +9,16 @@ class Review extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['property_id', 'user_id', 'rating', 'comment'];
+    protected $fillable = [
+        'property_id',
+        'user_id',
+        'contract_id',
+        'rating',
+        'comment',
+        'status',
+        'moderation_notes',
+        'moderated_by',
+    ];
 
     public function property()
     {
@@ -19,5 +28,15 @@ class Review extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function moderator()
+    {
+        return $this->belongsTo(User::class, 'moderated_by');
+    }
+
+    public function contract()
+    {
+        return $this->belongsTo(RentalContract::class, 'contract_id');
     }
 }

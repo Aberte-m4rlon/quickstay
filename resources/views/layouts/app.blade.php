@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', config('app.name', 'MindoroStay') . ' — Oriental Mindoro Boarding Houses')</title>
+    <title>@yield('title', config('app.name', 'QuickStay') . ' — Mindoro Boarding House Platform')</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,27 +30,37 @@
                     <x-icon name="home" class="w-4 h-4 text-gold-600" />
                     <span>Home</span>
                 </a>
-                <a href="{{ route('home') }}#mindoro-map" class="qs-nav-pill">
-                    <x-icon name="map" class="w-4 h-4 text-taupe-500" />
-                    <span>Map</span>
-                </a>
-                <a href="{{ route('home') }}#listings" class="qs-nav-pill">
-                    <x-icon name="layout-grid" class="w-4 h-4 text-taupe-500" />
+                <a href="{{ route('boarding-houses.index') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('boarding-houses.*') || request()->routeIs('search') ? 'true' : 'false' }}">
+                    <x-icon name="building-2" class="w-4 h-4 text-taupe-500" />
                     <span>Boarding Houses</span>
                 </a>
-                <a href="{{ route('home') }}#about" class="qs-nav-pill">
+                <a href="{{ route('about') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('about') ? 'true' : 'false' }}">
                     <x-icon name="info" class="w-4 h-4 text-taupe-500" />
                     <span>About</span>
                 </a>
-                <a href="{{ route('home') }}#faq" class="qs-nav-pill">
+                <a href="{{ route('faq') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('faq') ? 'true' : 'false' }}">
                     <x-icon name="help-circle" class="w-4 h-4 text-taupe-500" />
                     <span>FAQ</span>
+                </a>
+                <a href="{{ route('contact') }}" class="qs-nav-pill" data-active="{{ request()->routeIs('contact') ? 'true' : 'false' }}">
+                    <x-icon name="mail" class="w-4 h-4 text-taupe-500" />
+                    <span>Contact</span>
                 </a>
             </nav>
 
             {{-- Desktop Header Actions (>= md) --}}
             <div class="hidden md:flex items-center gap-2.5 shrink-0">
                 @auth
+                    @php
+                        $unreadAlerts = auth()->user()->unreadNotificationsCount();
+                    @endphp
+                    <a href="{{ route('notifications.index') }}" aria-label="Notifications" class="relative w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition">
+                        <x-icon name="bell" class="w-4 h-4 text-charcoal-800" />
+                        @if($unreadAlerts > 0)
+                            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold-500 text-charcoal-900 text-[10px] font-bold flex items-center justify-center">{{ $unreadAlerts }}</span>
+                        @endif
+                    </a>
+
                     <x-dropdown align="right" width="56">
                         <x-slot name="trigger">
                             <button type="button" class="inline-flex items-center gap-2.5 pl-2 pr-3 py-1.5 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-sm font-semibold text-charcoal-900 shadow-sm transition">
@@ -67,12 +77,16 @@
                         </x-slot>
                         <x-slot name="content">
                             <div class="px-4 py-2.5 border-b border-beige-100">
-                                <div class="text-xs font-bold uppercase tracking-wider text-gold-700">{{ ucfirst(auth()->user()->role ?? 'member') }}</div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-gold-700">{{ auth()->user()->roleDisplayLabel() }}</div>
                                 <div class="text-xs text-taupe-500 truncate">{{ auth()->user()->email }}</div>
                             </div>
-                            <x-dropdown-link :href="route('dashboard')">
+                            <x-dropdown-link :href="auth()->user()->isTenant() ? route('tenant.dashboard') : route('dashboard')">
                                 <x-icon name="layout-dashboard" class="w-4 h-4 text-gold-600" />
-                                <span>My Dashboard</span>
+                                <span>My Portal</span>
+                            </x-dropdown-link>
+                            <x-dropdown-link :href="route('notifications.index')">
+                                <x-icon name="bell" class="w-4 h-4 text-taupe-500" />
+                                <span>Notifications</span>
                             </x-dropdown-link>
                             <x-dropdown-link :href="route('profile.edit')">
                                 <x-icon name="user" class="w-4 h-4 text-taupe-500" />
@@ -89,8 +103,8 @@
                         </x-slot>
                     </x-dropdown>
 
-                    <a href="{{ route('dashboard') }}" class="qs-shine qs-btn-gold inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm shadow-sm min-h-[40px] whitespace-nowrap">
-                        <span>Dashboard</span>
+                    <a href="{{ auth()->user()->isTenant() ? route('tenant.dashboard') : route('dashboard') }}" class="qs-shine qs-btn-gold inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm shadow-sm min-h-[40px] whitespace-nowrap">
+                        <span>Portal</span>
                         <x-icon name="arrow-right" class="w-4 h-4" />
                     </a>
                 @else
@@ -115,8 +129,8 @@
                             <x-icon name="user" class="w-4 h-4 text-charcoal-800" />
                         @endif
                     </a>
-                    <a href="{{ route('dashboard') }}" class="qs-shine qs-btn-gold px-3.5 py-2 rounded-full text-xs whitespace-nowrap min-h-[38px] inline-flex items-center gap-1">
-                        <span>Dashboard</span>
+                    <a href="{{ auth()->user()->isTenant() ? route('tenant.dashboard') : route('dashboard') }}" class="qs-shine qs-btn-gold px-3.5 py-2 rounded-full text-xs whitespace-nowrap min-h-[38px] inline-flex items-center gap-1">
+                        <span>Portal</span>
                     </a>
                 @else
                     <a href="{{ route('login') }}" aria-label="Sign In" class="w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95">
@@ -167,37 +181,37 @@
                 <x-icon name="home" class="w-5 h-5" />
                 <span>Home</span>
             </a>
+            <a href="{{ route('boarding-houses.index') }}" class="qs-dock-item" data-active="{{ request()->routeIs('boarding-houses.*') || request()->routeIs('search') ? 'true' : 'false' }}">
+                <x-icon name="search" class="w-5 h-5" />
+                <span>Search</span>
+            </a>
             <a href="{{ route('home') }}#mindoro-map" class="qs-dock-item" data-active="false">
                 <x-icon name="map" class="w-5 h-5" />
                 <span>Map</span>
             </a>
-            <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') . '#listings' }}" class="qs-dock-item" data-active="false">
-                <x-icon name="search" class="w-5 h-5" />
-                <span>Browse</span>
-            </a>
-            @if(auth()->check() && auth()->user()->role === 'renter')
-                <a href="{{ route('renter.dashboard', ['saved' => 1]) }}" class="qs-dock-item" data-active="false">
+            @if(auth()->check() && auth()->user()->isTenant())
+                <a href="{{ route('tenant.saved') }}" class="qs-dock-item" data-active="false">
                     <x-icon name="heart" class="w-5 h-5" />
-                    <span>Favorites</span>
+                    <span>Saved</span>
                 </a>
-                <a href="{{ route('renter.profile.edit') }}" class="qs-dock-item" data-active="false">
+                <a href="{{ route('tenant.dashboard') }}" class="qs-dock-item" data-active="false">
                     <x-icon name="user" class="w-5 h-5" />
-                    <span>Account</span>
+                    <span>Portal</span>
                 </a>
             @elseif(auth()->check())
+                <a href="{{ route('notifications.index') }}" class="qs-dock-item" data-active="false">
+                    <x-icon name="bell" class="w-5 h-5" />
+                    <span>Alerts</span>
+                </a>
                 <a href="{{ route('dashboard') }}" class="qs-dock-item" data-active="false">
                     <x-icon name="layout-dashboard" class="w-5 h-5" />
-                    <span>Hub</span>
-                </a>
-                <a href="{{ route('profile.edit') }}" class="qs-dock-item" data-active="false">
-                    <x-icon name="user" class="w-5 h-5" />
-                    <span>Account</span>
+                    <span>Portal</span>
                 </a>
             @else
                 <button type="button"
                     data-open-dialog="guestAuthModal"
                     data-dialog-title="Sign in to save favorites"
-                    data-dialog-subtitle="Create a free MindoroStay account to bookmark boarding houses, compare rates, and chat with verified hosts."
+                    data-dialog-subtitle="Create a free QuickStay account to bookmark boarding houses, apply for bedspaces, and chat with verified owners."
                     class="qs-dock-item" data-active="false">
                     <x-icon name="heart" class="w-5 h-5" />
                     <span>Favorites</span>
@@ -217,30 +231,30 @@
                     <x-brand-logo :dark="true" />
                 </a>
                 <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-ivory-200/80">
-                    <a href="{{ route('home') }}#mindoro-map" class="hover:text-gold-400 transition">Map</a>
-                    <a href="{{ route('home') }}#about" class="hover:text-gold-400 transition">About</a>
-                    <a href="{{ route('home') }}#faq" class="hover:text-gold-400 transition">FAQ</a>
-                    <button type="button" data-open-dialog="termsModal" class="hover:text-gold-400 transition">Terms of Service</button>
-                    <button type="button" data-open-dialog="privacyModal" class="hover:text-gold-400 transition">Privacy Policy</button>
-                    <a href="{{ route('home') }}#contact" class="hover:text-gold-400 transition">Contact Us</a>
+                    <a href="{{ route('boarding-houses.index') }}" class="hover:text-gold-400 transition">Browse Houses</a>
+                    <a href="{{ route('about') }}" class="hover:text-gold-400 transition">About</a>
+                    <a href="{{ route('faq') }}" class="hover:text-gold-400 transition">FAQ</a>
+                    <a href="{{ route('contact') }}" class="hover:text-gold-400 transition">Contact</a>
+                    <a href="{{ route('terms') }}" class="hover:text-gold-400 transition">Terms</a>
+                    <a href="{{ route('privacy') }}" class="hover:text-gold-400 transition">Privacy</a>
                 </nav>
             </div>
 
             <div class="flex flex-wrap items-center justify-between w-full lg:w-auto lg:pr-16 gap-4 text-xs text-taupe-400">
                 <div class="flex items-center gap-2">
-                    <a href="{{ route('home') }}#contact" aria-label="Contact MindoroStay by email" class="w-8 h-8 rounded-full bg-charcoal-800 hover:bg-charcoal-700 text-ivory-100 flex items-center justify-center transition">
+                    <a href="{{ route('contact') }}" aria-label="Contact QuickStay" class="w-8 h-8 rounded-full bg-charcoal-800 hover:bg-charcoal-700 text-ivory-100 flex items-center justify-center transition">
                         <x-icon name="mail" class="w-4 h-4 text-gold-400" />
                     </a>
-                    <a href="{{ route('home') }}#mindoro-map" aria-label="Explore Oriental Mindoro map" class="w-8 h-8 rounded-full bg-charcoal-800 hover:bg-charcoal-700 text-ivory-100 flex items-center justify-center transition">
+                    <a href="{{ route('home') }}#mindoro-map" aria-label="Explore Mindoro boarding map" class="w-8 h-8 rounded-full bg-charcoal-800 hover:bg-charcoal-700 text-ivory-100 flex items-center justify-center transition">
                         <x-icon name="map-pin" class="w-4 h-4 text-gold-400" />
                     </a>
                 </div>
-                <span class="font-medium text-ivory-200">Oriental Mindoro Boarding Finder &copy; {{ date('Y') }}</span>
+                <span class="font-medium text-ivory-200">QuickStay Mindoro &bull; Oriental &amp; Occidental Mindoro &copy; {{ date('Y') }}</span>
             </div>
         </div>
     </footer>
 
-    {{-- Terms of Service Dialog --}}
+    {{-- Quick Policy Reference Dialogs (also backed by dedicated /terms & /privacy routes) --}}
     <dialog id="termsModal" class="qs-dialog" closedby="any" aria-labelledby="termsModalTitle">
         <div class="p-6 sm:p-7 space-y-4">
             <div class="flex items-start justify-between gap-3">
@@ -255,9 +269,9 @@
                 </button>
             </div>
             <div class="text-sm text-taupe-600 space-y-3 leading-relaxed max-h-[55vh] overflow-y-auto pr-1">
-                <p>MindoroStay connects verified boarding house hosts with students and working boarders seeking safe accommodations across Oriental Mindoro municipalities from Puerto Galera and Calapan City to Victoria, Pinamalayan, and Roxas.</p>
-                <p>Boarding house hosts commit to providing truthful monthly rates, bedspace/room capacity counts, availability statuses, and valid government identification prior to marketplace approval.</p>
-                <p>Boarders receive direct messaging and viewing inquiry access free of platform surcharge. Final lease terms and deposits are agreed directly between verified hosts and boarders.</p>
+                <p>QuickStay connects verified boarding house owners with students, reviewees, and working tenants across Oriental Mindoro and Occidental Mindoro municipalities.</p>
+                <p>Boarding house owners commit to providing truthful monthly room/bedspace pricing, capacity counts, availability statuses, house rules, and valid government identification prior to publication.</p>
+                <p><a href="{{ route('terms') }}" class="text-gold-700 font-semibold underline">Read full Terms of Service page</a></p>
             </div>
             <div class="flex justify-end pt-2 border-t border-beige-100">
                 <button type="button" data-close-dialog class="qs-btn-dark px-5 py-2.5 rounded-xl text-sm min-h-[42px]">Close</button>
@@ -265,7 +279,6 @@
         </div>
     </dialog>
 
-    {{-- Privacy Policy Dialog --}}
     <dialog id="privacyModal" class="qs-dialog" closedby="any" aria-labelledby="privacyModalTitle">
         <div class="p-6 sm:p-7 space-y-4">
             <div class="flex items-start justify-between gap-3">
@@ -280,9 +293,8 @@
                 </button>
             </div>
             <div class="text-sm text-taupe-600 space-y-3 leading-relaxed max-h-[55vh] overflow-y-auto pr-1">
-                <p>Exact boarding house street addresses, full photo galleries, co-boarder profiles, and exact property pins remain masked behind an approximate barangay circle for unauthenticated visitors to safeguard current boarders.</p>
-                <p>Host government ID uploads are stored securely and reviewed exclusively by authorized MindoroStay administrators for account verification.</p>
-                <p>You may update or clear optional profile fields anytime from your account profile settings.</p>
+                <p>Exact boarding house street addresses, resident records, contracts, and owner government IDs are protected by role-scoped permissions and masked for public visitors.</p>
+                <p><a href="{{ route('privacy') }}" class="text-gold-700 font-semibold underline">Read full Privacy Policy page</a></p>
             </div>
             <div class="flex justify-end pt-2 border-t border-beige-100">
                 <button type="button" data-close-dialog class="qs-btn-dark px-5 py-2.5 rounded-xl text-sm min-h-[42px]">Close</button>

@@ -5,7 +5,7 @@
 ])
 
 @php
-    $municipalities = config('oriental_mindoro.municipalities', []);
+    $municipalities = \App\Support\Mindoro::municipalities();
     $latVal = old('latitude', $latitude ?: 13.4149);
     $lngVal = old('longitude', $longitude ?: 121.1788);
 @endphp
@@ -15,13 +15,19 @@
         <div>
             <div class="text-sm font-bold text-charcoal-900 flex items-center gap-1.5">
                 <x-icon name="map-pin" class="w-4 h-4 text-gold-600" />
-                <span>Pin Exact Location in Oriental Mindoro</span>
+                <span>Pin Exact Location in Mindoro</span>
             </div>
-            <p class="text-xs text-taupe-500 mt-0.5">Select your municipality above or click/drag the pin directly onto your boarding house street.</p>
+            <p class="text-xs text-taupe-500 mt-0.5">Select your Oriental or Occidental Mindoro municipality above or click/drag the pin directly onto your boarding house street.</p>
         </div>
-        <span data-coords-readout class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-white border border-beige-200 text-charcoal-900 shrink-0">
-            {{ number_format((float) $latVal, 6) }}, {{ number_format((float) $lngVal, 6) }}
-        </span>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" data-picker-geolocate class="qs-btn-cream px-3 py-1 rounded-full text-xs inline-flex items-center gap-1.5">
+                <x-icon name="locate-fixed" class="w-3.5 h-3.5 text-gold-600" />
+                <span>Use My GPS</span>
+            </button>
+            <span data-coords-readout class="font-mono text-xs font-semibold px-3 py-1 rounded-full bg-white border border-beige-200 text-charcoal-900 shrink-0">
+                {{ number_format((float) $latVal, 6) }}, {{ number_format((float) $lngVal, 6) }}
+            </span>
+        </div>
     </div>
 
     <div class="qs-map-shell h-64 sm:h-72">
@@ -31,7 +37,7 @@
             data-lat-input="latitude"
             data-lng-input="longitude"
             role="region"
-            aria-label="Pin picker map for Oriental Mindoro boarding house location"
+            aria-label="Pin picker map for Mindoro boarding house location"
             class="qs-map-canvas"
         ></div>
     </div>

@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Declarative modal triggers (supports delete/confirm/inquiry/lightbox/legal dialogs)
+    // Declarative modal triggers (supports delete/confirm/inquiry/lightbox/ID/legal dialogs)
     document.querySelectorAll('[data-open-dialog]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
             const targetId = trigger.getAttribute('data-open-dialog');
@@ -90,6 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const title = trigger.getAttribute('data-dialog-title');
             const subtitle = trigger.getAttribute('data-dialog-subtitle');
             const imageSrc = trigger.getAttribute('data-dialog-image');
+            const idDocUrl = trigger.getAttribute('data-id-doc-url');
 
             if (action) {
                 const form = dialog.querySelector('form');
@@ -106,6 +107,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (imageSrc) {
                 const imgEl = dialog.querySelector('[data-dialog-image-target]');
                 if (imgEl) imgEl.setAttribute('src', imageSrc);
+            }
+            if (idDocUrl) {
+                const frame = dialog.querySelector('#idDocPreviewFrame');
+                const openTab = dialog.querySelector('#idDocOpenTab');
+                if (frame) frame.setAttribute('src', idDocUrl);
+                if (openTab) openTab.setAttribute('href', idDocUrl);
             }
 
             if (typeof dialog.showModal === 'function') {
@@ -536,61 +543,19 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 12. Saved / Favorite Stays Interactive Toggle (Members)
-    const FAV_KEY = 'qs_saved_stays_v1';
-    const readFavs = () => {
-        try {
-            const parsed = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-            return Array.isArray(parsed) ? parsed.map(String) : [];
-        } catch {
-            return [];
-        }
-    };
-    const writeFavs = (ids) => {
-        try {
-            localStorage.setItem(FAV_KEY, JSON.stringify(ids));
-        } catch {
-            // Ignore private browsing quota errors
-        }
-    };
-
-    const syncFavoriteButtons = () => {
-        const favs = new Set(readFavs());
-        document.querySelectorAll('[data-favorite-btn]').forEach((btn) => {
-            const id = String(btn.getAttribute('data-favorite-btn') || '');
-            const active = favs.has(id);
-            btn.setAttribute('data-favorited', active ? 'true' : 'false');
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-        document.querySelectorAll('[data-saved-count]').forEach((badge) => {
-            badge.textContent = String(favs.size);
-        });
-    };
-    syncFavoriteButtons();
-
-    document.querySelectorAll('[data-favorite-btn]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-            const id = String(btn.getAttribute('data-favorite-btn') || '');
-            const title = btn.getAttribute('data-stay-title') || 'stay';
-            if (!id) return;
-            const favs = readFavs();
-            const idx = favs.indexOf(id);
-            if (idx >= 0) {
-                favs.splice(idx, 1);
-                writeFavs(favs);
-                syncFavoriteButtons();
-                showToast('Removed from favorites');
-            } else {
-                favs.push(id);
-                writeFavs(favs);
-                syncFavoriteButtons();
-                showToast(`Saved ${title} to favorites`);
-            }
-        });
-    });
-
-    // Renter Dashboard Saved Filter Chip ([data-saved-filter]) + URL ?saved=1 auto-activation
+    // 12. Database-Backed Saved / Favorite Stays Toggle (Members)
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
     const savedFilterBtn = document.querySelector('[data-saved-filter]');
+
+    const getSavedIdsSet = () => {
+        const set = new Set();
+        document.querySelectorAll('[data-favorite-btn][data-favorited="true"]').forEach((btn) => {
+            const id = String(btn.getAttribute('data-favorite-btn') || '');
+            if (id) set.add(id);
+        });
+        return set;
+    };
+
     const applySavedFilter = (activate, silent = false) => {
         if (!savedFilterBtn) return;
         savedFilterBtn.setAttribute('aria-pressed', activate ? 'true' : 'false');
@@ -600,7 +565,7 @@ document.addEventListener('DOMContentLoaded', () => {
         savedFilterBtn.classList.toggle('bg-white', !activate);
         savedFilterBtn.classList.toggle('text-charcoal-900', !activate);
 
-        const favs = new Set(readFavs());
+        const favs = getSavedIdsSet();
         const items = document.querySelectorAll('[data-renter-property-item]');
         let visibleCount = 0;
         items.forEach((el) => {
@@ -621,12 +586,58 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    document.querySelectorAll('[data-favorite-btn]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const id = String(btn.getAttribute('data-favorite-btn') || '');
+            const url = btn.getAttribute('data-favorite-url');
+            if (!id || !url || btn.dataset.busy === 'true') return;
+
+            btn.dataset.busy = 'true';
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+                if (!res.ok) throw new Error('Favorite request failed');
+                const data = await res.json();
+                const isFav = Boolean(data.favorited);
+
+                document.querySelectorAll(`[data-favorite-btn="${id}"]`).forEach((matchBtn) => {
+                    matchBtn.setAttribute('data-favorited', isFav ? 'true' : 'false');
+                    matchBtn.setAttribute('aria-pressed', isFav ? 'true' : 'false');
+                });
+                if (typeof data.count === 'number') {
+                    document.querySelectorAll('[data-saved-count]').forEach((badge) => {
+                        badge.textContent = String(data.count);
+                    });
+                }
+                if (savedFilterBtn?.getAttribute('aria-pressed') === 'true') {
+                    applySavedFilter(true, true);
+                }
+                showToast(data.message || (isFav ? 'Saved to favorites' : 'Removed from favorites'));
+            } catch {
+                showToast('Unable to update favorite right now.');
+            } finally {
+                delete btn.dataset.busy;
+            }
+        });
+    });
+
+    // Renter Dashboard Saved Filter Chip ([data-saved-filter]) + URL ?saved=1 auto-activation
     if (savedFilterBtn) {
+        const params = new URLSearchParams(window.location.search);
         savedFilterBtn.addEventListener('click', () => {
             const isOnlySaved = savedFilterBtn.getAttribute('aria-pressed') === 'true';
+            if (isOnlySaved && params.get('saved') === '1') {
+                window.location.href = window.location.pathname;
+                return;
+            }
             applySavedFilter(!isOnlySaved, false);
         });
-        const params = new URLSearchParams(window.location.search);
         if (params.get('saved') === '1') {
             applySavedFilter(true, true);
             document.getElementById('renterDirectorySection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -739,6 +750,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 18. Form Submit Loading Feedback (non-destructive, prevents double-click)
     document.querySelectorAll('form[method="POST"], form[method="post"]').forEach((form) => {
+        if (form.hasAttribute('data-chat-form')) return;
         form.addEventListener('submit', () => {
             const btn = form.querySelector('button[type="submit"]:not([data-no-loading])');
             if (!btn || btn.dataset.submitted === 'true') return;
@@ -749,6 +761,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 19. Interactive Oriental Mindoro Leaflet Maps (Explore / Detail / Owner Pin Picker)
     initMindoroMaps(prefersMotion);
+
+    // 20. Live Chat Feed Polling & Progressive AJAX Compose
+    initLiveChat(csrfToken, showToast);
 });
 
 function createMapTileLayer() {
@@ -879,7 +894,7 @@ function initMindoroMaps(prefersMotion) {
                     selectImg.alt = item.title || 'Boarding House';
                 }
                 if (selectTitle) selectTitle.textContent = item.title || 'Boarding House';
-                if (selectLoc) selectLoc.textContent = item.location_label || item.city || 'Oriental Mindoro';
+                if (selectLoc) selectLoc.textContent = item.location_label || item.city || 'Mindoro';
                 if (selectPrice) selectPrice.textContent = `₱${Number(item.price || 0).toLocaleString()}/mo`;
                 if (selectType) selectType.textContent = item.type || 'Boarding House';
                 if (selectLink) selectLink.href = item.url || '#';
@@ -989,6 +1004,43 @@ function initMindoroMaps(prefersMotion) {
                 });
                 map.closePopup();
                 fitAllMarkers();
+            });
+
+            wrap?.querySelector('[data-map-geolocate]')?.addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    window.qsToast?.('GPS geolocation is not supported on this browser.');
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const uLat = pos.coords.latitude;
+                        const uLng = pos.coords.longitude;
+                        if (markers.length === 0) {
+                            map.setView([uLat, uLng], 13, { animate: prefersMotion });
+                            return;
+                        }
+                        let closest = markers[0];
+                        let bestDist = Infinity;
+                        markers.forEach((entry) => {
+                            const mPos = entry.marker.getLatLng();
+                            const dist = map.distance([uLat, uLng], [mPos.lat, mPos.lng]);
+                            if (dist < bestDist) {
+                                bestDist = dist;
+                                closest = entry;
+                            }
+                        });
+                        const cPos = closest.marker.getLatLng();
+                        map.setView([cPos.lat, cPos.lng], 14, { animate: prefersMotion });
+                        closest.marker.openPopup();
+                        updateSelectedBanner(closest.item);
+                        const km = (bestDist / 1000).toFixed(1);
+                        window.qsToast?.(`Nearest boarding house: ${closest.item.title} (${km} km away)`);
+                    },
+                    () => {
+                        window.qsToast?.('Allow location access to locate boarding houses near you.');
+                    },
+                    { enableHighAccuracy: true, timeout: 7000 }
+                );
             });
 
             if ('ResizeObserver' in window) {
@@ -1139,9 +1191,130 @@ function initMindoroMaps(prefersMotion) {
                 }
             });
 
+            wrap?.querySelector('[data-picker-geolocate]')?.addEventListener('click', () => {
+                if (!navigator.geolocation) {
+                    window.qsToast?.('GPS geolocation is not supported on this browser.');
+                    return;
+                }
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => {
+                        const latLng = [pos.coords.latitude, pos.coords.longitude];
+                        marker.setLatLng(latLng);
+                        map.setView(latLng, 16, { animate: prefersMotion });
+                        syncInputs(pos.coords.latitude, pos.coords.longitude);
+                        window.qsToast?.('Moved pin to your current GPS location.');
+                    },
+                    () => {
+                        window.qsToast?.('Unable to access GPS. Allow browser location permission.');
+                    },
+                    { enableHighAccuracy: true, timeout: 7000 }
+                );
+            });
+
             if ('ResizeObserver' in window) {
                 new ResizeObserver(() => map.invalidateSize()).observe(canvas);
             }
         }
+    });
+}
+
+function initLiveChat(csrfToken, showToast) {
+    document.querySelectorAll('[data-live-chat]').forEach((chatHost) => {
+        const stream = chatHost.querySelector('[data-chat-stream]');
+        const form = chatHost.querySelector('[data-chat-form]');
+        const feedUrl = chatHost.getAttribute('data-feed-url');
+        const partnerName = chatHost.getAttribute('data-partner-name') || 'Partner';
+        if (!stream || !form || !feedUrl) return;
+
+        let lastId = Number(chatHost.getAttribute('data-last-message-id') || 0);
+
+        const appendMessage = (msg) => {
+            if (!msg || !msg.id || stream.querySelector(`[data-message-id="${msg.id}"]`)) {
+                return;
+            }
+            stream.querySelector('[data-chat-empty]')?.remove();
+
+            const row = document.createElement('div');
+            row.className = msg.is_mine ? 'flex justify-end' : 'flex justify-start';
+            row.setAttribute('data-message-id', String(msg.id));
+
+            const inner = document.createElement('div');
+            inner.className = msg.is_mine ? 'max-w-[78%] space-y-1 text-right' : 'max-w-[78%] space-y-1';
+
+            const bubble = document.createElement('div');
+            bubble.className = msg.is_mine
+                ? 'inline-block px-4 py-2.5 rounded-2xl rounded-br-sm bg-charcoal-900 text-ivory-100 text-sm shadow-sm text-left'
+                : 'inline-block px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-beige-200 text-charcoal-900 text-sm shadow-sm';
+            bubble.textContent = msg.content || '';
+
+            const meta = document.createElement('div');
+            meta.className = 'text-[11px] text-taupe-500';
+            meta.textContent = msg.is_mine ? (msg.time || 'Just now') : `${partnerName} • ${msg.time || 'Just now'}`;
+
+            inner.appendChild(bubble);
+            inner.appendChild(meta);
+            row.appendChild(inner);
+            stream.appendChild(row);
+
+            lastId = Math.max(lastId, Number(msg.id));
+            stream.scrollTop = stream.scrollHeight;
+        };
+
+        form.addEventListener('submit', async (event) => {
+            const input = form.querySelector('input[name="content"], textarea[name="content"]');
+            const submitBtn = form.querySelector('button[type="submit"]');
+            if (!input || !input.value.trim()) return;
+
+            event.preventDefault();
+            if (form.dataset.sending === 'true') return;
+            form.dataset.sending = 'true';
+            submitBtn?.classList.add('opacity-75');
+
+            try {
+                const body = new FormData(form);
+                const res = await fetch(form.getAttribute('action') || window.location.href, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body,
+                });
+                if (!res.ok) throw new Error('Failed to send message');
+                const data = await res.json();
+                if (data.message) {
+                    appendMessage(data.message);
+                }
+                input.value = '';
+                input.focus();
+            } catch {
+                showToast?.('Could not send message. Retrying cleanly...');
+                form.submit();
+            } finally {
+                delete form.dataset.sending;
+                submitBtn?.classList.remove('opacity-75');
+            }
+        });
+
+        setInterval(async () => {
+            if (document.visibilityState !== 'visible') return;
+            try {
+                const sep = feedUrl.includes('?') ? '&' : '?';
+                const res = await fetch(`${feedUrl}${sep}after_id=${encodeURIComponent(lastId)}`, {
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (Array.isArray(data.messages)) {
+                    data.messages.forEach(appendMessage);
+                }
+            } catch {
+                // Ignore transient offline intervals
+            }
+        }, 5000);
     });
 }

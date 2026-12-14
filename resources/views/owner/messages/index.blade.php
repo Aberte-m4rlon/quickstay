@@ -1,6 +1,6 @@
 @extends('layouts.owner')
 
-@section('title', 'Owner Messages — MindoroStay')
+@section('title', 'Owner Messages — QuickStay')
 @section('page-title', 'Renter Inbox')
 
 @section('content')
@@ -49,7 +49,16 @@
                 </aside>
 
                 {{-- Right Active Chat Window --}}
-                <section class="lg:col-span-8 qs-card overflow-hidden">
+                @php
+                    $lastOwnerMsgId = $activeThread ? ($activeThread['messages']->last()?->id ?? 0) : 0;
+                @endphp
+                <section class="lg:col-span-8 qs-card overflow-hidden"
+                    @if($activeThread)
+                        data-live-chat
+                        data-feed-url="{{ route('owner.messages.feed', ['user' => $activeThread['partner_id']]) }}"
+                        data-last-message-id="{{ $lastOwnerMsgId }}"
+                        data-partner-name="{{ $activeThread['partner']->name }}"
+                    @endif>
                     @if($activeThread)
                         <div class="p-4 sm:p-5 bg-charcoal-900 text-ivory-100 flex items-center justify-between gap-4">
                             <div class="flex items-center gap-3 min-w-0">
@@ -70,10 +79,10 @@
                             @endif
                         </div>
 
-                        <div id="ownerChatStream" class="p-4 sm:p-5 space-y-4 max-h-[48vh] overflow-y-auto bg-ivory-100">
-                            @foreach($activeThread['messages'] as $msg)
+                        <div id="ownerChatStream" data-chat-stream class="p-4 sm:p-5 space-y-4 max-h-[48vh] overflow-y-auto bg-ivory-100">
+                            @forelse($activeThread['messages'] as $msg)
                                 @if($msg->user_id === $ownerId)
-                                    <div class="flex justify-end">
+                                    <div class="flex justify-end" data-message-id="{{ $msg->id }}">
                                         <div class="max-w-[78%] space-y-1 text-right">
                                             <div class="inline-block px-4 py-2.5 rounded-2xl rounded-br-sm bg-charcoal-900 text-ivory-100 text-sm shadow-sm text-left">
                                                 {{ $msg->content }}
@@ -82,7 +91,7 @@
                                         </div>
                                     </div>
                                 @else
-                                    <div class="flex justify-start">
+                                    <div class="flex justify-start" data-message-id="{{ $msg->id }}">
                                         <div class="max-w-[78%] space-y-1">
                                             <div class="inline-block px-4 py-2.5 rounded-2xl rounded-bl-sm bg-white border border-beige-200 text-charcoal-900 text-sm shadow-sm">
                                                 {{ $msg->content }}
@@ -91,7 +100,11 @@
                                         </div>
                                     </div>
                                 @endif
-                            @endforeach
+                            @empty
+                                <div data-chat-empty class="text-center py-8 text-sm text-taupe-500">
+                                    Start the conversation with {{ $activeThread['partner']->name }}.
+                                </div>
+                            @endforelse
                         </div>
 
                         {{-- Owner Quick Reply Prompts --}}
@@ -110,7 +123,7 @@
                             </button>
                         </div>
 
-                        <form method="POST" action="{{ route('owner.messages.send') }}" class="p-3 sm:p-4 bg-white border-t border-beige-200 flex items-center gap-2.5 sm:gap-3">
+                        <form method="POST" action="{{ route('owner.messages.send') }}" data-chat-form class="p-3 sm:p-4 bg-white border-t border-beige-200 flex items-center gap-2.5 sm:gap-3">
                             @csrf
                             <input type="hidden" name="receiver_id" value="{{ $activeThread['partner_id'] }}">
                             @if($activeThread['property'])

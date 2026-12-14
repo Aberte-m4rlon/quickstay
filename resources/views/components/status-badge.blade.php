@@ -42,9 +42,164 @@
             'classes' => 'bg-success-50 text-success-700 border-success-200',
             'dot' => 'bg-success-600',
         ],
+        'approved' => [
+            'label' => 'Visit Approved',
+            'classes' => 'bg-success-50 text-success-700 border-success-200',
+            'icon' => 'check-circle-2',
+        ],
+        'declined' => [
+            'label' => 'Declined',
+            'classes' => 'bg-danger-50 text-danger-700 border-danger-200',
+            'dot' => 'bg-danger-600',
+        ],
+        'cancelled' => [
+            'label' => 'Cancelled',
+            'classes' => 'bg-cream-100 text-taupe-500 border-beige-200',
+            'dot' => 'bg-taupe-400',
+        ],
+        'featured' => [
+            'label' => 'Featured',
+            'classes' => 'bg-gold-50 text-gold-700 border-gold-300',
+            'icon' => 'star',
+        ],
+        'occupied' => [
+            'label' => 'Occupied',
+            'classes' => 'bg-charcoal-900 text-ivory-100 border-charcoal-800',
+            'dot' => 'bg-gold-400',
+        ],
+        'reserved' => [
+            'label' => 'Reserved',
+            'classes' => 'bg-gold-100 text-charcoal-900 border-gold-300',
+            'dot' => 'bg-gold-600',
+        ],
+        'maintenance' => [
+            'label' => 'Maintenance',
+            'classes' => 'bg-cream-200 text-charcoal-800 border-beige-300',
+            'dot' => 'bg-taupe-600',
+        ],
+        'draft' => [
+            'label' => 'Draft',
+            'classes' => 'bg-cream-100 text-taupe-600 border-beige-200',
+            'dot' => 'bg-taupe-400',
+        ],
+        'pending_verification' => [
+            'label' => 'Pending Verification',
+            'classes' => 'bg-gold-50 text-gold-700 border-gold-200',
+            'dot' => 'bg-gold-500',
+        ],
+        'published' => [
+            'label' => 'Published',
+            'classes' => 'bg-success-50 text-success-700 border-success-200',
+            'icon' => 'check-circle-2',
+        ],
+        'rejected' => [
+            'label' => 'Rejected',
+            'classes' => 'bg-danger-50 text-danger-700 border-danger-200',
+            'dot' => 'bg-danger-600',
+        ],
+        'withdrawn' => [
+            'label' => 'Withdrawn',
+            'classes' => 'bg-cream-100 text-taupe-600 border-beige-200',
+            'dot' => 'bg-taupe-400',
+        ],
+        'converted' => [
+            'label' => 'Active Stay',
+            'classes' => 'bg-success-50 text-success-700 border-success-200',
+            'icon' => 'check-circle-2',
+        ],
+        'active' => [
+            'label' => 'Active',
+            'classes' => 'bg-success-50 text-success-700 border-success-200',
+            'dot' => 'bg-success-600',
+        ],
+        'pending_renewal' => [
+            'label' => 'Renewal Requested',
+            'classes' => 'bg-gold-50 text-gold-700 border-gold-300',
+            'dot' => 'bg-gold-500',
+        ],
+        'ended' => [
+            'label' => 'Ended',
+            'classes' => 'bg-cream-100 text-taupe-600 border-beige-200',
+            'dot' => 'bg-taupe-500',
+        ],
+        'notice_given' => [
+            'label' => 'Move-Out Notice',
+            'classes' => 'bg-gold-100 text-charcoal-900 border-gold-300',
+            'dot' => 'bg-gold-600',
+        ],
+        'moved_out' => [
+            'label' => 'Moved Out',
+            'classes' => 'bg-cream-100 text-taupe-600 border-beige-200',
+            'dot' => 'bg-taupe-400',
+        ],
+        'paid' => [
+            'label' => 'Paid',
+            'classes' => 'bg-success-50 text-success-700 border-success-200',
+            'icon' => 'check-circle-2',
+        ],
+        'unpaid' => [
+            'label' => 'Unpaid',
+            'classes' => 'bg-gold-50 text-gold-700 border-gold-200',
+            'dot' => 'bg-gold-600',
+        ],
+        'overdue' => [
+            'label' => 'Overdue',
+            'classes' => 'bg-danger-50 text-danger-700 border-danger-200',
+            'dot' => 'bg-danger-600',
+        ],
+        'confirmed' => [
+            'label' => 'Confirmed',
+            'classes' => 'bg-success-50 text-success-700 border-success-200',
+            'icon' => 'check-circle-2',
+        ],
+        'pending_payment' => [
+            'label' => 'Awaiting Payment',
+            'classes' => 'bg-gold-50 text-gold-700 border-gold-300',
+            'dot' => 'bg-gold-500',
+        ],
+        'under_review' => [
+            'label' => 'Under Review',
+            'classes' => 'bg-gold-50 text-gold-700 border-gold-300',
+            'dot' => 'bg-gold-500',
+        ],
+        'open' => [
+            'label' => 'Open',
+            'classes' => 'bg-gold-100 text-charcoal-900 border-gold-300',
+            'dot' => 'bg-gold-600',
+        ],
+        'in_progress' => [
+            'label' => 'In Progress',
+            'classes' => 'bg-gold-50 text-gold-700 border-gold-300',
+            'dot' => 'bg-gold-500',
+        ],
+        'investigating' => [
+            'label' => 'Investigating',
+            'classes' => 'bg-gold-50 text-gold-700 border-gold-300',
+            'dot' => 'bg-gold-600',
+        ],
+        'resolved' => [
+            'label' => 'Resolved',
+            'classes' => 'bg-success-50 text-success-700 border-success-200',
+            'icon' => 'check-circle-2',
+        ],
+        'closed' => [
+            'label' => 'Closed',
+            'classes' => 'bg-cream-100 text-taupe-600 border-beige-200',
+            'dot' => 'bg-taupe-400',
+        ],
+        'suspended' => [
+            'label' => 'Suspended',
+            'classes' => 'bg-danger-50 text-danger-700 border-danger-200',
+            'dot' => 'bg-danger-600',
+        ],
+        'super_admin' => [
+            'label' => 'Super Admin',
+            'classes' => 'bg-charcoal-900 text-gold-400 border-gold-500/40',
+            'icon' => 'shield',
+        ],
     ];
     $cfg = $map[strtolower((string) $type)] ?? [
-        'label' => ucfirst((string) $type),
+        'label' => ucfirst(str_replace('_', ' ', (string) $type)),
         'classes' => 'bg-cream-100 text-charcoal-800 border-beige-200',
         'dot' => 'bg-taupe-500',
     ];

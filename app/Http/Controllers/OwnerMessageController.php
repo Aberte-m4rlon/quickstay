@@ -86,6 +86,46 @@ class OwnerMessageController extends Controller
         return view('owner.messages.index', compact('threads', 'activeThread', 'ownerId'));
     }
 
+    public function feed(Request $request)
+    {
+        $ownerId = auth()->id();
+        $partnerId = (int) $request->query('user', 0);
+        $afterId = (int) $request->query('after_id', 0);
+
+        $partner = User::find($partnerId);
+        abort_unless($partner && $partner->id !== $ownerId, 404);
+
+        $query = Message::where(function ($q) use ($ownerId, $partnerId) {
+            $q->where(function ($pair) use ($ownerId, $partnerId) {
+                $pair->where('user_id', $ownerId)->where('receiver_id', $partnerId);
+            })->orWhere(function ($pair) use ($ownerId, $partnerId) {
+                $pair->where('user_id', $partnerId)->where('receiver_id', $ownerId);
+            });
+        });
+
+        if ($afterId > 0) {
+            $query->where('id', '>', $afterId);
+        }
+
+        $messages = $query->orderBy('created_at', 'asc')->orderBy('id', 'asc')->get();
+
+        Message::where('user_id', $partnerId)
+            ->where('receiver_id', $ownerId)
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return response()->json([
+            'messages' => $messages->map(fn (Message $m) => [
+                'id' => $m->id,
+                'user_id' => $m->user_id,
+                'sender_name' => $m->user_id === $ownerId ? 'You' : $partner->name,
+                'content' => $m->content,
+                'time' => $m->created_at?->format('M j, g:i A') ?? 'Just now',
+                'is_mine' => $m->user_id === $ownerId,
+            ])->values(),
+        ]);
+    }
+
     public function send(Request $request)
     {
         $validated = $request->validate([
@@ -94,13 +134,35 @@ class OwnerMessageController extends Controller
             'content' => 'required|string|max:1500',
         ]);
 
-        Message::create([
-            'user_id' => auth()->id(),
+        $ownerId = auth()->id();
+        abort_if((int) $validated['receiver_id'] === (int) $ownerId, 422, 'Cannot message yourself.');
+
+        $propertyId = null;
+        if (!empty($validated['property_id'])) {
+            $ownedProperty = Property::where('owner_id', $ownerId)->findOrFail($validated['property_id']);
+            $propertyId = $ownedProperty->id;
+        }
+
+        $message = Message::create([
+            'user_id' => $ownerId,
             'receiver_id' => $validated['receiver_id'],
-            'property_id' => $validated['property_id'] ?? null,
+            'property_id' => $propertyId,
             'content' => $validated['content'],
             'is_read' => false,
         ]);
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'message' => [
+                    'id' => $message->id,
+                    'user_id' => $message->user_id,
+                    'sender_name' => 'You',
+                    'content' => $message->content,
+                    'time' => $message->created_at?->format('M j, g:i A') ?? 'Just now',
+                    'is_mine' => true,
+                ],
+            ], 201);
+        }
 
         return redirect()->route('owner.messages.index', ['user' => $validated['receiver_id']])
             ->with('success', 'Message sent.');

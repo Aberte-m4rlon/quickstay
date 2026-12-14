@@ -29,6 +29,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Add this line:
         'role' => \App\Http\Middleware\RoleMiddleware::class,
+        'permission' => \App\Http\Middleware\PermissionMiddleware::class,
     ]);
 
 

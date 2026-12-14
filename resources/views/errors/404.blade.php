@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Page Not Found — MindoroStay')
+@section('title', 'Page Not Found — QuickStay')
 
 @section('content')
 <div class="max-w-xl mx-auto px-4 py-16 sm:py-20 text-center qs-hero-anim">

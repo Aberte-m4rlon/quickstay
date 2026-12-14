@@ -2,20 +2,24 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasBoardingHouseWorkflows;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Property extends Model
 {
-    use HasFactory;
+    use HasFactory, HasBoardingHouseWorkflows;
 
     protected $fillable = [
         'owner_id',
         'renter_id',
+        'location_id',
         'title',
         'property_type',
-        'address',
+        'province',
         'city',
+        'barangay',
+        'address',
         'description',
         'price',
         'capacity',
@@ -24,7 +28,26 @@ class Property extends Model
         'longitude',
         'amenities',
         'rules',
+        'curfew_time',
+        'visitor_policy',
+        'quiet_hours',
+        'gender_policy',
+        'advance_months',
+        'deposit_amount',
+        'electricity_policy',
+        'water_policy',
+        'utilities_policy',
+        'furnished',
+        'has_wifi',
+        'has_ac',
+        'electricity_included',
+        'water_included',
+        'due_day_of_month',
         'status',
+        'publication_status',
+        'rejection_reason',
+        'approved_at',
+        'approved_by',
         'is_verified',
         'is_featured',
         'image_url',
@@ -34,11 +57,20 @@ class Property extends Model
         'amenities' => 'array',
         'is_verified' => 'boolean',
         'is_featured' => 'boolean',
+        'furnished' => 'boolean',
+        'has_wifi' => 'boolean',
+        'has_ac' => 'boolean',
+        'electricity_included' => 'boolean',
+        'water_included' => 'boolean',
         'price' => 'float',
+        'deposit_amount' => 'float',
+        'advance_months' => 'integer',
+        'due_day_of_month' => 'integer',
         'latitude' => 'float',
         'longitude' => 'float',
         'capacity' => 'integer',
         'available_rooms' => 'integer',
+        'approved_at' => 'datetime',
     ];
 
     public function getDisplayImageAttribute(): string
@@ -102,5 +134,10 @@ class Property extends Model
     public function inquiries()
     {
         return $this->hasMany(Inquiry::class);
+    }
+
+    public function favoritedBy()
+    {
+        return $this->belongsToMany(User::class, 'favorites')->withTimestamps();
     }
 }

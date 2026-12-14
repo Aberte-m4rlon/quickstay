@@ -237,7 +237,7 @@ class QuickStayDataSeeder extends Seeder
             $roommates = $data['roommates'] ?? [];
             unset($data['gallery'], $data['roommates']);
 
-            $property = Property::updateOrCreate(
+            $property = Property::firstOrCreate(
                 ['title' => $data['title'], 'owner_id' => $data['owner_id']],
                 $data
             );
@@ -344,7 +344,7 @@ class QuickStayDataSeeder extends Seeder
 
         if ($calapanProp && $sophia && $marco) {
             $thread1 = [
-                [$sophia->id, $marco->id, 'Hi Kuya Marco! Nakita ko ang Ibaba East Scholar\'s Boarding House sa MindoroStay—malakas po ba Wi-Fi signal inside Room 2?', true],
+                [$sophia->id, $marco->id, 'Hi Kuya Marco! Nakita ko ang Ibaba East Scholar\'s Boarding House sa QuickStay—malakas po ba Wi-Fi signal inside Room 2?', true],
                 [$marco->id, $sophia->id, 'Hello Sophia! Yes, fiber mesh covers every room cleanly and ORMECO power line is backed by solar lobby lights.', true],
                 [$sophia->id, $marco->id, 'Pwede po akong dumaan on Saturday 2:00 PM galing Naujan para makita ang room?', true],
                 [$marco->id, $sophia->id, 'Sige po, I penciled you in for Saturday 2:00 PM. Walk-in from J.P. Rizal St corner Ibaba East chapel.', false],

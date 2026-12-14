@@ -1,73 +1,83 @@
 @extends('layouts.workspace')
 
+@php
+    $navUser = auth()->user();
+    $renterUnreadCount = \App\Models\Message::where('receiver_id', $navUser->id)
+        ->where('is_read', false)
+        ->count();
+    $savedTotalCount = count($navUser->favoriteIds());
+    $linkCls = fn(bool $active) => $active
+        ? 'flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl bg-gold-500 text-charcoal-900 font-bold text-sm shadow-sm transition'
+        : 'flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl text-charcoal-800 hover:bg-white hover:shadow-sm font-medium text-sm transition';
+@endphp
+
 @section('sidebar-links')
-    @php
-        $linkCls = fn ($active) => $active
-            ? 'flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-white text-charcoal-900 border border-gold-300 shadow-sm'
-            : 'flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-charcoal-700 hover:bg-white/70 hover:text-charcoal-900 transition';
-        $renterUnread = \App\Models\Message::where('receiver_id', auth()->id())->where('is_read', false)->count();
-    @endphp
-
-    <a href="{{ route('renter.dashboard') }}" class="{{ $linkCls(request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) }}" @if(request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) aria-current="page" @endif>
-        <span class="flex items-center gap-3">
-            <x-icon name="search" class="w-4 h-4 {{ (request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) ? 'text-gold-600' : 'text-taupe-500' }}" />
-            <span>Explore Stays</span>
-        </span>
+    <a href="{{ route('tenant.dashboard') }}" class="{{ $linkCls(request()->routeIs('tenant.dashboard')) }}" @if(request()->routeIs('tenant.dashboard')) aria-current="page" @endif>
+        <span class="flex items-center gap-2.5"><x-icon name="layout-dashboard" class="w-4 h-4" /><span>Tenant Dashboard</span></span>
     </a>
-
-    <a href="{{ route('renter.dashboard', ['saved' => 1]) }}" class="{{ $linkCls(request()->query('saved') === '1') }}">
-        <span class="flex items-center gap-3">
-            <x-icon name="heart" class="w-4 h-4 text-gold-600" />
-            <span>Saved Favorites</span>
-        </span>
-        <span data-saved-count class="px-2 py-0.5 rounded-full text-xs font-bold bg-cream-100 text-charcoal-800 border border-beige-200">0</span>
+    <a href="{{ route('renter.dashboard') }}" class="{{ $linkCls((request()->routeIs('renter.dashboard') && request()->query('saved') !== '1') || request()->routeIs('renter.properties.*')) }}" @if(request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) aria-current="page" @endif>
+        <span class="flex items-center gap-2.5"><x-icon name="search" class="w-4 h-4" /><span>Browse &amp; Map</span></span>
     </a>
-
-    <a href="{{ route('renter.messages.index') }}" class="{{ $linkCls(request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) }}" @if(request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) aria-current="page" @endif>
-        <span class="flex items-center gap-3">
-            <x-icon name="message-circle" class="w-4 h-4 {{ (request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) ? 'text-gold-600' : 'text-taupe-500' }}" />
-            <span>Messages</span>
-        </span>
-        @if($renterUnread > 0)
-            <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-gold-400 text-charcoal-900">{{ $renterUnread }}</span>
+    <a href="{{ route('tenant.saved') }}" class="{{ $linkCls(request()->routeIs('tenant.saved') || request()->query('saved') === '1') }}">
+        <span class="flex items-center gap-2.5"><x-icon name="heart" class="w-4 h-4" /><span>Saved Listings</span></span>
+        <span data-saved-count class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-charcoal-900 text-gold-400">{{ $savedTotalCount }}</span>
+    </a>
+    <a href="{{ route('tenant.applications') }}" class="{{ $linkCls(request()->routeIs('tenant.applications*')) }}">
+        <span class="flex items-center gap-2.5"><x-icon name="clipboard-check" class="w-4 h-4" /><span>Applications</span></span>
+    </a>
+    <a href="{{ route('tenant.reservations') }}" class="{{ $linkCls(request()->routeIs('tenant.reservations*')) }}">
+        <span class="flex items-center gap-2.5"><x-icon name="calendar" class="w-4 h-4" /><span>Reservations</span></span>
+    </a>
+    <a href="{{ route('tenant.contract') }}" class="{{ $linkCls(request()->routeIs('tenant.contract*')) }}">
+        <span class="flex items-center gap-2.5"><x-icon name="file-text" class="w-4 h-4" /><span>Active Stay &amp; Contract</span></span>
+    </a>
+    <a href="{{ route('tenant.payments') }}" class="{{ $linkCls(request()->routeIs('tenant.payments*') || request()->routeIs('tenant.invoices.*')) }}">
+        <span class="flex items-center gap-2.5"><x-icon name="wallet" class="w-4 h-4" /><span>Invoices &amp; Rent</span></span>
+    </a>
+    <a href="{{ route('tenant.maintenance') }}" class="{{ $linkCls(request()->routeIs('tenant.maintenance*')) }}">
+        <span class="flex items-center gap-2.5"><x-icon name="wrench" class="w-4 h-4" /><span>Maintenance</span></span>
+    </a>
+    <a href="{{ route('renter.messages.index') }}" class="{{ $linkCls(request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) }}">
+        <span class="flex items-center gap-2.5"><x-icon name="message-square" class="w-4 h-4" /><span>Messages</span></span>
+        @if($renterUnreadCount > 0)
+            <span class="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold bg-charcoal-900 text-gold-400">{{ $renterUnreadCount }}</span>
         @endif
     </a>
-
-    <a href="{{ route('renter.profile.edit') }}" class="{{ $linkCls(request()->routeIs('renter.profile.*')) }}" @if(request()->routeIs('renter.profile.*')) aria-current="page" @endif>
-        <span class="flex items-center gap-3">
-            <x-icon name="user" class="w-4 h-4 {{ request()->routeIs('renter.profile.*') ? 'text-gold-600' : 'text-taupe-500' }}" />
-            <span>My Profile</span>
-        </span>
+    <a href="{{ route('notifications.index') }}" class="{{ $linkCls(request()->routeIs('notifications.*')) }}">
+        <span class="flex items-center gap-2.5"><x-icon name="bell" class="w-4 h-4" /><span>Notifications</span></span>
+    </a>
+    <a href="{{ route('tenant.support') }}" class="{{ $linkCls(request()->routeIs('tenant.support*')) }}">
+        <span class="flex items-center gap-2.5"><x-icon name="headphones" class="w-4 h-4" /><span>Support</span></span>
+    </a>
+    <a href="{{ route('renter.profile.edit') }}" class="{{ $linkCls(request()->routeIs('renter.profile.*') || request()->routeIs('tenant.settings*')) }}">
+        <span class="flex items-center gap-2.5"><x-icon name="user" class="w-4 h-4" /><span>Profile &amp; Settings</span></span>
     </a>
 @endsection
 
 @section('mobile-dock')
-    @php
-        $renterUnread = \App\Models\Message::where('receiver_id', auth()->id())->where('is_read', false)->count();
-    @endphp
-    <nav data-mobile-dock aria-label="Renter bottom navigation" class="lg:hidden qs-mobile-dock grid grid-cols-5 gap-1">
-        <a href="{{ route('home') }}" class="qs-dock-item" data-active="false">
+    <nav data-mobile-dock aria-label="Tenant mobile navigation" class="lg:hidden qs-mobile-dock grid grid-cols-5 gap-1">
+        <a href="{{ route('tenant.dashboard') }}" class="qs-dock-item" data-active="{{ request()->routeIs('tenant.dashboard') ? 'true' : 'false' }}">
             <x-icon name="home" class="w-5 h-5" />
             <span>Home</span>
         </a>
-        <a href="{{ route('renter.dashboard') }}" class="qs-dock-item" data-active="{{ (request()->routeIs('renter.dashboard') && request()->query('saved') !== '1' || request()->routeIs('renter.properties.*')) ? 'true' : 'false' }}" @if(request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*')) aria-current="page" @endif>
+        <a href="{{ route('renter.dashboard') }}" class="qs-dock-item" data-active="{{ request()->routeIs('renter.dashboard') || request()->routeIs('renter.properties.*') ? 'true' : 'false' }}">
             <x-icon name="search" class="w-5 h-5" />
             <span>Search</span>
         </a>
-        <a href="{{ route('renter.dashboard', ['saved' => 1]) }}" class="qs-dock-item" data-active="{{ request()->query('saved') === '1' ? 'true' : 'false' }}">
-            <x-icon name="heart" class="w-5 h-5" />
-            <span>Favorites</span>
+        <a href="{{ route('tenant.contract') }}" class="qs-dock-item" data-active="{{ request()->routeIs('tenant.contract*') || request()->routeIs('tenant.payments*') ? 'true' : 'false' }}">
+            <x-icon name="file-text" class="w-5 h-5" />
+            <span>Rental</span>
         </a>
-        <a href="{{ route('renter.messages.index') }}" class="qs-dock-item relative" data-active="{{ (request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) ? 'true' : 'false' }}" @if(request()->routeIs('renter.messages.*')) aria-current="page" @endif>
-            <x-icon name="bell" class="w-5 h-5" />
-            <span>Inbox</span>
-            @if($renterUnread > 0)
-                <span class="absolute top-1 right-3 px-1.5 min-w-[16px] h-4 rounded-full bg-gold-500 text-charcoal-900 text-[10px] font-bold flex items-center justify-center">{{ $renterUnread }}</span>
+        <a href="{{ route('renter.messages.index') }}" class="qs-dock-item relative" data-active="{{ (request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) ? 'true' : 'false' }}">
+            <x-icon name="message-square" class="w-5 h-5" />
+            <span>Messages</span>
+            @if($renterUnreadCount > 0)
+                <span class="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-gold-500"></span>
             @endif
         </a>
-        <a href="{{ route('renter.profile.edit') }}" class="qs-dock-item" data-active="{{ request()->routeIs('renter.profile.*') ? 'true' : 'false' }}" @if(request()->routeIs('renter.profile.*')) aria-current="page" @endif>
+        <a href="{{ route('renter.profile.edit') }}" class="qs-dock-item" data-active="{{ request()->routeIs('renter.profile.*') ? 'true' : 'false' }}">
             <x-icon name="user" class="w-5 h-5" />
-            <span>Account</span>
+            <span>Profile</span>
         </a>
     </nav>
 @endsection

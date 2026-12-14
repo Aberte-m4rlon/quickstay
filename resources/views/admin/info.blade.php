@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'System & Database Telemetry — MindoroStay Admin')
+@section('title', 'System & Database Telemetry — QuickStay Admin')
 @section('page-title', 'System & Supabase Status')
 
 @section('content')
@@ -9,9 +9,17 @@
         <div data-reveal class="rounded-2xl p-6 sm:p-7 bg-charcoal-900 text-ivory-100 shadow-elevated border border-charcoal-800">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal-800 border border-gold-500/40 text-xs font-semibold text-gold-300">
-                        <span class="qs-beacon bg-gold-400" aria-hidden="true"></span>
-                        <span>{{ $isSupabase ? 'Supabase Managed PostgreSQL' : 'PostgreSQL Engine (' . strtoupper($driver) . ')' }}</span>
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-charcoal-800 border border-gold-500/40 text-xs font-semibold {{ $isPgSqlConnected ? 'text-gold-300' : 'text-danger-200' }}">
+                        <span class="qs-beacon {{ $isPgSqlConnected ? 'bg-success-500' : 'bg-gold-400' }}" aria-hidden="true"></span>
+                        <span>
+                            @if($isSupabase)
+                                Supabase Managed PostgreSQL (Live Persistent)
+                            @elseif($isPgSqlConnected)
+                                PostgreSQL Engine (Live Persistent)
+                            @else
+                                Ephemeral SQLite Fallback ({{ strtoupper($driver) }})
+                            @endif
+                        </span>
                     </div>
                     <h1 class="font-display text-2xl font-extrabold text-white mt-3">Database &amp; Platform Health</h1>
                     <p class="text-xs font-mono text-ivory-200/80 mt-1">{{ Str::limit($dbVersion, 110) }}</p>
@@ -22,6 +30,41 @@
                 </div>
             </div>
         </div>
+
+        {{-- Production Readiness Audit --}}
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="qs-card p-4 space-y-1.5 border-l-4 {{ $isPgSqlConnected ? 'border-l-success-600' : 'border-l-danger-600' }}">
+                <div class="text-xs font-bold uppercase text-taupe-500">Primary Database</div>
+                <div class="font-bold text-sm text-charcoal-900">{{ $isPgSqlConnected ? 'PostgreSQL Active' : 'SQLite Fallback Active' }}</div>
+                <p class="text-xs text-taupe-500">
+                    {{ $isPgSqlConnected ? 'Records persist across restarts.' : 'Set DB_PASSWORD or SUPABASE_DB_URL in Vercel env.' }}
+                </p>
+            </div>
+
+            <div class="qs-card p-4 space-y-1.5 border-l-4 {{ $hasSupabaseStorage ? 'border-l-success-600' : 'border-l-gold-500' }}">
+                <div class="text-xs font-bold uppercase text-taupe-500">Cloud Media Storage</div>
+                <div class="font-bold text-sm text-charcoal-900">{{ $hasSupabaseStorage ? 'Supabase Bucket Ready' : 'Inline / Local Fallback' }}</div>
+                <p class="text-xs text-taupe-500">
+                    {{ $hasSupabaseStorage ? 'Uploads stored in Supabase Storage.' : 'Set SUPABASE_SERVICE_ROLE_KEY for CDN bucket uploads.' }}
+                </p>
+            </div>
+
+            <div class="qs-card p-4 space-y-1.5 border-l-4 {{ $hasRealMailer ? 'border-l-success-600' : 'border-l-gold-500' }}">
+                <div class="text-xs font-bold uppercase text-taupe-500">Transactional Email</div>
+                <div class="font-bold text-sm text-charcoal-900">{{ $hasRealMailer ? strtoupper($mailDriver) . ' Mailer Active' : 'Log Mode (' . strtoupper($mailDriver) . ')' }}</div>
+                <p class="text-xs text-taupe-500">
+                    {{ $hasRealMailer ? 'Password resets deliver via email.' : 'Set MAIL_MAILER & SMTP/Resend keys for password reset emails.' }}
+                </p>
+            </div>
+
+            <div class="qs-card p-4 space-y-1.5 border-l-4 {{ $hasCustomAppKey ? 'border-l-success-600' : 'border-l-gold-500' }}">
+                <div class="text-xs font-bold uppercase text-taupe-500">Session Security Key</div>
+                <div class="font-bold text-sm text-charcoal-900">{{ $hasCustomAppKey ? 'Custom APP_KEY Active' : 'Default App Key' }}</div>
+                <p class="text-xs text-taupe-500">
+                    {{ $hasCustomAppKey ? 'Dedicated encryption key set.' : 'Set unique APP_KEY in environment settings.' }}
+                </p>
+            </div>
+        </section>
 
         {{-- Metrics --}}
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">

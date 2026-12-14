@@ -22,7 +22,7 @@ class QuickStayFlowTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('MindoroStay — Verified Boarding Houses in Oriental Mindoro');
+        $response->assertSee('QuickStay — Verified Boarding Houses Across Mindoro');
         $response->assertSee('data-mindoro-map="explore"', false);
         $response->assertSee('Scroll Featured Boarding Houses');
         $response->assertSee('data-carousel', false);
@@ -43,7 +43,7 @@ class QuickStayFlowTest extends TestCase
         // Guest preview hides exact street address, co-boarder names, full reviewer names, and unverified stays
         $guestResponse = $this->get("/stays/{$verifiedWithMates->id}");
         $guestResponse->assertStatus(200);
-        $guestResponse->assertSee('MindoroStay');
+        $guestResponse->assertSee('QuickStay');
         $guestResponse->assertSee('Guest Preview');
         $guestResponse->assertSee('data-mindoro-map="detail"', false);
         $guestResponse->assertSee('data-guest="true"', false);
@@ -55,8 +55,8 @@ class QuickStayFlowTest extends TestCase
         $this->get("/stays/{$unverified->id}")->assertStatus(404);
 
         // Public auth pages include bottom mobile dock navigation
-        $this->get('/login')->assertStatus(200)->assertSee('MindoroStay')->assertSee('data-mobile-dock', false);
-        $this->get('/register')->assertStatus(200)->assertSee('MindoroStay')->assertSee('data-mobile-dock', false);
+        $this->get('/login')->assertStatus(200)->assertSee('QuickStay')->assertSee('data-mobile-dock', false);
+        $this->get('/register')->assertStatus(200)->assertSee('QuickStay')->assertSee('data-mobile-dock', false);
 
         // Protected dashboards and actions stay gated behind auth
         foreach (['/renter/dashboard', '/owner/dashboard', '/admin/dashboard', '/renter/messages'] as $protected) {
@@ -168,7 +168,7 @@ class QuickStayFlowTest extends TestCase
             $this->actingAs($admin)
                 ->get($uri)
                 ->assertStatus(200)
-                ->assertSee('MindoroStay')
+                ->assertSee('QuickStay')
                 ->assertSee('data-mobile-dock', false);
         }
     }
@@ -236,5 +236,177 @@ class QuickStayFlowTest extends TestCase
 
         $unverifiedEmailUser = User::factory()->create(['email_verified_at' => null, 'role' => 'renter']);
         $this->actingAs($unverifiedEmailUser)->get('/verify-email')->assertStatus(200)->assertSee('qs-card', false)->assertSee('data-mobile-dock', false);
+    }
+
+    public function test_favorites_persist_in_database_per_user_account(): void
+    {
+        $sophia = User::where('email', 'renter@example.com')->firstOrFail();
+        $miguel = User::where('email', 'miguel.renter@example.com')->firstOrFail();
+        $stay = Property::where('is_verified', true)->firstOrFail();
+
+        $this->actingAs($sophia)
+            ->postJson("/favorites/{$stay->id}/toggle")
+            ->assertOk()
+            ->assertJson(['favorited' => true, 'count' => 1, 'property_id' => $stay->id]);
+
+        $this->assertDatabaseHas('favorites', ['user_id' => $sophia->id, 'property_id' => $stay->id]);
+
+        // Isolated per account: Miguel sees 0 saved
+        $this->actingAs($miguel)
+            ->get('/renter/dashboard?saved=1')
+            ->assertOk()
+            ->assertDontSee($stay->title);
+
+        // Sophia sees saved stay when filtering ?saved=1
+        $this->actingAs($sophia)
+            ->get('/renter/dashboard?saved=1')
+            ->assertOk()
+            ->assertSee($stay->title);
+
+        // Toggle off removes DB row
+        $this->actingAs($sophia)
+            ->postJson("/favorites/{$stay->id}/toggle")
+            ->assertOk()
+            ->assertJson(['favorited' => false, 'count' => 0]);
+
+        $this->assertDatabaseMissing('favorites', ['user_id' => $sophia->id, 'property_id' => $stay->id]);
+    }
+
+    public function test_full_inquiry_lifecycle_with_move_in_details_host_approval_and_cancellation(): void
+    {
+        $renter = User::where('email', 'renter@example.com')->firstOrFail();
+        $owner = User::where('email', 'owner@example.com')->firstOrFail();
+        $stay = Property::where('owner_id', $owner->id)->where('is_verified', true)->firstOrFail();
+
+        $moveInDate = now()->addDays(7)->toDateString();
+
+        $this->actingAs($renter)
+            ->post("/renter/properties/{$stay->id}/inquiries", [
+                'message' => 'Pwede mag-ocular visit sa morning?',
+                'preferred_move_in' => $moveInDate,
+                'occupants' => 2,
+                'contact_number' => '+63 917 000 1122',
+            ])
+            ->assertRedirect();
+
+        $inquiry = \App\Models\Inquiry::where('property_id', $stay->id)
+            ->where('user_id', $renter->id)
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertSame(2, $inquiry->occupants);
+        $this->assertSame('+63 917 000 1122', $inquiry->contact_number);
+
+        $this->actingAs($owner)
+            ->post("/owner/inquiries/{$inquiry->id}/status", [
+                'status' => 'responded',
+                'decision' => 'approved',
+                'host_notes' => 'Confirmed for Saturday 10:00 AM ocular visit.',
+            ])
+            ->assertRedirect();
+
+        $this->assertSame('approved', $inquiry->fresh()->decision);
+        $this->assertSame('responded', $inquiry->fresh()->status);
+        $this->assertNotNull($inquiry->fresh()->responded_at);
+
+        $this->actingAs($renter)
+            ->get('/renter/dashboard')
+            ->assertOk()
+            ->assertSee('Visit Approved')
+            ->assertSee('Confirmed for Saturday 10:00 AM ocular visit.');
+
+        $this->actingAs($renter)
+            ->delete("/renter/inquiries/{$inquiry->id}")
+            ->assertRedirect();
+
+        $this->assertDatabaseMissing('inquiries', ['id' => $inquiry->id]);
+    }
+
+    public function test_owner_can_upload_gallery_manage_roommates_and_admin_can_inspect_id_and_feature(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $owner = User::where('email', 'owner@example.com')->firstOrFail();
+        $admin = User::where('email', 'admin@example.com')->firstOrFail();
+
+        $stay = Property::where('owner_id', $owner->id)->firstOrFail();
+        $imgFile = \Illuminate\Http\UploadedFile::fake()->image('room-inside.jpg', 640, 480);
+
+        $this->actingAs($owner)
+            ->put("/owner/properties/{$stay->id}", [
+                'title' => $stay->title,
+                'property_type' => $stay->property_type,
+                'address' => $stay->address,
+                'city' => $stay->city,
+                'price' => $stay->price,
+                'status' => $stay->status,
+                'gallery' => [$imgFile],
+            ])
+            ->assertRedirect();
+
+        $addedImg = $stay->images()->latest('id')->firstOrFail();
+
+        $this->actingAs($owner)
+            ->post("/owner/properties/{$stay->id}/roommates", [
+                'name' => 'Marco D. (BSA Junior)',
+                'status' => 'Active',
+            ])
+            ->assertRedirect();
+
+        $mate = $stay->roommates()->where('name', 'Marco D. (BSA Junior)')->firstOrFail();
+
+        $this->actingAs($owner)
+            ->delete("/owner/properties/{$stay->id}/images/{$addedImg->id}")
+            ->assertRedirect();
+        $this->assertDatabaseMissing('property_images', ['id' => $addedImg->id]);
+
+        $this->actingAs($owner)
+            ->delete("/owner/properties/{$stay->id}/roommates/{$mate->id}")
+            ->assertRedirect();
+        $this->assertDatabaseMissing('roommates', ['id' => $mate->id]);
+
+        // Admin feature toggle & host ID inspection
+        $wasFeatured = (bool) $stay->is_featured;
+        $this->actingAs($admin)
+            ->post("/admin/properties/{$stay->id}/feature")
+            ->assertRedirect();
+        $this->assertSame(!$wasFeatured, (bool) $stay->fresh()->is_featured);
+
+        $pendingHost = User::where('email', 'rafael.owner@example.com')->firstOrFail();
+        $pendingHost->update(['valid_id' => 'data:image/png;base64,' . base64_encode('PNGDATA')]);
+        $this->actingAs($admin)
+            ->get("/admin/users/{$pendingHost->id}/valid-id")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/png');
+    }
+
+    public function test_live_chat_feed_api_and_geospatial_nearby_api_work(): void
+    {
+        $renter = User::where('email', 'renter@example.com')->firstOrFail();
+        $owner = User::where('email', 'owner@example.com')->firstOrFail();
+        $stay = Property::where('owner_id', $owner->id)->where('is_verified', true)->firstOrFail();
+
+        $res = $this->actingAs($renter)->postJson('/renter/messages/send', [
+            'property_id' => $stay->id,
+            'receiver_id' => $owner->id,
+            'content' => 'Live feed check from Calapan!',
+        ])->assertCreated();
+
+        $msgId = $res->json('message.id');
+        $this->assertNotNull($msgId);
+
+        $this->actingAs($owner)
+            ->getJson("/owner/messages/feed?user={$renter->id}&after_id=" . ($msgId - 1))
+            ->assertOk()
+            ->assertJsonFragment(['content' => 'Live feed check from Calapan!']);
+
+        $this->actingAs($renter)
+            ->getJson("/renter/messages/chat/{$stay->id}/feed?after_id=" . ($msgId - 1))
+            ->assertOk()
+            ->assertJsonFragment(['content' => 'Live feed check from Calapan!']);
+
+        // Nearby geospatial endpoint (around Calapan City center)
+        $this->getJson('/api/properties/nearby?lat=13.4149&lng=121.1788&radius=15')
+            ->assertOk()
+            ->assertJsonStructure(['center', 'radius_km', 'count', 'data']);
     }
 }

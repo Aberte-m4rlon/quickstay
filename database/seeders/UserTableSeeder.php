@@ -24,7 +24,7 @@ class UserTableSeeder extends Seeder
                 'phone' => '+63 917 555 0100',
                 'contact_number' => '+63 917 555 0100',
                 'address' => 'Brgy. Camilmil, Calapan City, Oriental Mindoro',
-                'bio' => 'MindoroStay Administrator & Oriental Mindoro Host Verification Lead.',
+                'bio' => 'QuickStay Administrator & Mindoro Host Verification Lead.',
             ],
             [
                 'email' => 'owner@example.com',
@@ -99,7 +99,7 @@ class UserTableSeeder extends Seeder
         ];
 
         foreach ($users as $userData) {
-            User::updateOrCreate(
+            User::firstOrCreate(
                 ['email' => $userData['email']],
                 array_merge($userData, [
                     'password' => $password,

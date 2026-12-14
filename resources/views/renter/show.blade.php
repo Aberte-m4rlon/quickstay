@@ -1,6 +1,6 @@
 @extends(auth()->check() && auth()->user()->role === 'renter' ? 'layouts.renter' : 'layouts.app')
 
-@section('title', $property->title . ' — MindoroStay')
+@section('title', $property->title . ' — QuickStay')
 @section('page-title', $property->title)
 
 @php
@@ -72,10 +72,15 @@
             </button>
 
             @auth
+                @php
+                    $isDetailFav = auth()->user()->hasFavorited((int) $property->id);
+                @endphp
                 <button type="button"
                     data-favorite-btn="{{ $property->id }}"
+                    data-favorite-url="{{ route('favorites.toggle', $property->id) }}"
+                    data-favorited="{{ $isDetailFav ? 'true' : 'false' }}"
                     data-stay-title="{{ $property->title }}"
-                    aria-pressed="false"
+                    aria-pressed="{{ $isDetailFav ? 'true' : 'false' }}"
                     class="qs-heart-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white border border-beige-200 hover:bg-danger-50 text-xs font-semibold text-charcoal-900 shadow-sm transition active:scale-95">
                     <x-icon name="heart" class="w-3.5 h-3.5" />
                     <span>Save</span>
@@ -102,7 +107,7 @@
                 class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white/95 hover:bg-white text-charcoal-900 border border-beige-200 text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm opacity-90 hover:opacity-100 transition"
             >
                 <x-icon name="camera" class="w-3.5 h-3.5 text-gold-600" />
-                <span>View Photo</span>
+                <span>View Photo ({{ $gallery->count() }})</span>
             </button>
 
             <div class="lg:hidden absolute bottom-3 right-3 px-3.5 py-1.5 rounded-full bg-charcoal-950/90 text-ivory-100 font-mono font-bold text-sm shadow">
@@ -110,13 +115,16 @@
             </div>
         </div>
 
-        <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3.5 sm:gap-4">
-            @foreach($gallery->take(2) as $gIdx => $photoUrl)
+        <div class="lg:col-span-4 grid grid-cols-2 {{ $isGuest ? 'lg:grid-cols-1' : 'lg:grid-cols-2' }} gap-3 sm:gap-3.5 content-start">
+            @php
+                $shownGallery = $isGuest ? $gallery->take(2) : $gallery->take(4);
+            @endphp
+            @foreach($shownGallery as $gIdx => $photoUrl)
                 @if($isGuest && $gIdx > 0)
                     <button type="button"
                         data-open-dialog="guestAuthModal"
                         data-dialog-title="Sign in to view full gallery"
-                        data-dialog-subtitle="Create a free MindoroStay account to inspect every room photo for {{ $property->title }}."
+                        data-dialog-subtitle="Create a free QuickStay account to inspect every room photo for {{ $property->title }}."
                         class="relative rounded-2xl overflow-hidden border border-dashed border-gold-400 aspect-[16/10] bg-charcoal-900 text-left group active:scale-[0.98] transition">
                         <img src="{{ $photoUrl }}" alt="" class="w-full h-full object-cover opacity-40 blur-[2px] group-hover:scale-105 transition duration-500">
                         <span class="absolute inset-0 flex flex-col items-center justify-center p-3 text-center text-white bg-charcoal-950/50">
@@ -187,8 +195,8 @@
                     <h2 class="font-display text-lg font-bold text-charcoal-900">About this boarding house</h2>
                     <p class="text-sm sm:text-base text-charcoal-700 leading-relaxed {{ $isGuest ? 'qs-teaser-fade' : '' }}">
                         {{ $isGuest
-                            ? Str::limit($property->description ?: 'Clean, verified boarding house accommodation listed on MindoroStay.', 165)
-                            : ($property->description ?: 'Clean, verified boarding house accommodation listed on MindoroStay.') }}
+                            ? Str::limit($property->description ?: 'Clean, verified boarding house accommodation listed on QuickStay.', 165)
+                            : ($property->description ?: 'Clean, verified boarding house accommodation listed on QuickStay.') }}
                     </p>
                 </div>
 
@@ -218,13 +226,113 @@
                     </div>
                 @endif
 
-                {{-- Interactive Oriental Mindoro Location Map Card --}}
+                {{-- Rental Terms & Boarding Policies --}}
+                <div class="pt-4 border-t border-beige-100 space-y-3">
+                    <h2 class="font-display text-lg font-bold text-charcoal-900">Rental Terms &amp; Boarding Policies</h2>
+                    <dl class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+                        <div class="p-3 rounded-xl bg-ivory-100 border border-beige-200">
+                            <dt class="text-taupe-500 font-semibold uppercase tracking-wider text-[10px]">Security Deposit</dt>
+                            <dd class="font-bold text-charcoal-900 mt-0.5 font-mono">₱{{ number_format((float) ($property->deposit_amount ?? $property->price), 0) }}</dd>
+                        </div>
+                        <div class="p-3 rounded-xl bg-ivory-100 border border-beige-200">
+                            <dt class="text-taupe-500 font-semibold uppercase tracking-wider text-[10px]">Advance Payment</dt>
+                            <dd class="font-bold text-charcoal-900 mt-0.5">{{ (int) ($property->advance_months ?? 1) }} {{ Str::plural('month', (int) ($property->advance_months ?? 1)) }}</dd>
+                        </div>
+                        <div class="p-3 rounded-xl bg-ivory-100 border border-beige-200">
+                            <dt class="text-taupe-500 font-semibold uppercase tracking-wider text-[10px]">Gender Policy</dt>
+                            <dd class="font-bold text-charcoal-900 mt-0.5">{{ $property->gender_policy ?: 'Co-ed / Mixed' }}</dd>
+                        </div>
+                        <div class="p-3 rounded-xl bg-ivory-100 border border-beige-200">
+                            <dt class="text-taupe-500 font-semibold uppercase tracking-wider text-[10px]">Curfew</dt>
+                            <dd class="font-bold text-charcoal-900 mt-0.5">{{ $property->curfew_time ?: '10:30 PM' }}</dd>
+                        </div>
+                    </dl>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-charcoal-800">
+                        <div class="p-3 rounded-xl bg-cream-50 border border-beige-200">
+                            <span class="font-bold text-charcoal-900">Electricity &amp; Water:</span>
+                            <span class="text-taupe-600">{{ $property->utilities_policy ?: (($property->electricity_policy ?: 'Metered') . ' • ' . ($property->water_policy ?: 'Included')) }}</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-cream-50 border border-beige-200">
+                            <span class="font-bold text-charcoal-900">Visitor Policy:</span>
+                            <span class="text-taupe-600">{{ $property->visitor_policy ?: 'Day visitors allowed in lobby 8:00 AM - 7:30 PM' }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Available Rooms & Bedspaces --}}
+                @if($property->rooms->isNotEmpty())
+                    <div class="pt-4 border-t border-beige-100 space-y-3" id="rooms-inventory">
+                        <div class="flex items-center justify-between gap-2 flex-wrap">
+                            <h2 class="font-display text-lg font-bold text-charcoal-900 flex items-center gap-2">
+                                <x-icon name="bed-double" class="w-5 h-5 text-gold-600" />
+                                <span>Rooms &amp; Bedspaces Inventory</span>
+                            </h2>
+                            <span class="text-xs font-semibold text-taupe-500">
+                                {{ $property->availableBedspacesCount() }} open {{ Str::plural('slot', $property->availableBedspacesCount()) }}
+                            </span>
+                        </div>
+
+                        <div class="space-y-3">
+                            @foreach($property->rooms as $room)
+                                @php
+                                    $availBedsInRoom = $room->bedspaces->where('status', 'available')->whereNull('active_tenant_id')->count();
+                                @endphp
+                                <div class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-3">
+                                    <div class="flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <div class="flex items-center gap-2 flex-wrap">
+                                                <span class="font-bold text-sm text-charcoal-900">{{ $room->room_number }}</span>
+                                                <span class="px-2 py-0.5 rounded-full bg-white border border-beige-200 text-[11px] font-semibold text-taupe-600">{{ $room->roomTypeLabel() }}</span>
+                                                <x-status-badge :type="$room->status" />
+                                            </div>
+                                            <p class="text-xs text-taupe-500 mt-0.5">
+                                                Capacity: {{ $room->capacity }} &bull; {{ $availBedsInRoom }} of {{ $room->bedspaces->count() }} available
+                                                @if($room->floor_label) &bull; {{ $room->floor_label }} @endif
+                                            </p>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="font-mono font-bold text-sm text-charcoal-900">₱{{ number_format((float) $room->monthly_rate, 0) }}<span class="text-xs font-sans font-normal text-taupe-500">/mo</span></div>
+                                        </div>
+                                    </div>
+
+                                    @if($room->bedspaces->isNotEmpty())
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                            @foreach($room->bedspaces as $bed)
+                                                @php
+                                                    $bedAvail = $bed->isAvailableForBooking();
+                                                @endphp
+                                                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border {{ $bedAvail ? 'border-success-200' : 'border-beige-200 opacity-85' }}">
+                                                    <div class="min-w-0">
+                                                        <div class="text-xs font-bold text-charcoal-900 truncate">{{ $bed->bed_code }}</div>
+                                                        <div class="text-[11px] font-mono text-taupe-500">₱{{ number_format((float) $bed->monthly_rate, 0) }}/mo</div>
+                                                    </div>
+                                                    <div class="flex items-center gap-1.5 shrink-0">
+                                                        <x-status-badge :type="$bed->status" />
+                                                        @if($bedAvail && auth()->check() && auth()->user()->isTenant())
+                                                            <button type="button"
+                                                                onclick="document.getElementById('apply-room-select').value='{{ $room->id }}'; document.getElementById('apply-bed-select').value='{{ $bed->id }}'; document.getElementById('apply-form-panel').scrollIntoView({behavior:'smooth', block:'center'});"
+                                                                class="px-2.5 py-1 rounded-full qs-btn-gold text-[11px] font-bold">
+                                                                Select
+                                                            </button>
+                                                        @endif
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
+
+                {{-- Interactive Mindoro Location Map Card --}}
                 <div class="space-y-3 pt-4 border-t border-beige-100">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div>
                             <h2 class="font-display text-lg font-bold text-charcoal-900 flex items-center gap-2">
                                 <x-icon name="map" class="w-5 h-5 text-gold-600" />
-                                <span>Boarding House Location — {{ $cityLabel }}, Oriental Mindoro</span>
+                                <span>Boarding House Location — {{ $cityLabel }}, {{ $property->province ?: 'Oriental Mindoro' }}</span>
                             </h2>
                             <p class="text-xs text-taupe-500 mt-0.5">
                                 @if($isGuest)
@@ -355,7 +463,7 @@
                                 <x-icon name="lock" class="w-4 h-4 text-gold-600" />
                                 <span>Read all {{ $totalReviews }} resident reviews &amp; leave feedback</span>
                             </div>
-                            <p class="text-xs text-taupe-600 mt-0.5">Sign in with a free MindoroStay account to read unredacted boarder reviews and submit ratings.</p>
+                            <p class="text-xs text-taupe-600 mt-0.5">Sign in with a free QuickStay account to read unredacted boarder reviews and submit ratings.</p>
                         </div>
                         <a href="{{ route('login') }}" class="qs-btn-gold px-4 py-2.5 rounded-full text-xs shrink-0 text-center">
                             Sign In to Unlock Reviews
@@ -375,10 +483,26 @@
                                             <div class="text-xs text-taupe-500">{{ $f->created_at?->diffForHumans() }}</div>
                                         </div>
                                     </div>
-                                    <div class="flex items-center gap-0.5" aria-label="{{ $f->rating }} out of 5 stars">
-                                        @for($i = 1; $i <= 5; $i++)
-                                            <x-icon name="star" class="w-4 h-4 {{ $i <= $f->rating ? 'text-gold-500 fill-gold-400' : 'text-beige-300' }}" />
-                                        @endfor
+                                    <div class="flex items-center gap-2">
+                                        <div class="flex items-center gap-0.5" aria-label="{{ $f->rating }} out of 5 stars">
+                                            @for($i = 1; $i <= 5; $i++)
+                                                <x-icon name="star" class="w-4 h-4 {{ $i <= $f->rating ? 'text-gold-500 fill-gold-400' : 'text-beige-300' }}" />
+                                            @endfor
+                                        </div>
+                                        @if(auth()->id() === $f->user_id || auth()->user()?->role === 'admin')
+                                            <div x-data="{ confirmDel: false }" class="inline-flex items-center gap-1">
+                                                <button type="button" x-show="!confirmDel" @click="confirmDel = true"
+                                                    class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-beige-200 bg-white hover:bg-danger-50 text-taupe-600 hover:text-danger-700 transition">
+                                                    Remove
+                                                </button>
+                                                <form x-show="confirmDel" x-cloak action="{{ route('property.feedback.destroy', [$property->id, $f->id]) }}" method="POST" class="inline-flex items-center gap-1">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-danger-600 text-white hover:bg-danger-700">Confirm</button>
+                                                    <button type="button" @click="confirmDel = false" class="px-2 py-1 rounded-full text-[11px] border border-beige-200 bg-white text-charcoal-800">Cancel</button>
+                                                </form>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
                                 <p class="text-sm text-charcoal-700 leading-relaxed">{{ $f->comment }}</p>
@@ -456,7 +580,7 @@
                     <div class="w-11 h-11 rounded-full bg-charcoal-900 text-gold-400 font-bold flex items-center justify-center shrink-0">
                         {{ $property->owner?->initials ?? 'H' }}
                     </div>
-                    <div class="min-w-0">
+                    <div class="min-w-0 flex-1">
                         <div class="font-bold text-sm text-charcoal-900 truncate">{{ $ownerDisplayName }}</div>
                         <div class="text-xs flex items-center gap-1 {{ $property->owner?->is_verified ? 'text-success-700 font-semibold' : 'text-taupe-500' }}">
                             @if($property->owner?->is_verified)
@@ -466,6 +590,15 @@
                                 <span>Registered Host</span>
                             @endif
                         </div>
+                        @if(!$isGuest && ($property->owner?->phone ?: $property->owner?->contact_number))
+                            @php
+                                $hostPhone = $property->owner->phone ?: $property->owner->contact_number;
+                            @endphp
+                            <a href="tel:{{ preg_replace('/[^+\d]/', '', $hostPhone) }}" class="inline-flex items-center gap-1 mt-1 text-xs font-semibold text-gold-700 hover:underline">
+                                <x-icon name="phone" class="w-3 h-3" />
+                                <span>{{ $hostPhone }}</span>
+                            </a>
+                        @endif
                     </div>
                 </div>
 
@@ -477,11 +610,81 @@
                             <span>Message Owner Directly</span>
                         </a>
 
+                        {{-- Formal Rental Application for Selected Room / Bedspace --}}
+                        @if($property->rooms->isNotEmpty())
+                            <form id="apply-form-panel" action="{{ route('tenant.applications.store', $property->id) }}" method="POST" class="space-y-2.5 p-3.5 rounded-2xl bg-gold-50/70 border border-gold-200">
+                                @csrf
+                                <div class="text-xs font-bold uppercase tracking-wider text-gold-700 flex items-center gap-1.5">
+                                    <x-icon name="clipboard-check" class="w-3.5 h-3.5" />
+                                    <span>Apply for Room / Bedspace</span>
+                                </div>
+                                <div>
+                                    <label for="apply-room-select" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Room</label>
+                                    <select id="apply-room-select" name="room_id" class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-2.5 py-1.5 text-xs text-charcoal-900">
+                                        <option value="">Any Available Room</option>
+                                        @foreach($property->rooms as $room)
+                                            <option value="{{ $room->id }}">{{ $room->room_number }} ({{ $room->roomTypeLabel() }}) — ₱{{ number_format((float) $room->monthly_rate, 0) }}/mo</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="apply-bed-select" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Bedspace Slot (Optional)</label>
+                                    <select id="apply-bed-select" name="bedspace_id" class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-2.5 py-1.5 text-xs text-charcoal-900">
+                                        <option value="">Any Open Bedspace</option>
+                                        @foreach($property->bedspaces->where('status', 'available')->whereNull('active_tenant_id') as $bed)
+                                            <option value="{{ $bed->id }}">{{ $bed->room?->room_number }} &bull; {{ $bed->bed_code }} (₱{{ number_format((float) $bed->monthly_rate, 0) }})</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label for="apply-movein" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Move-In</label>
+                                        <input id="apply-movein" type="date" name="requested_move_in" required min="{{ now()->toDateString() }}" value="{{ now()->addDays(7)->toDateString() }}" class="w-full min-h-[36px] rounded-xl border border-beige-200 bg-white px-2 py-1 text-xs">
+                                    </div>
+                                    <div>
+                                        <label for="apply-months" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Months</label>
+                                        <input id="apply-months" type="number" name="duration_months" required min="1" max="36" value="6" class="w-full min-h-[36px] rounded-xl border border-beige-200 bg-white px-2 py-1 text-xs">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="apply-phone" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Applicant Mobile</label>
+                                    <input id="apply-phone" type="tel" name="applicant_phone" required value="{{ auth()->user()?->phone ?? auth()->user()?->contact_number ?? '+63 917 000 0000' }}" class="w-full min-h-[36px] rounded-xl border border-beige-200 bg-white px-2.5 py-1 text-xs">
+                                </div>
+                                <div>
+                                    <label for="apply-msg" class="block text-[11px] font-semibold text-charcoal-900 mb-1">School / Work &amp; Notes</label>
+                                    <input id="apply-msg" type="text" name="occupation_or_school" placeholder="e.g. DWCC / OMSC Student" class="w-full min-h-[36px] rounded-xl border border-beige-200 bg-white px-2.5 py-1 text-xs">
+                                </div>
+                                <button type="submit" class="qs-btn-dark w-full min-h-[40px] px-4 py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5">
+                                    <x-icon name="clipboard-check" class="w-3.5 h-3.5 text-gold-400" />
+                                    <span>Submit Rental Application</span>
+                                </button>
+                            </form>
+                        @endif
+
                         <form action="{{ route('renter.inquiries.store', $property->id) }}" method="POST" class="space-y-3 pt-3 border-t border-beige-100">
                             @csrf
-                            <label for="sidebar-inquiry" class="block text-sm font-semibold text-charcoal-900">Send Viewing Inquiry</label>
-                            <textarea id="sidebar-inquiry" name="message" rows="3" required placeholder="Share your target move-in date or questions..."
-                                class="w-full rounded-xl border border-beige-200 bg-white px-3.5 py-2.5 text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"></textarea>
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label for="sidebar-move-in" class="block text-xs font-semibold text-charcoal-900 mb-1">Move-In Date</label>
+                                    <input id="sidebar-move-in" type="date" name="preferred_move_in" min="{{ now()->toDateString() }}"
+                                        class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-2.5 py-1.5 text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                                </div>
+                                <div>
+                                    <label for="sidebar-occupants" class="block text-xs font-semibold text-charcoal-900 mb-1">Boarders</label>
+                                    <input id="sidebar-occupants" type="number" name="occupants" min="1" max="20" value="1"
+                                        class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-2.5 py-1.5 text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label for="sidebar-phone" class="block text-xs font-semibold text-charcoal-900 mb-1">Contact Mobile (optional)</label>
+                                <input id="sidebar-phone" type="tel" name="contact_number" value="{{ auth()->user()?->phone ?? auth()->user()?->contact_number }}" placeholder="+63 9XX XXX XXXX"
+                                    class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-3 py-1.5 text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                            </div>
+                            <div>
+                                <label for="sidebar-inquiry" class="block text-sm font-semibold text-charcoal-900 mb-1">Send Viewing Inquiry</label>
+                                <textarea id="sidebar-inquiry" name="message" rows="3" required placeholder="Share your ocular visit schedule or questions..."
+                                    class="w-full rounded-xl border border-beige-200 bg-white px-3.5 py-2.5 text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"></textarea>
+                            </div>
                             <button type="submit" class="qs-shine qs-btn-gold w-full min-h-[44px] px-4 py-2.5 rounded-full text-sm flex items-center justify-center gap-2">
                                 <x-icon name="send" class="w-4 h-4" />
                                 <span>Send Booking Inquiry</span>

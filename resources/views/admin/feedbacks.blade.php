@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Feedback Moderation — MindoroStay Admin')
+@section('title', 'Feedback Moderation — QuickStay Admin')
 @section('page-title', 'Resident Feedback & Ratings')
 
 @section('content')
@@ -99,5 +99,45 @@
         <div>
             {{ $feedbacks->links() }}
         </div>
+
+        @if(isset($tenantReviews) && $tenantReviews->isNotEmpty())
+            <section class="space-y-3 pt-4">
+                <h2 class="font-display text-lg font-extrabold text-charcoal-900">Verified Tenant Reviews Moderation ({{ $tenantReviews->count() }})</h2>
+                <div class="qs-table-wrap shadow-soft">
+                    <table class="qs-table qs-table-responsive text-sm">
+                        <thead>
+                            <tr>
+                                <th scope="col">Tenant</th>
+                                <th scope="col">Boarding House</th>
+                                <th scope="col">Rating</th>
+                                <th scope="col">Status</th>
+                                <th scope="col" class="text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($tenantReviews as $rev)
+                                <tr>
+                                    <th scope="row" class="text-left font-semibold text-charcoal-900">{{ $rev->user->name ?? 'Tenant' }}</th>
+                                    <td data-label="Boarding House">{{ $rev->property->title ?? 'Boarding House' }}</td>
+                                    <td data-label="Rating" class="font-mono font-bold">{{ $rev->rating }}/5</td>
+                                    <td data-label="Status"><x-status-badge :type="$rev->status ?? 'published'" /></td>
+                                    <td data-label="Action" class="text-right">
+                                        <form method="POST" action="{{ route('admin.reviews.moderate', $rev->id) }}" class="inline-flex items-center gap-1.5">
+                                            @csrf
+                                            <select name="status" class="min-h-[34px] px-2.5 py-1 rounded-full border border-beige-200 bg-white text-xs text-charcoal-900">
+                                                <option value="published" @selected(($rev->status ?? 'published') === 'published')>Published</option>
+                                                <option value="flagged" @selected($rev->status === 'flagged')>Flagged</option>
+                                                <option value="hidden" @selected($rev->status === 'hidden')>Hidden</option>
+                                            </select>
+                                            <button type="submit" class="qs-btn-cream px-3 py-1 rounded-full text-xs">Save</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        @endif
     </div>
 @endsection

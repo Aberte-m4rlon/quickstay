@@ -5,12 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Inquiry;
 use App\Models\Message;
+use App\Models\OwnerVerification;
+use App\Models\Payment;
 use App\Models\Property;
 use App\Models\PropertyFeedback;
+use App\Models\RentalContract;
+use App\Models\SupportTicket;
+use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\AuditLogService;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
@@ -20,13 +28,16 @@ class AdminController extends Controller
         $verified = Property::where('is_verified', true)->count();
         $pending = Property::where('is_verified', false)->count();
         $owners = User::where('role', 'owner')->count();
-        $renters = User::where('role', 'renter')->count();
+        $renters = User::whereIn('role', ['renter', 'tenant'])->count();
         $pendingOwners = User::where('role', 'owner')->where('is_verified', false)->count();
         $averageRating = round((float) (PropertyFeedback::avg('rating') ?? 0), 1);
         $totalFeedbacks = PropertyFeedback::count();
         $totalInquiries = Inquiry::count();
+        $activeContracts = RentalContract::where('status', 'active')->count();
+        $openTickets = SupportTicket::whereIn('status', ['open', 'investigating'])->count();
+        $collectedPayments = Payment::where('status', 'verified')->sum('amount');
 
-        $query = Property::with(['owner', 'feedbacks']);
+        $query = Property::with(['owner', 'feedbacks', 'rooms', 'bedspaces']);
 
         if ($search = trim((string) $request->input('search', ''))) {
             $op = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
@@ -56,7 +67,10 @@ class AdminController extends Controller
             'properties',
             'averageRating',
             'totalFeedbacks',
-            'totalInquiries'
+            'totalInquiries',
+            'activeContracts',
+            'openTickets',
+            'collectedPayments'
         ));
     }
 
@@ -68,19 +82,69 @@ class AdminController extends Controller
     public function approve($id)
     {
         $property = Property::findOrFail($id);
-        $property->is_verified = true;
-        $property->save();
+        $property->update([
+            'is_verified' => true,
+            'publication_status' => 'published',
+            'rejection_reason' => null,
+            'approved_at' => now(),
+            'approved_by' => auth()->id(),
+        ]);
+
+        NotificationService::notify(
+            $property->owner_id,
+            'verification',
+            'Boarding House Approved & Published',
+            "Your listing \"{$property->title}\" is now live on QuickStay Mindoro search.",
+            '/owner/dashboard'
+        );
+
+        AuditLogService::record(auth()->user(), 'listing.approved', 'Property', $property->id, [
+            'title' => $property->title,
+        ]);
 
         return redirect()->back()->with('success', "Property \"{$property->title}\" has been verified and published.");
     }
 
-    public function reject($id)
+    public function reject(Request $request, $id)
     {
         $property = Property::findOrFail($id);
-        $property->is_verified = false;
-        $property->save();
+        $reason = $request->string('rejection_reason', 'Requires documentation or listing corrections.')->trim()->toString();
+        $property->update([
+            'is_verified' => false,
+            'is_featured' => false,
+            'publication_status' => 'rejected',
+            'rejection_reason' => $reason,
+        ]);
+
+        NotificationService::notify(
+            $property->owner_id,
+            'verification',
+            'Listing Needs Revision',
+            "\"{$property->title}\" was returned: {$reason}",
+            "/owner/properties/{$property->id}/edit"
+        );
+
+        AuditLogService::record(auth()->user(), 'listing.rejected', 'Property', $property->id, [
+            'reason' => $reason,
+        ]);
 
         return redirect()->back()->with('success', "Verification revoked for \"{$property->title}\".");
+    }
+
+    public function toggleFeatured($id)
+    {
+        $property = Property::findOrFail($id);
+        if (!$property->is_verified) {
+            return redirect()->back()->withErrors(['property' => 'Verify the listing before featuring it on the landing showcase.']);
+        }
+        $property->is_featured = !$property->is_featured;
+        $property->save();
+
+        $msg = $property->is_featured
+            ? "\"{$property->title}\" is now featured on the landing showcase."
+            : "Removed featured highlight from \"{$property->title}\".";
+
+        return redirect()->back()->with('success', $msg);
     }
 
     public function destroyProperty($id)
@@ -97,7 +161,9 @@ class AdminController extends Controller
         $query = User::withCount('properties');
 
         if ($role = $request->input('role')) {
-            if (in_array($role, ['admin', 'owner', 'renter'], true)) {
+            if ($role === 'pending_owners') {
+                $query->where('role', 'owner')->where('is_verified', false);
+            } elseif (in_array($role, ['admin', 'owner', 'renter'], true)) {
                 $query->where('role', $role);
             }
         }
@@ -113,12 +179,42 @@ class AdminController extends Controller
         $users = $query->latest()->paginate(12)->withQueryString();
         $roleCounts = [
             'all' => User::count(),
-            'admin' => User::where('role', 'admin')->count(),
+            'pending_owners' => User::where('role', 'owner')->where('is_verified', false)->count(),
             'owner' => User::where('role', 'owner')->count(),
             'renter' => User::where('role', 'renter')->count(),
+            'admin' => User::where('role', 'admin')->count(),
         ];
 
         return view('admin.users', compact('users', 'roleCounts'));
+    }
+
+    public function viewUserIdDocument($id)
+    {
+        $user = User::findOrFail($id);
+        $validId = $user->valid_id;
+        abort_unless(!empty($validId), 404);
+
+        if (str_starts_with($validId, 'http://') || str_starts_with($validId, 'https://')) {
+            return redirect()->away($validId);
+        }
+
+        if (str_starts_with($validId, 'data:')) {
+            if (preg_match('/^data:([^;]+);base64,(.+)$/s', $validId, $matches)) {
+                $mime = $matches[1] ?: 'application/octet-stream';
+                $binary = base64_decode($matches[2], true);
+                abort_if($binary === false, 404);
+                return response($binary, 200, [
+                    'Content-Type' => $mime,
+                    'Content-Disposition' => 'inline; filename="host-id-' . $user->id . '"',
+                ]);
+            }
+            abort(404);
+        }
+
+        $relPath = ltrim(str_starts_with($validId, '/storage/') ? substr($validId, strlen('/storage/')) : $validId, '/');
+        abort_unless(Storage::disk('public')->exists($relPath), 404);
+
+        return Storage::disk('public')->response($relPath);
     }
 
     public function verifyUser($id)
@@ -130,6 +226,28 @@ class AdminController extends Controller
         $user->is_verified = !$user->is_verified;
         $user->save();
 
+        if ($user->role === 'owner') {
+            OwnerVerification::updateOrCreate(
+                ['user_id' => $user->id],
+                [
+                    'business_name' => $user->name . ' Boarding Residence',
+                    'business_address' => $user->address ?: 'Mindoro, Philippines',
+                    'status' => $user->is_verified ? 'approved' : 'pending',
+                    'reviewed_by' => auth()->id(),
+                    'reviewed_at' => now(),
+                ]
+            );
+            NotificationService::notify(
+                $user->id,
+                'verification',
+                $user->is_verified ? 'Owner Identity Verified' : 'Owner Verification Returned to Pending',
+                $user->is_verified ? 'Your owner account is now verified on QuickStay.' : 'Your verification status requires follow-up.',
+                '/owner/verification'
+            );
+        }
+
+        AuditLogService::record(auth()->user(), $user->is_verified ? 'user.verified' : 'user.unverified', 'User', $user->id);
+
         $state = $user->is_verified ? 'verified' : 'set to pending';
         return redirect()->back()->with('success', "Account for {$user->name} is now {$state}.");
     }
@@ -139,8 +257,12 @@ class AdminController extends Controller
         $feedbacks = PropertyFeedback::with(['user', 'property'])->latest()->paginate(12);
         $avgRating = round((float) (PropertyFeedback::avg('rating') ?? 0), 1);
         $totalFeedbacks = PropertyFeedback::count();
+        $tenantReviews = \App\Models\Review::with(['user:id,name,email', 'property:id,title,city'])
+            ->latest()
+            ->take(25)
+            ->get();
 
-        return view('admin.feedbacks', compact('feedbacks', 'avgRating', 'totalFeedbacks'));
+        return view('admin.feedbacks', compact('feedbacks', 'avgRating', 'totalFeedbacks', 'tenantReviews'));
     }
 
     public function destroyFeedback($id)
@@ -175,9 +297,18 @@ class AdminController extends Controller
             $dbVersion = strtoupper($driver);
         }
 
-        $isSupabase = str_contains((string) config('database.connections.pgsql.url', ''), 'supabase')
+        $isPgSqlConnected = $driver === 'pgsql';
+        $isSupabase = $isPgSqlConnected && (
+            str_contains((string) config('database.connections.pgsql.url', ''), 'supabase')
             || str_contains((string) config('database.connections.pgsql.host', ''), 'supabase')
-            || (bool) config('services.supabase.url');
+        );
+
+        $hasSupabaseStorage = (string) config('services.supabase.url') !== ''
+            && (string) config('services.supabase.service_role_key') !== '';
+        $mailDriver = (string) config('mail.default', 'log');
+        $hasRealMailer = !in_array($mailDriver, ['log', 'array'], true);
+        $fallbackKey = 'base64:' . base64_encode(hash('sha256', 'quickstay-vercel-app-key', true));
+        $hasCustomAppKey = (string) config('app.key') !== '' && (string) config('app.key') !== $fallbackKey;
 
         return view('admin.info', compact(
             'totalUsers',
@@ -189,7 +320,12 @@ class AdminController extends Controller
             'users',
             'driver',
             'dbVersion',
-            'isSupabase'
+            'isSupabase',
+            'isPgSqlConnected',
+            'hasSupabaseStorage',
+            'mailDriver',
+            'hasRealMailer',
+            'hasCustomAppKey'
         ));
     }
 
@@ -202,12 +338,33 @@ class AdminController extends Controller
     public function settings()
     {
         $user = auth()->user();
-        return view('admin.settings', compact('user'));
+        $platformSettings = SystemSetting::all()->pluck('value', 'key');
+        return view('admin.settings', compact('user', 'platformSettings'));
     }
 
     public function updateSettings(Request $request)
     {
         $user = auth()->user();
+
+        if ($request->filled('settings_section') && $request->input('settings_section') === 'platform') {
+            $platform = $request->validate([
+                'support_email' => ['nullable', 'email', 'max:160'],
+                'support_phone' => ['nullable', 'string', 'max:40'],
+                'reservation_hold_hours' => ['nullable', 'integer', 'min:6', 'max:168'],
+                'default_due_day' => ['nullable', 'integer', 'min:1', 'max:28'],
+                'late_fee_percent' => ['nullable', 'numeric', 'min:0', 'max:30'],
+            ]);
+
+            foreach ($platform as $k => $v) {
+                if ($v !== null) {
+                    SystemSetting::setValue($k, (string) $v, 'platform', $user->id);
+                }
+            }
+
+            AuditLogService::record($user, 'settings.platform_updated', 'SystemSetting', null, $platform);
+
+            return redirect()->route('admin.settings')->with('success', 'Platform configuration saved cleanly.');
+        }
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -232,6 +389,8 @@ class AdminController extends Controller
         }
 
         $user->save();
+
+        AuditLogService::record($user, 'admin.profile_settings_updated', 'User', $user->id);
 
         return redirect()->route('admin.settings')->with('success', 'Admin settings updated successfully!');
     }

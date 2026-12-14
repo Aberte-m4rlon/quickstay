@@ -20,6 +20,43 @@
 
         <form method="POST" action="" class="mt-5 space-y-4">
             @csrf
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                    <label for="inquiry-move-in" class="block text-xs font-semibold text-charcoal-900 mb-1">Target Move-In</label>
+                    <input
+                        id="inquiry-move-in"
+                        type="date"
+                        name="preferred_move_in"
+                        min="{{ now()->toDateString() }}"
+                        class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-beige-200 bg-ivory-50 text-xs sm:text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
+                    >
+                </div>
+                <div>
+                    <label for="inquiry-occupants" class="block text-xs font-semibold text-charcoal-900 mb-1">Boarders</label>
+                    <input
+                        id="inquiry-occupants"
+                        type="number"
+                        name="occupants"
+                        min="1"
+                        max="20"
+                        value="1"
+                        class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-beige-200 bg-ivory-50 text-xs sm:text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
+                    >
+                </div>
+                <div>
+                    <label for="inquiry-phone" class="block text-xs font-semibold text-charcoal-900 mb-1">Mobile / SMS</label>
+                    <input
+                        id="inquiry-phone"
+                        type="tel"
+                        name="contact_number"
+                        value="{{ auth()->user()?->phone ?? auth()->user()?->contact_number }}"
+                        placeholder="+63 9XX..."
+                        class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-beige-200 bg-ivory-50 text-xs sm:text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
+                    >
+                </div>
+            </div>
+
             <div>
                 <label for="inquiry-message" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Your Message to the Owner</label>
                 <textarea
@@ -28,7 +65,7 @@
                     rows="4"
                     required
                     autofocus
-                    placeholder="Hi! I'm interested in viewing this unit and checking move-in availability..."
+                    placeholder="Hi! I'm interested in viewing this boarding house and confirming open bedspaces or single rooms..."
                     class="w-full rounded-xl border border-beige-200 bg-ivory-50 px-4 py-3 text-sm text-charcoal-900 placeholder:text-taupe-400 focus:border-gold-500 focus:ring-gold-500 transition"
                 ></textarea>
             </div>

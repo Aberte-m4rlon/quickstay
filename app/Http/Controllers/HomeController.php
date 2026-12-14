@@ -76,16 +76,32 @@ class HomeController extends Controller
         $visibleProperties = $isAuthenticated ? $properties : $properties->take($guestPreviewLimit);
         $lockedPropertiesCount = $isAuthenticated ? 0 : max(0, $properties->count() - $guestPreviewLimit);
 
-        $propertyTypes = Property::where('is_verified', true)->distinct()->pluck('property_type')->filter()->values();
-        $cities = Property::where('is_verified', true)->whereNotNull('city')->distinct()->orderBy('city')->pluck('city')->filter()->values();
+        $featuredProperties = Property::published()
+            ->with(['owner', 'feedbacks', 'rooms.bedspaces'])
+            ->where('is_featured', true)
+            ->latest()
+            ->take(6)
+            ->get();
+
+        $recentProperties = Property::published()
+            ->with(['owner', 'feedbacks', 'rooms.bedspaces'])
+            ->latest()
+            ->take(4)
+            ->get();
+
+        $propertyTypes = Property::published()->distinct()->pluck('property_type')->filter()->values();
+        $cities = Property::published()->whereNotNull('city')->distinct()->orderBy('city')->pluck('city')->filter()->values();
+        $provinces = \App\Support\Mindoro::provinceNames();
+        $mindoroMunicipalities = \App\Support\Mindoro::municipalities();
 
         $avgRatingRaw = PropertyFeedback::avg('rating');
         $stats = [
-            'verified_stays' => Property::where('is_verified', true)->count(),
+            'verified_stays' => Property::published()->count(),
             'cities' => $cities->count(),
             'avg_rating' => $avgRatingRaw !== null ? round((float) $avgRatingRaw, 1) : 0.0,
             'total_reviews' => PropertyFeedback::count(),
             'verified_owners' => User::where('role', 'owner')->where('is_verified', true)->count(),
+            'available_bedspaces' => \App\Models\Bedspace::where('status', 'available')->whereNull('active_tenant_id')->count(),
         ];
 
         return view('welcome', compact(
@@ -93,8 +109,12 @@ class HomeController extends Controller
             'visibleProperties',
             'lockedPropertiesCount',
             'carouselProperties',
+            'featuredProperties',
+            'recentProperties',
             'propertyTypes',
             'cities',
+            'provinces',
+            'mindoroMunicipalities',
             'stats',
             'hasActiveFilter'
         ));
@@ -102,12 +122,19 @@ class HomeController extends Controller
 
     public function show($id)
     {
-        $property = Property::with(['owner', 'feedbacks.user', 'images', 'roommates'])
-            ->findOrFail($id);
+        $property = Property::with([
+            'owner',
+            'feedbacks.user',
+            'images',
+            'roommates',
+            'rooms.bedspaces',
+            'houseRulesList',
+            'houseAmenities',
+        ])->findOrFail($id);
 
         if (!$property->is_verified) {
             $user = auth()->user();
-            abort_unless($user && ($user->role === 'admin' || $user->id === $property->owner_id), 404);
+            abort_unless($user && ($user->isAdmin() || $user->id === $property->owner_id), 404);
         }
 
         return view('renter.show', compact('property'));

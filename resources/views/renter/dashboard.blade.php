@@ -1,7 +1,7 @@
 @extends('layouts.renter')
 
-@section('title', 'Explore Boarding Houses — MindoroStay')
-@section('page-title', 'Oriental Mindoro Boarding Houses')
+@section('title', 'Explore Boarding Houses — QuickStay')
+@section('page-title', 'Mindoro Boarding Houses')
 
 @section('topbar-actions')
     <a href="{{ route('renter.messages.index') }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-xs sm:text-sm font-semibold text-charcoal-900 transition shadow-sm">
@@ -19,16 +19,24 @@
         <section id="renter-search-panel" data-reveal class="qs-card p-5 sm:p-6 space-y-5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
-                    <h1 class="font-display text-xl sm:text-2xl font-extrabold text-charcoal-900">Find your Oriental Mindoro boarding house</h1>
-                    <p class="text-xs sm:text-sm text-taupe-500 mt-0.5">Browse {{ $properties->count() }} verified boarding houses with live slots, map pins, and direct landlord chat.</p>
+                    <h1 class="font-display text-xl sm:text-2xl font-extrabold text-charcoal-900">Find your Mindoro boarding house</h1>
+                    <p class="text-xs sm:text-sm text-taupe-500 mt-0.5">Browse {{ $properties->count() }} verified boarding houses across Oriental &amp; Occidental Mindoro.</p>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" data-saved-filter aria-pressed="false"
-                        class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-beige-200 bg-white hover:bg-danger-50 text-xs font-semibold text-charcoal-900 transition active:scale-95 whitespace-nowrap">
+                    <button type="button" data-saved-filter aria-pressed="{{ request()->boolean('saved') ? 'true' : 'false' }}"
+                        class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 whitespace-nowrap {{ request()->boolean('saved') ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'border-beige-200 bg-white hover:bg-danger-50 text-charcoal-900' }}">
                         <x-icon name="heart" class="w-3.5 h-3.5 text-danger-600" />
-                        <span>Saved (<span data-saved-count>0</span>)</span>
+                        <span>Saved (<span data-saved-count>{{ count(auth()->user()->favoriteIds()) }}</span>)</span>
                     </button>
+                    <a href="{{ route('renter.dashboard', ['province' => 'Oriental Mindoro']) }}"
+                        class="shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 {{ request('province') === 'Oriental Mindoro' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white border-beige-200 text-charcoal-900 hover:bg-cream-100' }}">
+                        Oriental Mindoro
+                    </a>
+                    <a href="{{ route('renter.dashboard', ['province' => 'Occidental Mindoro']) }}"
+                        class="shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 {{ request('province') === 'Occidental Mindoro' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white border-beige-200 text-charcoal-900 hover:bg-cream-100' }}">
+                        Occidental Mindoro
+                    </a>
                     <a href="{{ route('renter.dashboard', ['status' => 'available']) }}"
                         class="shrink-0 px-3.5 py-2 rounded-full border text-xs font-semibold transition active:scale-95 {{ request('status') === 'available' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white border-beige-200 text-charcoal-900 hover:bg-cream-100' }}">
                         Available Now
@@ -42,16 +50,25 @@
 
             <search>
                 <form method="GET" action="{{ route('renter.dashboard') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
-                    <div class="lg:col-span-4">
-                        <label for="renter-search" class="block text-xs font-semibold text-taupe-600 mb-1">Municipality, Street, or Title</label>
+                    <div class="lg:col-span-3">
+                        <label for="renter-search" class="block text-xs font-semibold text-taupe-600 mb-1">Municipality, Barangay, or Title</label>
                         <input
                             id="renter-search"
                             type="search"
                             name="search"
                             value="{{ request('search') }}"
-                            placeholder="Search Calapan, Victoria, Pinamalayan..."
+                            placeholder="Calapan, San Jose, Victoria..."
                             class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
                         >
+                    </div>
+
+                    <div class="lg:col-span-2">
+                        <label for="renter-province" class="block text-xs font-semibold text-taupe-600 mb-1">Province</label>
+                        <select id="renter-province" name="province" class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                            <option value="all">All Mindoro</option>
+                            <option value="Oriental Mindoro" @selected(request('province') === 'Oriental Mindoro')>Oriental Mindoro</option>
+                            <option value="Occidental Mindoro" @selected(request('province') === 'Occidental Mindoro')>Occidental Mindoro</option>
+                        </select>
                     </div>
 
                     <div class="lg:col-span-2">
@@ -70,12 +87,13 @@
                             <option value="">Any Status</option>
                             <option value="available" @selected(request('status') === 'available')>Available</option>
                             <option value="partial" @selected(request('status') === 'partial')>Partial Slots</option>
+                            <option value="reserved" @selected(request('status') === 'reserved')>Reserved</option>
                             <option value="full" @selected(request('status') === 'full')>Full</option>
                         </select>
                     </div>
 
-                    <div class="lg:col-span-2">
-                        <label for="renter-max-price" class="block text-xs font-semibold text-taupe-600 mb-1">Max Budget (₱/mo)</label>
+                    <div class="lg:col-span-1">
+                        <label for="renter-max-price" class="block text-xs font-semibold text-taupe-600 mb-1">Max Budget</label>
                         <input
                             id="renter-max-price"
                             type="number"
@@ -83,8 +101,8 @@
                             min="500"
                             step="250"
                             value="{{ request('max_price') }}"
-                            placeholder="e.g. 4000"
-                            class="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
+                            placeholder="4000"
+                            class="w-full min-h-[44px] px-3 py-2 rounded-xl border border-beige-200 bg-white text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
                         >
                     </div>
 
@@ -92,7 +110,7 @@
                         <button type="submit" class="qs-shine qs-btn-gold w-full min-h-[44px] px-4 py-2 rounded-full text-sm shadow-sm">
                             Apply
                         </button>
-                        @if(request()->hasAny(['search', 'type', 'status', 'max_price', 'sort']))
+                        @if(request()->hasAny(['search', 'province', 'type', 'status', 'max_price', 'sort', 'wifi', 'ac', 'furnished']))
                             <a href="{{ route('renter.dashboard') }}" class="min-h-[44px] px-3.5 py-2 rounded-full border border-beige-200 text-xs font-semibold text-charcoal-800 hover:bg-cream-100 inline-flex items-center">
                                 Reset
                             </a>
@@ -102,26 +120,26 @@
             </search>
         </section>
 
-        {{-- Interactive Oriental Mindoro Map --}}
+        {{-- Interactive Mindoro Map --}}
         <section id="renter-map">
             <x-boarding-map
                 :properties="$properties"
                 map-id="renterMindoroMap"
-                title="Oriental Mindoro Boarding House Map"
-                subtitle="Inspect exact pins across matching boarding houses in Oriental Mindoro and view street coordinates."
+                title="Mindoro Boarding House Map"
+                subtitle="Inspect exact pins across matching boarding houses in Oriental &amp; Occidental Mindoro."
                 height-class="h-[340px] sm:h-[400px]"
             />
         </section>
 
         {{-- Featured Stays Accessible Scroll-Snap Carousel --}}
-        @if($featuredProperties->isNotEmpty() && !request('search'))
+        @if($featuredProperties->isNotEmpty() && !request('search') && !request()->boolean('saved'))
             <section data-carousel data-reveal aria-roledescription="carousel" aria-label="Featured verified boarding houses" class="space-y-4">
                 <div class="flex items-center justify-between gap-4">
                     <div class="flex items-start gap-3">
                         <span class="w-1 h-7 rounded-full bg-gold-500 mt-1 shrink-0" aria-hidden="true"></span>
                         <div>
                             <h2 class="font-display text-xl font-extrabold text-charcoal-900">Featured &amp; Top-Rated Boarding Houses</h2>
-                            <p class="text-xs sm:text-sm text-taupe-500">Handpicked Oriental Mindoro boarding houses with high boarder ratings.</p>
+                            <p class="text-xs sm:text-sm text-taupe-500">Handpicked Mindoro boarding houses with high boarder ratings.</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2">
@@ -150,7 +168,9 @@
         {{-- All Properties Grid --}}
         <section id="renterDirectorySection" class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <h2 class="font-display text-xl font-extrabold text-charcoal-900">All Verified Properties ({{ $properties->count() }})</h2>
+                <h2 class="font-display text-xl font-extrabold text-charcoal-900">
+                    {{ request()->boolean('saved') ? 'My Saved Favorites' : 'All Verified Properties' }} ({{ $properties->count() }})
+                </h2>
                 <form method="GET" action="{{ route('renter.dashboard') }}" class="flex items-center gap-2">
                     @foreach(request()->except('sort') as $k => $v)
                         <input type="hidden" name="{{ $k }}" value="{{ $v }}">
@@ -182,6 +202,17 @@
                         </div>
                     @endforeach
                 </div>
+            @elseif(request()->boolean('saved'))
+                <div class="qs-card p-10 text-center space-y-3">
+                    <div class="w-11 h-11 rounded-2xl bg-danger-50 border border-danger-200 text-danger-600 flex items-center justify-center mx-auto">
+                        <x-icon name="heart" class="w-5 h-5" />
+                    </div>
+                    <h3 class="text-lg font-bold text-charcoal-900">No saved favorites yet</h3>
+                    <p class="text-sm text-taupe-500">Bookmark any Mindoro boarding house with the heart button to compare stays here.</p>
+                    <a href="{{ route('renter.dashboard') }}" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full qs-btn-gold text-xs">
+                        <span>Browse All Boarding Houses</span>
+                    </a>
+                </div>
             @else
                 <div class="qs-card p-10 text-center space-y-2">
                     <h3 class="text-lg font-bold text-charcoal-900">No properties matched your filters</h3>
@@ -191,27 +222,80 @@
         </section>
 
         {{-- My Sent Inquiries --}}
-        @if($myInquiries->isNotEmpty())
-            <section class="space-y-4">
-                <h2 class="font-display text-xl font-extrabold text-charcoal-900">My Sent Inquiries</h2>
+        <section id="renter-inquiries" class="space-y-4">
+            <div class="flex items-center justify-between gap-3">
+                <div>
+                    <h2 class="font-display text-xl font-extrabold text-charcoal-900">My Viewing &amp; Booking Inquiries</h2>
+                    <p class="text-xs sm:text-sm text-taupe-500">Track host responses, move-in dates, and open direct chat threads.</p>
+                </div>
+                @if(($respondedInquiriesCount ?? 0) > 0)
+                    <span class="px-3 py-1 rounded-full bg-success-50 border border-success-200 text-success-700 text-xs font-bold">
+                        {{ $respondedInquiriesCount }} Updated
+                    </span>
+                @endif
+            </div>
+
+            @if($myInquiries->isNotEmpty())
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     @foreach($myInquiries as $inq)
                         <div class="qs-card p-4 sm:p-5 flex flex-col justify-between gap-3">
                             <div class="flex items-start justify-between gap-3">
-                                <div>
-                                    <a href="{{ route('renter.properties.show', $inq->property_id) }}" class="font-bold text-sm text-charcoal-900 hover:text-gold-700 transition">
+                                <div class="min-w-0">
+                                    <a href="{{ route('renter.properties.show', $inq->property_id) }}" class="font-bold text-sm text-charcoal-900 hover:text-gold-700 transition block truncate">
                                         {{ $inq->property->title ?? 'Property Listing' }}
                                     </a>
-                                    <p class="text-xs text-taupe-500 mt-0.5">{{ $inq->created_at->diffForHumans() }}</p>
+                                    <p class="text-xs text-taupe-500 mt-0.5">
+                                        Sent {{ $inq->created_at?->diffForHumans() }}
+                                        @if($inq->preferred_move_in)
+                                            &bull; Move-in: {{ $inq->preferred_move_in->format('M j, Y') }}
+                                        @endif
+                                        @if(($inq->occupants ?? 1) > 1)
+                                            &bull; {{ $inq->occupants }} boarders
+                                        @endif
+                                    </p>
                                 </div>
-                                <x-status-badge :type="$inq->status" />
+                                <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                                    <x-status-badge :type="$inq->status" />
+                                    @if(($inq->decision ?? 'pending') !== 'pending')
+                                        <x-status-badge :type="$inq->decision" />
+                                    @endif
+                                </div>
                             </div>
+
                             <p class="text-sm text-charcoal-800 bg-ivory-100 rounded-xl p-3 border border-beige-200">{{ $inq->message }}</p>
+
+                            @if(!empty($inq->host_notes))
+                                <div class="text-xs text-charcoal-900 bg-gold-50 border border-gold-200 rounded-xl p-3">
+                                    <span class="font-bold text-gold-700 uppercase tracking-wider text-[10px] block mb-0.5">Host Reply Note</span>
+                                    <span>{{ $inq->host_notes }}</span>
+                                </div>
+                            @endif
+
+                            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-beige-100">
+                                <a href="{{ route('renter.messages.chat', $inq->property_id) }}" class="inline-flex items-center gap-1.5 text-xs font-semibold text-gold-700 hover:underline">
+                                    <x-icon name="message-circle" class="w-3.5 h-3.5" />
+                                    <span>Message Host</span>
+                                </a>
+                                <button
+                                    type="button"
+                                    data-open-dialog="confirmActionModal"
+                                    data-form-action="{{ route('renter.inquiries.destroy', $inq->id) }}"
+                                    data-dialog-title="Cancel this inquiry?"
+                                    data-dialog-subtitle="This withdraws your viewing inquiry for {{ $inq->property->title ?? 'this boarding house' }}."
+                                    class="px-3 py-1 rounded-full border border-beige-200 bg-white hover:bg-danger-50 text-xs font-semibold text-taupe-600 hover:text-danger-700 transition"
+                                >
+                                    Cancel Inquiry
+                                </button>
+                            </div>
                         </div>
                     @endforeach
                 </div>
-            </section>
-        @endif
+            @else
+                <div class="qs-card p-6 text-sm text-taupe-500">
+                    No viewing inquiries sent yet. Tap <strong>Inquire</strong> on any boarding house card to request an ocular visit.
+                </div>
+            @endif
+        </section>
     </div>
 
     {{-- Quick Inquiry Modal (<dialog>) --}}

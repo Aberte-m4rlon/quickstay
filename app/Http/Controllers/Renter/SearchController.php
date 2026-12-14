@@ -22,13 +22,21 @@ class SearchController extends Controller
                 $q->where('title', $op, "%{$search}%")
                   ->orWhere('address', $op, "%{$search}%")
                   ->orWhere('city', $op, "%{$search}%")
+                  ->orWhere('barangay', $op, "%{$search}%")
+                  ->orWhere('province', $op, "%{$search}%")
                   ->orWhere('property_type', $op, "%{$search}%")
                   ->orWhere('description', $op, "%{$search}%");
             });
         }
 
+        if ($province = trim((string) $request->input('province', ''))) {
+            if ($province !== 'all') {
+                $query->where('province', $province);
+            }
+        }
+
         if ($status = $request->input('status')) {
-            if (in_array($status, ['available', 'partial', 'full'], true)) {
+            if (in_array($status, ['available', 'partial', 'full', 'reserved', 'maintenance'], true)) {
                 $query->where('status', $status);
             }
         }
@@ -39,10 +47,24 @@ class SearchController extends Controller
             }
         }
 
+        if ($request->boolean('wifi')) {
+            $query->where('has_wifi', true);
+        }
+        if ($request->boolean('ac')) {
+            $query->where('has_ac', true);
+        }
+        if ($request->boolean('furnished')) {
+            $query->where('furnished', true);
+        }
+
         if ($maxPrice = $request->input('max_price')) {
             if (is_numeric($maxPrice) && (float) $maxPrice > 0) {
                 $query->where('price', '<=', (float) $maxPrice);
             }
+        }
+
+        if ($request->boolean('saved')) {
+            $query->whereHas('favoritedBy', fn ($q) => $q->where('users.id', auth()->id()));
         }
 
         $sort = $request->input('sort', 'featured');
@@ -68,14 +90,21 @@ class SearchController extends Controller
             ->filter()
             ->values();
 
-        $myInquiries = Inquiry::with('property')
+        $myInquiries = Inquiry::with('property.owner')
             ->where('user_id', auth()->id())
             ->latest()
-            ->take(6)
+            ->take(10)
             ->get();
 
         $unreadMessagesCount = Message::where('receiver_id', auth()->id())
             ->where('is_read', false)
+            ->count();
+
+        $respondedInquiriesCount = Inquiry::where('user_id', auth()->id())
+            ->where(function ($q) {
+                $q->where('status', 'responded')
+                  ->orWhereIn('decision', ['approved', 'declined']);
+            })
             ->count();
 
         return view('renter.dashboard', compact(
@@ -83,7 +112,8 @@ class SearchController extends Controller
             'featuredProperties',
             'propertyTypes',
             'myInquiries',
-            'unreadMessagesCount'
+            'unreadMessagesCount',
+            'respondedInquiriesCount'
         ));
     }
 

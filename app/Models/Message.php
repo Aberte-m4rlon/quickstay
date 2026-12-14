@@ -10,6 +10,7 @@ class Message extends Model
     use HasFactory;
 
     protected $fillable = [
+        'conversation_id',
         'property_id',   // optional, if related to a property
         'user_id',       // sender (the one who sent the message)
         'receiver_id',   // receiver (who gets the message)
@@ -31,5 +32,9 @@ class Message extends Model
 
     public function property() {
         return $this->belongsTo(Property::class);
+    }
+
+    public function conversation() {
+        return $this->belongsTo(Conversation::class);
     }
 }
