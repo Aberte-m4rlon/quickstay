@@ -14,7 +14,7 @@
 <div class="space-y-6">
     {{-- KPI Summary Strip --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="qs-card p-5 space-y-1">
+        <div class="qs-card qs-card-hover p-5 space-y-1">
             <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Active Rental</div>
             <div class="font-display text-2xl font-extrabold text-charcoal-900">
                 {{ $activeContract ? 'Active Stay' : 'None Yet' }}
@@ -24,23 +24,23 @@
             </div>
         </div>
 
-        <div class="qs-card p-5 space-y-1">
+        <div class="qs-card qs-card-hover p-5 space-y-1">
             <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Open Applications</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-charcoal-900">{{ $applicationsCount }}</div>
+            <div class="font-display text-2xl font-extrabold font-mono text-charcoal-900" data-count-to="{{ $applicationsCount }}" data-format="comma">{{ $applicationsCount }}</div>
             <a href="{{ route('tenant.applications') }}" class="text-xs font-semibold text-gold-700 hover:underline inline-block">Manage applications &rarr;</a>
         </div>
 
-        <div class="qs-card p-5 space-y-1">
+        <div class="qs-card qs-card-hover p-5 space-y-1">
             <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Unpaid Rent Balance</div>
-            <div class="font-display text-2xl font-extrabold font-mono {{ $outstandingTotal > 0 ? 'text-danger-700' : 'text-success-700' }}">
+            <div class="font-display text-2xl font-extrabold font-mono {{ $outstandingTotal > 0 ? 'text-danger-700' : 'text-success-700' }}" data-count-to="{{ (float) $outstandingTotal }}" data-prefix="₱" data-decimals="2" data-format="comma">
                 ₱{{ number_format($outstandingTotal, 2) }}
             </div>
             <a href="{{ route('tenant.payments') }}" class="text-xs font-semibold text-gold-700 hover:underline inline-block">View invoices &rarr;</a>
         </div>
 
-        <div class="qs-card p-5 space-y-1">
+        <div class="qs-card qs-card-hover p-5 space-y-1">
             <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Saved Listings</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-charcoal-900">{{ $savedCount }}</div>
+            <div class="font-display text-2xl font-extrabold font-mono text-charcoal-900" data-count-to="{{ $savedCount }}" data-format="comma">{{ $savedCount }}</div>
             <a href="{{ route('tenant.saved') }}" class="text-xs font-semibold text-gold-700 hover:underline inline-block">View saved &rarr;</a>
         </div>
     </div>

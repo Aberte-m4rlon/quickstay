@@ -12,12 +12,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.partials.vt-head')
 </head>
 <body class="min-h-screen antialiased bg-ivory-100 text-charcoal-900">
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
     {{-- Mobile Minimal Top Header (< lg) — Strictly No Hamburger / Menu Button --}}
-    <header class="lg:hidden sticky top-0 z-40 qs-header">
+    <header id="qs-site-header" data-site-header data-scrolled="false" class="lg:hidden sticky top-0 z-40 qs-header">
         <div class="px-4 h-16 flex items-center justify-between gap-3">
             <a href="{{ route('home') }}" class="rounded-xl shrink-0">
                 <x-brand-logo size="sm" />

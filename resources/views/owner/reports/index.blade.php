@@ -11,22 +11,22 @@
     @endphp
 
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="qs-card p-5">
+        <div class="qs-card qs-card-hover p-5">
             <div class="text-xs font-bold uppercase text-taupe-500">Occupancy Rate</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-charcoal-900 mt-1">{{ $occRate }}%</div>
+            <div class="font-display text-2xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ $occRate }}" data-decimals="1" data-suffix="%">{{ $occRate }}%</div>
             <div class="text-xs text-taupe-500">{{ $occupiedBeds }} / {{ $totalBeds }} bedspaces occupied</div>
         </div>
-        <div class="qs-card p-5">
+        <div class="qs-card qs-card-hover p-5">
             <div class="text-xs font-bold uppercase text-taupe-500">Verified Income</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-success-700 mt-1">₱{{ number_format($totalCollected, 2) }}</div>
+            <div class="font-display text-2xl font-extrabold font-mono text-success-700 mt-1" data-count-to="{{ (float) $totalCollected }}" data-prefix="₱" data-decimals="2" data-format="comma">₱{{ number_format($totalCollected, 2) }}</div>
         </div>
-        <div class="qs-card p-5">
+        <div class="qs-card qs-card-hover p-5">
             <div class="text-xs font-bold uppercase text-taupe-500">Logged Expenses</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-danger-700 mt-1">₱{{ number_format($totalExpenses, 2) }}</div>
+            <div class="font-display text-2xl font-extrabold font-mono text-danger-700 mt-1" data-count-to="{{ (float) $totalExpenses }}" data-prefix="₱" data-decimals="2" data-format="comma">₱{{ number_format($totalExpenses, 2) }}</div>
         </div>
-        <div class="qs-card p-5">
+        <div class="qs-card qs-card-hover p-5">
             <div class="text-xs font-bold uppercase text-taupe-500">Net Position</div>
-            <div class="font-display text-2xl font-extrabold font-mono {{ $netCashflow >= 0 ? 'text-success-700' : 'text-danger-700' }} mt-1">₱{{ number_format($netCashflow, 2) }}</div>
+            <div class="font-display text-2xl font-extrabold font-mono {{ $netCashflow >= 0 ? 'text-success-700' : 'text-danger-700' }} mt-1" data-count-to="{{ (float) $netCashflow }}" data-prefix="₱" data-decimals="2" data-format="comma">₱{{ number_format($netCashflow, 2) }}</div>
             <div class="text-xs text-taupe-500">Outstanding rent: ₱{{ number_format($outstandingRent, 2) }}</div>
         </div>
     </div>
@@ -48,7 +48,7 @@
                         <span class="text-xs font-mono font-bold text-charcoal-800">{{ $pct }}% Occupied</span>
                     </div>
                     <div class="w-full h-2.5 rounded-full bg-beige-200 overflow-hidden">
-                        <div class="h-full bg-gold-500 rounded-full" style="width: {{ $pct }}%"></div>
+                        <div class="qs-bar-fill h-full bg-gold-500 rounded-full" style="width: {{ $pct }}%"></div>
                     </div>
                     <div class="text-xs text-taupe-600 flex flex-wrap gap-4">
                         <span>Rooms: {{ $prop->rooms->count() }}</span>

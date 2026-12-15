@@ -6,10 +6,10 @@
 @section('content')
 <div class="space-y-6">
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="qs-card p-5"><div class="text-xs font-bold uppercase text-taupe-500">Total Accounts</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $metrics['users'] }}</div><div class="text-xs text-taupe-500">{{ $metrics['tenants'] }} Tenants &bull; {{ $metrics['owners'] }} Owners</div></div>
-        <div class="qs-card p-5"><div class="text-xs font-bold uppercase text-taupe-500">Published Houses</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $metrics['publishedHouses'] }}</div></div>
-        <div class="qs-card p-5"><div class="text-xs font-bold uppercase text-taupe-500">Bedspaces Tracked</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $metrics['totalBedspaces'] }}</div><div class="text-xs text-taupe-500">{{ $metrics['occupiedBedspaces'] }} Occupied &bull; {{ $metrics['reservedBedspaces'] }} Reserved</div></div>
-        <div class="qs-card p-5"><div class="text-xs font-bold uppercase text-taupe-500">Active Contracts</div><div class="font-mono text-2xl font-extrabold text-success-700 mt-1">{{ $metrics['activeContracts'] }}</div></div>
+        <div class="qs-card qs-card-hover p-5"><div class="text-xs font-bold uppercase text-taupe-500">Total Accounts</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1" data-count-to="{{ $metrics['users'] }}" data-format="comma">{{ $metrics['users'] }}</div><div class="text-xs text-taupe-500">{{ $metrics['tenants'] }} Tenants &bull; {{ $metrics['owners'] }} Owners</div></div>
+        <div class="qs-card qs-card-hover p-5"><div class="text-xs font-bold uppercase text-taupe-500">Published Houses</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1" data-count-to="{{ $metrics['publishedHouses'] }}" data-format="comma">{{ $metrics['publishedHouses'] }}</div></div>
+        <div class="qs-card qs-card-hover p-5"><div class="text-xs font-bold uppercase text-taupe-500">Bedspaces Tracked</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1" data-count-to="{{ $metrics['totalBedspaces'] }}" data-format="comma">{{ $metrics['totalBedspaces'] }}</div><div class="text-xs text-taupe-500">{{ $metrics['occupiedBedspaces'] }} Occupied &bull; {{ $metrics['reservedBedspaces'] }} Reserved</div></div>
+        <div class="qs-card qs-card-hover p-5"><div class="text-xs font-bold uppercase text-taupe-500">Active Contracts</div><div class="font-mono text-2xl font-extrabold text-success-700 mt-1" data-count-to="{{ $metrics['activeContracts'] }}" data-format="comma">{{ $metrics['activeContracts'] }}</div></div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">

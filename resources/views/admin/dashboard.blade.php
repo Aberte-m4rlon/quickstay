@@ -57,28 +57,28 @@
 
         {{-- Governance & Operations Quick-Nav Strip --}}
         <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <a href="{{ route('admin.rentals.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+            <a href="{{ route('admin.rentals.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
                 <x-icon name="clipboard-check" class="w-4 h-4 text-gold-600 shrink-0" />
                 <span class="text-xs font-bold text-charcoal-900 truncate">Rentals</span>
             </a>
-            <a href="{{ route('admin.payments.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+            <a href="{{ route('admin.payments.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
                 <x-icon name="receipt" class="w-4 h-4 text-gold-600 shrink-0" />
                 <span class="text-xs font-bold text-charcoal-900 truncate">Payments</span>
             </a>
-            <a href="{{ route('admin.complaints.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+            <a href="{{ route('admin.complaints.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
                 <x-icon name="shield-alert" class="w-4 h-4 text-gold-600 shrink-0" />
                 <span class="text-xs font-bold text-charcoal-900 truncate">Complaints</span>
             </a>
-            <a href="{{ route('admin.analytics.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+            <a href="{{ route('admin.analytics.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
                 <x-icon name="bar-chart-3" class="w-4 h-4 text-gold-600 shrink-0" />
                 <span class="text-xs font-bold text-charcoal-900 truncate">Analytics</span>
             </a>
             @if(auth()->user()->isSuperAdmin())
-                <a href="{{ route('admin.roles.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+                <a href="{{ route('admin.roles.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
                     <x-icon name="lock" class="w-4 h-4 text-gold-600 shrink-0" />
                     <span class="text-xs font-bold text-charcoal-900 truncate">Roles &amp; Admins</span>
                 </a>
-                <a href="{{ route('admin.audit_logs') }}" class="qs-card p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
+                <a href="{{ route('admin.audit_logs') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition flex items-center gap-2.5">
                     <x-icon name="layers" class="w-4 h-4 text-gold-600 shrink-0" />
                     <span class="text-xs font-bold text-charcoal-900 truncate">Audit Logs</span>
                 </a>

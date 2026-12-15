@@ -12,6 +12,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @include('layouts.partials.vt-head')
 </head>
 <body class="min-h-screen bg-ivory-100 text-charcoal-900 antialiased">
     <a href="#main-content" class="skip-link">Skip to main content</a>
@@ -35,7 +36,7 @@
 
     <div class="min-h-screen flex">
         {{-- Persistent Desktop Sidebar (>= lg) --}}
-        <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-cream-100 text-charcoal-900 border-r border-beige-200 sticky top-0 h-screen overflow-y-auto">
+        <aside data-workspace-sidebar class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-cream-100 text-charcoal-900 border-r border-beige-200 sticky top-0 h-screen overflow-y-auto">
             <div class="px-4 py-5 border-b border-beige-200">
                 <a href="{{ route('home') }}" class="inline-block rounded-lg">
                     <x-brand-logo />
@@ -76,7 +77,7 @@
 
         {{-- Right Main Workspace Area --}}
         <div class="flex-1 min-w-0 flex flex-col">
-            <header data-site-header data-scrolled="false" class="sticky top-0 z-30 qs-header">
+            <header id="qs-site-header" data-site-header data-scrolled="false" class="sticky top-0 z-30 qs-header">
                 <div class="qs-scroll-progress" aria-hidden="true"></div>
                 <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
                     {{-- Mobile Brand Logo on Left (< lg); Desktop Page Title on Left (>= lg) --}}

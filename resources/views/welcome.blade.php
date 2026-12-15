@@ -18,7 +18,7 @@
                 height="576"
                 fetchpriority="high"
                 decoding="sync"
-                class="absolute inset-0 w-full h-full object-cover object-center"
+                class="qs-hero-parallax absolute inset-0 w-full h-full object-cover object-center"
             >
             {{-- Refined Gradient Scrim for Crisp Typography --}}
             <div class="absolute inset-0 bg-gradient-to-r from-charcoal-950/90 via-charcoal-950/65 to-charcoal-950/25"></div>

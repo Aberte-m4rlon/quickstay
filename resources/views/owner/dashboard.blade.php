@@ -28,27 +28,27 @@
 
         {{-- Operational Quick-Nav Strip --}}
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <a href="{{ route('owner.rooms.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+            <a href="{{ route('owner.rooms.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
                 <div class="text-[11px] font-bold uppercase text-taupe-500">Rooms &amp; Beds</div>
                 <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-0.5">{{ $occupiedBeds ?? 0 }}/{{ $totalBeds ?? 0 }} Occ</div>
             </a>
-            <a href="{{ route('owner.applications.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+            <a href="{{ route('owner.applications.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
                 <div class="text-[11px] font-bold uppercase text-taupe-500">Applications</div>
                 <div class="font-mono text-lg font-extrabold text-gold-700 mt-0.5">{{ $pendingApplicationsCount ?? 0 }} Pending</div>
             </a>
-            <a href="{{ route('owner.tenants.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+            <a href="{{ route('owner.tenants.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
                 <div class="text-[11px] font-bold uppercase text-taupe-500">Tenants</div>
                 <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-0.5">Manage Stay</div>
             </a>
-            <a href="{{ route('owner.billing.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+            <a href="{{ route('owner.billing.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
                 <div class="text-[11px] font-bold uppercase text-taupe-500">Rent Collected</div>
                 <div class="font-mono text-lg font-extrabold text-success-700 mt-0.5">₱{{ number_format((float) ($monthlyCollected ?? 0), 0) }}</div>
             </a>
-            <a href="{{ route('owner.expenses.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+            <a href="{{ route('owner.expenses.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
                 <div class="text-[11px] font-bold uppercase text-taupe-500">Expenses</div>
                 <div class="text-xs font-bold text-charcoal-900 mt-1">Track Bills &rarr;</div>
             </a>
-            <a href="{{ route('owner.reports.index') }}" class="qs-card p-3.5 hover:border-gold-400 transition">
+            <a href="{{ route('owner.reports.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
                 <div class="text-[11px] font-bold uppercase text-taupe-500">Reports</div>
                 <div class="text-xs font-bold text-charcoal-900 mt-1">Occupancy &amp; P&amp;L &rarr;</div>
             </a>

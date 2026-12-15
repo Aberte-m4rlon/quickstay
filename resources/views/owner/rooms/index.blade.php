@@ -35,11 +35,11 @@
 
             {{-- Summary Strip --}}
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
-                <div class="qs-card p-4"><div class="text-[11px] uppercase font-bold text-taupe-500">Total Rooms</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $totalRooms }}</div></div>
-                <div class="qs-card p-4"><div class="text-[11px] uppercase font-bold text-success-700">Available Beds</div><div class="font-mono text-2xl font-extrabold text-success-700 mt-1">{{ $availBeds }}</div></div>
-                <div class="qs-card p-4"><div class="text-[11px] uppercase font-bold text-charcoal-800">Occupied Beds</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $occBeds }}</div></div>
-                <div class="qs-card p-4"><div class="text-[11px] uppercase font-bold text-gold-700">Reserved Beds</div><div class="font-mono text-2xl font-extrabold text-gold-700 mt-1">{{ $resBeds }}</div></div>
-                <div class="qs-card p-4 col-span-2 sm:col-span-1"><div class="text-[11px] uppercase font-bold text-taupe-500">Maintenance</div><div class="font-mono text-2xl font-extrabold text-taupe-600 mt-1">{{ $maintBeds }}</div></div>
+                <div class="qs-card qs-card-hover p-4"><div class="text-[11px] uppercase font-bold text-taupe-500">Total Rooms</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1" data-count-to="{{ $totalRooms }}" data-format="comma">{{ $totalRooms }}</div></div>
+                <div class="qs-card qs-card-hover p-4"><div class="text-[11px] uppercase font-bold text-success-700">Available Beds</div><div class="font-mono text-2xl font-extrabold text-success-700 mt-1" data-count-to="{{ $availBeds }}" data-format="comma">{{ $availBeds }}</div></div>
+                <div class="qs-card qs-card-hover p-4"><div class="text-[11px] uppercase font-bold text-charcoal-800">Occupied Beds</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1" data-count-to="{{ $occBeds }}" data-format="comma">{{ $occBeds }}</div></div>
+                <div class="qs-card qs-card-hover p-4"><div class="text-[11px] uppercase font-bold text-gold-700">Reserved Beds</div><div class="font-mono text-2xl font-extrabold text-gold-700 mt-1" data-count-to="{{ $resBeds }}" data-format="comma">{{ $resBeds }}</div></div>
+                <div class="qs-card qs-card-hover p-4 col-span-2 sm:col-span-1"><div class="text-[11px] uppercase font-bold text-taupe-500">Maintenance</div><div class="font-mono text-2xl font-extrabold text-taupe-600 mt-1" data-count-to="{{ $maintBeds }}" data-format="comma">{{ $maintBeds }}</div></div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">

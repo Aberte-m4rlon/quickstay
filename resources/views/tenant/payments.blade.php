@@ -7,22 +7,23 @@
 <div class="space-y-6">
     {{-- Billing Summary Cards --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="qs-card p-5 space-y-1">
+        <div class="qs-card qs-card-hover p-5 space-y-1">
             <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Outstanding Balance</div>
-            <div class="font-display text-2xl font-extrabold font-mono {{ $outstandingBalance > 0 ? 'text-danger-700' : 'text-success-700' }}">
+            <div class="font-display text-2xl font-extrabold font-mono {{ $outstandingBalance > 0 ? 'text-danger-700' : 'text-success-700' }}" data-count-to="{{ (float) $outstandingBalance }}" data-prefix="₱" data-decimals="2" data-format="comma">
                 ₱{{ number_format($outstandingBalance, 2) }}
             </div>
         </div>
-        <div class="qs-card p-5 space-y-1">
+        <div class="qs-card qs-card-hover p-5 space-y-1">
             <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Next Due Date</div>
             <div class="font-display text-xl font-extrabold text-charcoal-900">
                 {{ $nextDueInvoice ? $nextDueInvoice->due_date->format('M j, Y') : 'All Caught Up' }}
             </div>
         </div>
-        <div class="qs-card p-5 space-y-1">
+        <div class="qs-card qs-card-hover p-5 space-y-1">
             <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Confirmed Receipts</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-charcoal-900">
-                {{ $payments->where('status', 'verified')->count() }}
+            @php $verifiedPaymentCount = $payments->where('status', 'verified')->count(); @endphp
+            <div class="font-display text-2xl font-extrabold font-mono text-charcoal-900" data-count-to="{{ $verifiedPaymentCount }}" data-format="comma">
+                {{ $verifiedPaymentCount }}
             </div>
         </div>
     </div>

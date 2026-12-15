@@ -13,9 +13,22 @@
         --qs-control-border: #8E877C;
         --qs-gold: #C99642;
         --qs-gold-warm: #E6B45E;
+        --qs-gold-deep: #855D1D;
         --qs-success: #2E7D5B;
         --qs-danger: #B84A44;
+        --qs-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+        --qs-ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
         color-scheme: light;
+    }
+
+    @supports (transition-timing-function: linear(0, 1)) {
+        :root {
+            --qs-ease-spring: linear(
+                0, 0.012 0.7%, 0.049 1.6%, 0.194 3.6%, 0.761 11.4%, 0.962 15.2%,
+                1.053 18%, 1.096 20.8%, 1.106 23.4%, 1.094 26.5%, 1.019 37.3%,
+                0.994 43.2%, 0.989 48.5%, 1.001 66.2%, 1
+            );
+        }
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -37,6 +50,7 @@
         line-height: 1.55;
         text-align: start;
         overflow-wrap: break-word;
+        overflow-x: clip;
     }
 
     :where(a, code) {
@@ -171,14 +185,19 @@
         color: #242321;
         border: 1px solid #BD8B3A;
         font-weight: 700;
-        transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        transition: background-color 0.2s ease, box-shadow 0.22s ease, transform 0.28s var(--qs-ease-spring);
     }
     .qs-btn-gold:hover {
         background: var(--qs-gold-warm);
         box-shadow: 0 10px 24px -8px rgba(201, 150, 66, 0.45);
     }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .qs-btn-gold:hover {
+            transform: translateY(-1px);
+        }
+    }
     .qs-btn-gold:active {
-        transform: scale(0.98);
+        transform: scale(0.97);
     }
 
     /* Deep Charcoal Authority Button */
@@ -186,14 +205,19 @@
         background: var(--qs-ink);
         color: #FAF8F3;
         font-weight: 600;
-        transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+        transition: background-color 0.2s ease, box-shadow 0.22s ease, transform 0.28s var(--qs-ease-spring);
     }
     .qs-btn-dark:hover {
         background: #373532;
         box-shadow: 0 10px 24px -10px rgba(36, 35, 33, 0.32);
     }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .qs-btn-dark:hover {
+            transform: translateY(-1px);
+        }
+    }
     .qs-btn-dark:active {
-        transform: scale(0.98);
+        transform: scale(0.97);
     }
 
     /* Soft Cream Surface Pill Button */
@@ -202,14 +226,28 @@
         color: var(--qs-ink);
         border: 1px solid var(--qs-border);
         font-weight: 600;
-        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.28s var(--qs-ease-spring);
     }
     .qs-btn-cream:hover {
         background: #ECE4D6;
         border-color: #D8C7AD;
     }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .qs-btn-cream:hover {
+            transform: translateY(-1px);
+        }
+    }
     .qs-btn-cream:active {
-        transform: scale(0.98);
+        transform: scale(0.97);
+    }
+
+    .qs-dropdown-trigger svg:last-of-type {
+        transition: transform 0.24s var(--qs-ease-out);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .qs-dropdown[data-dropdown-open="true"] .qs-dropdown-trigger svg:last-of-type {
+            transform: rotate(180deg);
+        }
     }
 }
 
@@ -241,7 +279,7 @@
     }
 }
 
-/* Desktop Nav Pill Links */
+/* Desktop Nav Pill Links & Workspace Sidebar Motion */
 .qs-nav-pill {
     display: inline-flex;
     align-items: center;
@@ -251,7 +289,10 @@
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--qs-ink);
-    transition: background-color 0.2s ease, color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.24s var(--qs-ease-spring);
+}
+.qs-nav-pill svg {
+    transition: transform 0.26s var(--qs-ease-spring);
 }
 .qs-nav-pill:hover {
     background: var(--qs-cream);
@@ -260,6 +301,20 @@
 .qs-nav-pill[data-active="true"] {
     background: #F5E7CC;
     color: #242321;
+}
+.qs-nav-pill:active {
+    transform: scale(0.97);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .qs-nav-pill:hover svg {
+        transform: scale(1.1);
+    }
+    [data-workspace-sidebar] nav a {
+        transition: transform 0.22s var(--qs-ease-out), background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    [data-workspace-sidebar] nav a:not([aria-current="page"]):hover {
+        transform: translateX(3px);
+    }
 }
 
 /* Subtle Compositor Shine Sweep on Primary Buttons & Media */
@@ -332,17 +387,212 @@
     }
 }
 
-/* Scroll-Triggered Stagger Reveal */
+/* Cross-Document Page Transitions & Shared App Chrome (All Pages) */
 @media (prefers-reduced-motion: no-preference) {
-    html.qs-js-reveal [data-reveal] {
+    @view-transition {
+        navigation: auto;
+    }
+
+    #qs-site-header {
+        view-transition-name: qs-site-header;
+    }
+
+    [data-mobile-dock] {
+        view-transition-name: qs-mobile-dock;
+    }
+
+    @media (min-width: 1024px) {
+        [data-workspace-sidebar] {
+            view-transition-name: qs-workspace-sidebar;
+        }
+    }
+
+    #main-content {
+        view-transition-name: qs-main-stage;
+    }
+
+    @keyframes qs-vt-exit {
+        to {
+            opacity: 0;
+            transform: translate3d(0, -6px, 0);
+        }
+    }
+
+    @keyframes qs-vt-enter {
+        from {
+            opacity: 0;
+            transform: translate3d(0, 10px, 0);
+        }
+    }
+
+    @keyframes qs-vt-back-exit {
+        to {
+            opacity: 0;
+            transform: translate3d(0, 8px, 0);
+        }
+    }
+
+    @keyframes qs-vt-back-enter {
+        from {
+            opacity: 0;
+            transform: translate3d(0, -6px, 0);
+        }
+    }
+
+    ::view-transition-group(qs-main-stage) {
+        animation-duration: 0.28s;
+        animation-timing-function: var(--qs-ease-out);
+    }
+
+    ::view-transition-old(qs-main-stage) {
+        animation: qs-vt-exit 0.18s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+
+    ::view-transition-new(qs-main-stage) {
+        animation: qs-vt-enter 0.28s var(--qs-ease-out) both;
+    }
+
+    html:active-view-transition-type(back)::view-transition-old(qs-main-stage) {
+        animation-name: qs-vt-back-exit;
+    }
+
+    html:active-view-transition-type(back)::view-transition-new(qs-main-stage) {
+        animation-name: qs-vt-back-enter;
+    }
+
+    ::view-transition-group(qs-stay-hero) {
+        animation-duration: 0.36s;
+        animation-timing-function: var(--qs-ease-out);
+    }
+
+    ::view-transition-old(qs-stay-hero),
+    ::view-transition-new(qs-stay-hero) {
+        height: 100%;
+        object-fit: cover;
+        border-radius: 1rem;
+        overflow: clip;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    @view-transition {
+        navigation: none;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/* Global Page Stage, Alert Banners & Sibling Stagger Cascades (All Pages) */
+@keyframes qs-stage-rise {
+    from {
+        opacity: 0;
+        transform: translate3d(0, 12px, 0);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+@keyframes qs-banner-drop {
+    from {
+        opacity: 0;
+        transform: translate3d(0, -8px, 0) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+}
+
+@keyframes qs-bar-fill {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .qs-bar-fill {
+        transform-origin: left center;
+        animation: qs-bar-fill 0.65s var(--qs-ease-out) backwards;
+    }
+}
+
+@keyframes qs-hero-parallax {
+    from { transform: scale(1) translate3d(0, 0, 0); }
+    to   { transform: scale(1.07) translate3d(0, 26px, 0); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #main-content > div > [role="status"],
+    #main-content > div > [role="alert"],
+    #main-content [role="status"].mb-6,
+    #main-content [role="alert"].mb-6 {
+        animation: qs-banner-drop 0.34s var(--qs-ease-out) backwards;
+    }
+
+    [data-page-enter] {
+        animation: qs-stage-rise 0.38s var(--qs-ease-out) backwards;
+    }
+
+    [data-stagger] > * {
+        --qs-stagger-step: 45ms;
+        animation: qs-stage-rise 0.38s var(--qs-ease-out) backwards;
+        animation-delay: calc(var(--sibling-index, 0) * var(--qs-stagger-step));
+    }
+
+    [data-stagger="fast"] > * {
+        --qs-stagger-step: 28ms;
+        animation-duration: 0.3s;
+    }
+
+    @supports (animation-delay: calc(sibling-index() * 0.1s)) {
+        [data-stagger] > * {
+            animation-delay: calc(min(sibling-index() - 1, 9) * var(--qs-stagger-step));
+        }
+    }
+
+    @supports not (animation-delay: calc(sibling-index() * 0.1s)) {
+        [data-stagger] > *:nth-child(1) { animation-delay: 0ms; }
+        [data-stagger] > *:nth-child(2) { animation-delay: var(--qs-stagger-step); }
+        [data-stagger] > *:nth-child(3) { animation-delay: calc(var(--qs-stagger-step) * 2); }
+        [data-stagger] > *:nth-child(4) { animation-delay: calc(var(--qs-stagger-step) * 3); }
+        [data-stagger] > *:nth-child(5) { animation-delay: calc(var(--qs-stagger-step) * 4); }
+        [data-stagger] > *:nth-child(6) { animation-delay: calc(var(--qs-stagger-step) * 5); }
+        [data-stagger] > *:nth-child(7) { animation-delay: calc(var(--qs-stagger-step) * 6); }
+        [data-stagger] > *:nth-child(8) { animation-delay: calc(var(--qs-stagger-step) * 7); }
+        [data-stagger] > *:nth-child(n+9) { animation-delay: calc(var(--qs-stagger-step) * 8); }
+    }
+
+    @supports (animation-timeline: scroll()) {
+        .qs-hero-parallax {
+            will-change: transform;
+            animation: qs-hero-parallax linear both;
+            animation-timeline: scroll(root block);
+            animation-range: 0px 560px;
+        }
+    }
+}
+
+.qs-submit-busy {
+    opacity: 0.8;
+    cursor: wait;
+}
+
+/* Scroll-Triggered Stagger Reveal (Strictly Below-the-Fold Safe) */
+@media (prefers-reduced-motion: no-preference) {
+    html.qs-js-reveal [data-reveal][data-reveal-pending="true"] {
         opacity: 0;
         transform: translate3d(0, 18px, 0);
         transition:
-            opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-            transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            opacity 0.5s var(--qs-ease-out),
+            transform 0.5s var(--qs-ease-out);
         transition-delay: var(--reveal-delay, 0ms);
     }
-    html.qs-js-reveal [data-reveal="scale"] {
+    html.qs-js-reveal [data-reveal="scale"][data-reveal-pending="true"] {
         transform: scale(0.97);
     }
     html.qs-js-reveal [data-reveal].is-visible {
@@ -421,7 +671,11 @@
     color: var(--qs-muted);
     font-size: 0.68rem;
     font-weight: 600;
-    transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.26s var(--qs-ease-spring);
+}
+
+.qs-dock-item svg {
+    transition: transform 0.32s var(--qs-ease-spring);
 }
 
 .qs-dock-item:is(:target-current, .target-current, [data-active="true"], [aria-current="page"], [aria-current="location"]) {
@@ -429,8 +683,14 @@
     color: #855D1D;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    .qs-dock-item:is(:target-current, .target-current, [data-active="true"], [aria-current="page"], [aria-current="location"]) svg {
+        transform: translateY(-2px) scale(1.1);
+    }
+}
+
 .qs-dock-item:active {
-    transform: scale(0.95);
+    transform: scale(0.92);
 }
 
 /* Native Modal Dialogs (Centered Zoom on Desktop, Bottom Sheet on Mobile) */
@@ -948,6 +1208,30 @@ details.qs-accordion[open] .qs-accordion-icon {
     color: #983B36;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    [data-filter-list],
+    #renterDirectorySection {
+        view-transition-scope: all;
+    }
+    [data-vt-active] [data-filter-item],
+    [data-vt-active] [data-renter-property-item] {
+        view-transition-name: match-element;
+    }
+    [data-filter-item]:not([hidden]):not(.hidden),
+    [data-renter-property-item]:not([hidden]):not(.hidden) {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition: opacity 0.24s ease, transform 0.28s var(--qs-ease-out);
+    }
+    @starting-style {
+        [data-filter-item]:not([hidden]):not(.hidden),
+        [data-renter-property-item]:not([hidden]):not(.hidden) {
+            opacity: 0;
+            transform: translate3d(0, 8px, 0);
+        }
+    }
+}
+
 /* Interactive Live Toast Pill */
 .qs-toast {
     position: fixed;
@@ -964,7 +1248,7 @@ details.qs-accordion[open] .qs-accordion-icon {
     font-weight: 600;
     box-shadow: 0 18px 36px -8px rgba(36, 35, 33, 0.35);
     opacity: 0;
-    transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    transition: opacity 0.22s ease, transform 0.34s var(--qs-ease-spring);
     pointer-events: none;
     width: max-content;
     max-width: calc(100dvw - 2rem);
@@ -1023,6 +1307,17 @@ details.qs-accordion[open] .qs-accordion-icon {
     border: 0 !important;
 }
 
+@keyframes qs-pin-drop {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -82%) scale(0.84);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
 .qs-map-pin {
     display: inline-flex;
     align-items: center;
@@ -1039,7 +1334,14 @@ details.qs-accordion[open] .qs-accordion-icon {
     white-space: nowrap;
     box-shadow: 0 8px 20px -4px rgba(36, 35, 33, 0.28);
     transform: translate(-50%, -50%);
-    transition: transform 0.16s ease, background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    transition: transform 0.32s var(--qs-ease-spring), background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .qs-map-pin {
+        animation: qs-pin-drop 0.36s var(--qs-ease-spring) backwards;
+        animation-delay: var(--pin-delay, 0ms);
+    }
 }
 
 .qs-map-pin:hover,

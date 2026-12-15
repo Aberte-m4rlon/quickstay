@@ -178,7 +178,131 @@ document.addEventListener('DOMContentLoaded', () => {
         }, { passive: true });
     }
 
-    // 4. Scroll-triggered stagger reveal ([data-reveal])
+    // 4. Global Auto-Motion Orchestrator + Scroll-Triggered Stagger Reveal (All Pages)
+    let pendingStayCardImg = null;
+    let pendingStayHrefPath = null;
+
+    document.addEventListener('click', (event) => {
+        const trigger = event.target.closest?.('a.qs-card-link, [data-map-selected-link]');
+        if (!trigger) return;
+        const href = trigger.getAttribute('href');
+        if (!href) return;
+        try {
+            const url = new URL(href, window.location.origin);
+            if (url.origin !== window.location.origin) return;
+            const card = trigger.closest('.qs-card');
+            const img = card?.querySelector('.qs-card-media img, [data-map-selected-img]');
+            pendingStayHrefPath = url.pathname;
+            pendingStayCardImg = img || null;
+        } catch {
+            pendingStayHrefPath = null;
+            pendingStayCardImg = null;
+        }
+    });
+
+    window.addEventListener('pageswap', (event) => {
+        if (!event.viewTransition || !pendingStayHrefPath) return;
+        try {
+            const destUrl = event.activation?.entry?.url ? new URL(event.activation.entry.url) : null;
+            if (!destUrl || destUrl.pathname !== pendingStayHrefPath) return;
+            sessionStorage.setItem('qs_vt_stay_href', destUrl.pathname);
+            if (pendingStayCardImg) {
+                pendingStayCardImg.style.viewTransitionName = 'qs-stay-hero';
+            }
+        } catch {
+            // Ignore private mode storage errors
+        }
+    });
+
+    window.addEventListener('pageshow', () => {
+        if (pendingStayCardImg) {
+            pendingStayCardImg.style.viewTransitionName = '';
+            pendingStayCardImg = null;
+            pendingStayHrefPath = null;
+        }
+    });
+
+    const supportsNativeSiblingIndex = window.CSS?.supports?.('animation-delay: calc(sibling-index() * 0.1s)');
+
+    const applySiblingFallback = (container) => {
+        if (supportsNativeSiblingIndex) return;
+        Array.from(container.children).slice(0, 12).forEach((child, idx) => {
+            child.style.setProperty('--sibling-index', String(idx));
+        });
+    };
+
+    const registerAutoMotion = () => {
+        const mainRoot = document.getElementById('main-content');
+        if (!mainRoot || !prefersMotion) return;
+
+        // Find the actual visible page content wrapper inside <main> (skipping hidden responsive banners or flash alert wrappers)
+        const visibleDirect = Array.from(mainRoot.children).filter((el) => {
+            if (getComputedStyle(el).display === 'none') return false;
+            if (el.querySelector(':scope > [role="status"], :scope > [role="alert"]') && el.children.length === 1) return false;
+            return true;
+        });
+        const pageWrap = visibleDirect.find((el) => el.children.length > 0 && !el.classList.contains('lg:hidden')) || visibleDirect[0];
+
+        // Above-the-fold page intro banner / header strip when custom hero animations aren't set
+        if (pageWrap && !pageWrap.querySelector('.qs-hero-anim')) {
+            const intro = Array.from(pageWrap.children).find((ch) => getComputedStyle(ch).display !== 'none');
+            if (
+                intro &&
+                !intro.matches('.grid') &&
+                !intro.hasAttribute('data-reveal') &&
+                !intro.hasAttribute('data-no-reveal')
+            ) {
+                intro.setAttribute('data-page-enter', '');
+            }
+        }
+
+        // Subtle cascade stagger for KPI grids, property grids, notification stacks & tables
+        mainRoot.querySelectorAll('.grid, .space-y-3, .space-y-4').forEach((container) => {
+            if (container.closest('[data-carousel], .leaflet-container, dialog') || container.hasAttribute('data-no-reveal')) return;
+            if (container.children.length >= 2 && container.children.length <= 16) {
+                const cards = Array.from(container.children).filter(
+                    (ch) => ch.classList?.contains('qs-card') || ch.querySelector?.('.qs-card') || ch.matches?.('details.qs-accordion')
+                );
+                if (cards.length >= 2 && !container.hasAttribute('data-stagger')) {
+                    const rect = container.getBoundingClientRect();
+                    if (rect.top < window.innerHeight * 0.96) {
+                        container.setAttribute('data-stagger', '');
+                        applySiblingFallback(container);
+                    }
+                }
+            }
+        });
+
+        mainRoot.querySelectorAll('.qs-table tbody').forEach((tbody) => {
+            if (tbody.closest('dialog') || tbody.children.length < 2) return;
+            if (!tbody.hasAttribute('data-stagger')) {
+                tbody.setAttribute('data-stagger', 'fast');
+                applySiblingFallback(tbody);
+            }
+        });
+
+        // Auto-tag major sections & card blocks below the fold for smooth scroll reveal across all routes
+        const thresholdY = window.innerHeight * 0.96;
+        mainRoot.querySelectorAll('section, form.qs-card, .qs-table-wrap').forEach((el) => {
+            if (
+                el.hasAttribute('data-reveal') ||
+                el.hasAttribute('data-no-reveal') ||
+                el.hasAttribute('data-page-enter') ||
+                el.closest('dialog, .qs-hero-anim, [data-reveal], .leaflet-container') ||
+                el.classList.contains('hidden') ||
+                el.hidden
+            ) {
+                return;
+            }
+            const rect = el.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0 && rect.top >= thresholdY) {
+                el.setAttribute('data-reveal', '');
+            }
+        });
+    };
+
+    registerAutoMotion();
+
     const revealEls = Array.from(document.querySelectorAll('[data-reveal]'));
     if (revealEls.length > 0 && prefersMotion && 'IntersectionObserver' in window) {
         document.documentElement.classList.add('qs-js-reveal');
@@ -192,6 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const revealObserver = new IntersectionObserver((entries, observer) => {
             entries.forEach((entry) => {
                 if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.98) {
+                    entry.target.removeAttribute('data-reveal-pending');
                     entry.target.classList.add('is-visible');
                     observer.unobserve(entry.target);
                 }
@@ -208,17 +333,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 const rect = el.getBoundingClientRect();
                 if (rect.width === 0 && rect.height === 0) return;
                 if (rect.top < thresholdY) {
+                    el.removeAttribute('data-reveal-pending');
                     el.classList.add('is-visible');
                     revealObserver.unobserve(el);
                 }
             });
         };
 
+        const initialFoldY = window.innerHeight * 0.96;
         revealEls.forEach((el) => {
             const rect = el.getBoundingClientRect();
-            if (rect.top < window.innerHeight * 0.98) {
+            if (rect.top < initialFoldY || (rect.width === 0 && rect.height === 0)) {
                 el.classList.add('is-visible');
             } else {
+                el.setAttribute('data-reveal-pending', 'true');
                 revealObserver.observe(el);
             }
         });
@@ -237,28 +365,38 @@ document.addEventListener('DOMContentLoaded', () => {
         revealEls.forEach((el) => el.classList.add('is-visible'));
     }
 
-    // 5. Animated stat count-up ([data-count-to])
+    // 5. Animated stat count-up ([data-count-to]) with comma & prefix support
     const countEls = Array.from(document.querySelectorAll('[data-count-to]'));
     if (countEls.length > 0 && prefersMotion) {
+        const formatNumber = (val, decimals, useCommas) => {
+            const fixed = val.toFixed(decimals);
+            if (!useCommas) return fixed;
+            const [whole, frac] = fixed.split('.');
+            const withCommas = Number(whole).toLocaleString('en-US');
+            return frac !== undefined ? `${withCommas}.${frac}` : withCommas;
+        };
+
         const animateCounter = (el) => {
             if (el.dataset.counted === 'true') return;
             el.dataset.counted = 'true';
             const target = parseFloat(el.getAttribute('data-count-to') || '0');
+            if (!Number.isFinite(target)) return;
             const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
             const suffix = el.getAttribute('data-suffix') || '';
             const prefix = el.getAttribute('data-prefix') || '';
-            const duration = 800;
+            const useCommas = el.getAttribute('data-format') === 'comma';
+            const duration = 760;
             const start = performance.now();
 
             const step = (now) => {
                 const progress = Math.min(1, (now - start) / duration);
                 const eased = 1 - Math.pow(1 - progress, 3);
                 const val = target * eased;
-                el.textContent = `${prefix}${val.toFixed(decimals)}${suffix}`;
+                el.textContent = `${prefix}${formatNumber(val, decimals, useCommas)}${suffix}`;
                 if (progress < 1) {
                     requestAnimationFrame(step);
                 } else {
-                    el.textContent = `${prefix}${target.toFixed(decimals)}${suffix}`;
+                    el.textContent = `${prefix}${formatNumber(target, decimals, useCommas)}${suffix}`;
                 }
             };
             requestAnimationFrame(step);
@@ -584,33 +722,58 @@ document.addEventListener('DOMContentLoaded', () => {
         return set;
     };
 
+    const runScopedListTransition = (scopeEl, updateFn) => {
+        if (!prefersMotion || !scopeEl || !('startViewTransition' in Element.prototype)) {
+            updateFn();
+            return;
+        }
+        scopeEl.setAttribute('data-vt-active', 'true');
+        const transition = scopeEl.startViewTransition(() => {
+            updateFn();
+        });
+        transition.ready.catch(() => {});
+        transition.finished.finally(() => {
+            scopeEl.removeAttribute('data-vt-active');
+        });
+    };
+
     const applySavedFilter = (activate, silent = false) => {
         if (!savedFilterBtn) return;
-        savedFilterBtn.setAttribute('aria-pressed', activate ? 'true' : 'false');
-        savedFilterBtn.classList.toggle('bg-charcoal-900', activate);
-        savedFilterBtn.classList.toggle('text-ivory-100', activate);
-        savedFilterBtn.classList.toggle('border-charcoal-900', activate);
-        savedFilterBtn.classList.toggle('bg-white', !activate);
-        savedFilterBtn.classList.toggle('text-charcoal-900', !activate);
+        const scopeEl = document.getElementById('renterDirectorySection');
 
-        const favs = getSavedIdsSet();
-        const items = document.querySelectorAll('[data-renter-property-item]');
-        let visibleCount = 0;
-        items.forEach((el) => {
-            const pid = String(el.getAttribute('data-property-id') || '');
-            const show = !activate || favs.has(pid);
-            el.classList.toggle('hidden', !show);
-            el.hidden = !show;
-            if (show) visibleCount += 1;
-        });
+        const performUpdate = () => {
+            savedFilterBtn.setAttribute('aria-pressed', activate ? 'true' : 'false');
+            savedFilterBtn.classList.toggle('bg-charcoal-900', activate);
+            savedFilterBtn.classList.toggle('text-ivory-100', activate);
+            savedFilterBtn.classList.toggle('border-charcoal-900', activate);
+            savedFilterBtn.classList.toggle('bg-white', !activate);
+            savedFilterBtn.classList.toggle('text-charcoal-900', !activate);
 
-        const emptySavedState = document.getElementById('emptySavedFilterState');
-        if (emptySavedState) {
-            emptySavedState.classList.toggle('hidden', !(activate && visibleCount === 0));
-        }
+            const favs = getSavedIdsSet();
+            const items = document.querySelectorAll('[data-renter-property-item]');
+            let visibleCount = 0;
+            items.forEach((el) => {
+                const pid = String(el.getAttribute('data-property-id') || '');
+                const show = !activate || favs.has(pid);
+                el.classList.toggle('hidden', !show);
+                el.hidden = !show;
+                if (show) visibleCount += 1;
+            });
 
-        if (!silent) {
-            showToast(activate ? `Showing ${visibleCount} saved ${visibleCount === 1 ? 'stay' : 'stays'}` : 'Showing all verified stays');
+            const emptySavedState = document.getElementById('emptySavedFilterState');
+            if (emptySavedState) {
+                emptySavedState.classList.toggle('hidden', !(activate && visibleCount === 0));
+            }
+
+            if (!silent) {
+                showToast(activate ? `Showing ${visibleCount} saved ${visibleCount === 1 ? 'stay' : 'stays'}` : 'Showing all verified stays');
+            }
+        };
+
+        if (silent) {
+            performUpdate();
+        } else {
+            runScopedListTransition(scopeEl, performUpdate);
         }
     };
 
@@ -668,7 +831,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         if (params.get('saved') === '1') {
             applySavedFilter(true, true);
-            document.getElementById('renterDirectorySection')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('renterDirectorySection')?.scrollIntoView({ behavior: prefersMotion ? 'smooth' : 'auto', block: 'start' });
         }
     }
 
@@ -691,7 +854,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 14. Instant Client-Side Filter Tabs ([data-filter-group])
+    // 14. Instant Client-Side Filter Tabs ([data-filter-group]) with Scoped Transition
     document.querySelectorAll('[data-filter-group]').forEach((groupEl) => {
         const groupName = groupEl.getAttribute('data-filter-group');
         const buttons = groupEl.querySelectorAll('[data-filter-value]');
@@ -711,20 +874,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     b.classList.toggle('text-charcoal-900', !active);
                 });
 
-                let shown = 0;
-                targets.forEach((row) => {
-                    const tags = (row.getAttribute('data-filter-tags') || '').split(/\s+/);
-                    const match = val === 'all' || tags.includes(val);
-                    row.classList.toggle('hidden', !match);
-                    row.hidden = !match;
-                    if (match) shown += 1;
-                });
-
-                if (countTarget) countTarget.textContent = String(shown);
-                const emptyBanner = document.querySelector(`[data-filter-empty="${groupName}"]`);
                 const listContainer = document.querySelector(`[data-filter-list="${groupName}"]`);
-                if (emptyBanner) emptyBanner.classList.toggle('hidden', shown > 0);
-                if (listContainer) listContainer.classList.toggle('hidden', shown === 0);
+                const scopeEl = listContainer || targets[0]?.parentElement;
+
+                runScopedListTransition(scopeEl, () => {
+                    let shown = 0;
+                    targets.forEach((row) => {
+                        const tags = (row.getAttribute('data-filter-tags') || '').split(/\s+/);
+                        const match = val === 'all' || tags.includes(val);
+                        row.classList.toggle('hidden', !match);
+                        row.hidden = !match;
+                        if (match) shown += 1;
+                    });
+
+                    if (countTarget) countTarget.textContent = String(shown);
+                    const emptyBanner = document.querySelector(`[data-filter-empty="${groupName}"]`);
+                    if (emptyBanner) emptyBanner.classList.toggle('hidden', shown > 0);
+                    if (listContainer) listContainer.classList.toggle('hidden', shown === 0);
+                });
             });
         });
     });
@@ -928,13 +1095,16 @@ function initMindoroMaps(prefersMotion) {
                 if (selectLink) selectLink.href = item.url || '#';
             };
 
-            items.forEach((item) => {
+            items.forEach((item, idx) => {
                 const lat = Number(item.lat);
                 const lng = Number(item.lng);
                 if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
                 const iconEl = document.createElement('div');
                 iconEl.className = 'qs-map-pin';
+                if (prefersMotion) {
+                    iconEl.style.setProperty('--pin-delay', `${Math.min(idx, 12) * 28}ms`);
+                }
                 const dot = document.createElement('span');
                 dot.className = 'qs-map-pin-dot';
                 dot.style.backgroundColor = statusDotColor(item.status);
@@ -1265,6 +1435,7 @@ function initLiveChat(csrfToken, showToast) {
             const row = document.createElement('div');
             row.className = msg.is_mine ? 'flex justify-end' : 'flex justify-start';
             row.setAttribute('data-message-id', String(msg.id));
+            row.setAttribute('data-page-enter', '');
 
             const inner = document.createElement('div');
             inner.className = msg.is_mine ? 'max-w-[78%] space-y-1 text-right' : 'max-w-[78%] space-y-1';
