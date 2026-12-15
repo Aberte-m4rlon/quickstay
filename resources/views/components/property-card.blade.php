@@ -4,7 +4,7 @@
     $isGuest = is_null($guestLimited) ? !auth()->check() : (bool) $guestLimited;
     $isFavorited = !$isGuest && auth()->check() && auth()->user()->hasFavorited((int) $property->id);
     $favoriteToggleUrl = !$isGuest && auth()->check() ? route('favorites.toggle', $property->id) : '';
-    $detailUrl = $detailRoute ?? (auth()->check() && auth()->user()->role === 'renter'
+    $detailUrl = $detailRoute ?? (auth()->check() && auth()->user()->isTenant()
         ? route('renter.properties.show', $property->id)
         : route('stays.show', $property->id));
     $avg = round((float) ($property->feedbacks->avg('rating') ?? 0), 1);
@@ -136,7 +136,7 @@
                     </button>
                 @endif
 
-                @if($showInquire && auth()->check() && auth()->user()->role === 'renter')
+                @if($showInquire && auth()->check() && auth()->user()->isTenant())
                     <button
                         type="button"
                         data-open-dialog="inquireModal"

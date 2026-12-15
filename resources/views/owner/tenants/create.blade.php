@@ -46,7 +46,9 @@
               syncRoom() {
                   const list = this.filteredRooms();
                   if (list.length && !list.some(r => String(r.id) === String(this.roomId))) {
-                      this.roomId = list[0].id;
+                      this.roomId = String(list[0].id);
+                  } else if (!list.length) {
+                      this.roomId = '';
                   }
                   const rm = this.selectedRoom();
                   if (rm) {
@@ -54,7 +56,13 @@
                       this.deposit = rm.deposit;
                       this.advance = rm.advance;
                       this.dueDay = rm.due_day || 5;
-                      this.bedId = rm.beds.length ? rm.beds[0].id : '';
+                      const nextBed = rm.beds.length ? String(rm.beds[0].id) : '';
+                      this.$nextTick(() => {
+                          this.roomId = String(rm.id);
+                          this.bedId = nextBed;
+                      });
+                  } else {
+                      this.bedId = '';
                   }
               },
               syncBedRate() {
@@ -125,15 +133,16 @@
                 <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Room</label>
                 <select name="room_id" x-model="roomId" @change="syncRoom()" required class="qs-input">
                     <template x-for="r in filteredRooms()" :key="r.id">
-                        <option :value="r.id" x-text="r.label"></option>
+                        <option :value="String(r.id)" :selected="String(r.id) === String(roomId)" x-text="r.label"></option>
                     </template>
                 </select>
             </div>
             <div>
                 <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Available Bedspace</label>
                 <select name="bedspace_id" x-model="bedId" @change="syncBedRate()" class="qs-input">
+                    <option value="">Room-level / Any Open Bed</option>
                     <template x-for="b in (selectedRoom()?.beds || [])" :key="b.id">
-                        <option :value="b.id" x-text="b.label"></option>
+                        <option :value="String(b.id)" :selected="String(b.id) === String(bedId)" x-text="b.label"></option>
                     </template>
                 </select>
             </div>

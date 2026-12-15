@@ -58,17 +58,27 @@
         messageInput.value = '';
 
         const token = document.querySelector('input[name="_token"]').value;
-        const response = await fetch("{{ route('messages.store', $property) }}", {
+        const response = await fetch("{{ route('renter.messages.send') }}", {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
-            body: JSON.stringify({ content: msg })
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
+                'X-CSRF-TOKEN': token
+            },
+            body: JSON.stringify({ property_id: {{ $property->id }}, content: msg })
         });
         const data = await response.json();
 
-        const aiDiv = document.createElement('div');
-        aiDiv.className = 'self-start bg-white border border-beige-200 text-charcoal-900 px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-xs break-words text-sm';
-        aiDiv.innerText = data.reply;
-        chatBox.appendChild(aiDiv);
+        if (!response.ok) {
+            userDiv.remove();
+            messageInput.value = msg;
+        } else if (data?.reply || data?.message?.content) {
+            const replyDiv = document.createElement('div');
+            replyDiv.className = 'self-start bg-white border border-beige-200 text-charcoal-900 px-4 py-2.5 rounded-2xl rounded-bl-sm max-w-xs break-words text-sm';
+            replyDiv.innerText = data.reply || data.message?.time || 'Delivered';
+            if (data.reply) chatBox.appendChild(replyDiv);
+        }
         chatBox.scrollTop = chatBox.scrollHeight;
         messageInput.disabled = false;
         messageInput.focus();

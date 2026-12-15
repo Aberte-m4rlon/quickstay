@@ -1,4 +1,4 @@
-@extends(auth()->check() && auth()->user()->role === 'renter' ? 'layouts.renter' : 'layouts.app')
+@extends(auth()->check() && auth()->user()->isTenant() ? 'layouts.renter' : 'layouts.app')
 
 @section('title', $property->title . ' — QuickStay')
 @section('page-title', $property->title)
@@ -17,7 +17,7 @@
     } elseif (!$gallery->contains($property->display_image)) {
         $gallery->prepend($property->display_image);
     }
-    $isWrapperPublic = !(auth()->check() && auth()->user()->role === 'renter');
+    $isWrapperPublic = !(auth()->check() && auth()->user()->isTenant());
 
     $ownerFullName = trim((string) ($property->owner->name ?? 'Property Owner'));
     $ownerParts = preg_split('/\s+/', $ownerFullName);
@@ -57,7 +57,7 @@
 
     {{-- Top Navigation & Actions Row --}}
     <div class="flex flex-wrap items-center justify-between gap-3 qs-hero-anim" style="--qs-delay: 0ms">
-        <a href="{{ auth()->check() && auth()->user()->role === 'renter' ? route('renter.dashboard') : route('home') . '#listings' }}"
+        <a href="{{ auth()->check() && auth()->user()->isTenant() ? route('renter.dashboard') : route('home') . '#listings' }}"
            class="group inline-flex items-center gap-2 text-sm font-semibold text-charcoal-800 hover:text-gold-700 transition">
             <x-icon name="arrow-left" class="w-4 h-4 text-gold-600 group-hover:-translate-x-0.5 transition-transform" />
             <span>Back to boarding houses</span>
@@ -489,7 +489,7 @@
                                                 <x-icon name="star" class="w-4 h-4 {{ $i <= $f->rating ? 'text-gold-500 fill-gold-400' : 'text-beige-300' }}" />
                                             @endfor
                                         </div>
-                                        @if(auth()->id() === $f->user_id || auth()->user()?->role === 'admin')
+                                        @if(auth()->id() === $f->user_id || auth()->user()?->isAdmin())
                                             <div x-data="{ confirmDel: false }" class="inline-flex items-center gap-1">
                                                 <button type="button" x-show="!confirmDel" @click="confirmDel = true"
                                                     class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-beige-200 bg-white hover:bg-danger-50 text-taupe-600 hover:text-danger-700 transition">
@@ -603,7 +603,7 @@
                 </div>
 
                 @auth
-                    @if(auth()->user()->role === 'renter')
+                    @if(auth()->user()->isTenant())
                         <a href="{{ route('renter.messages.chat', $property->id) }}"
                            class="qs-shine qs-btn-dark w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center gap-2 shadow-sm">
                             <x-icon name="message-circle" class="w-4 h-4 text-gold-400" />
@@ -700,7 +700,7 @@
                                 Back to Host Portfolio
                             </a>
                         </div>
-                    @elseif(auth()->user()->role === 'admin')
+                    @elseif(auth()->user()->isAdmin())
                         <a href="{{ route('admin.dashboard') }}" class="qs-shine qs-btn-gold w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center shadow-sm">
                             Open Admin Moderation
                         </a>

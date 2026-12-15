@@ -546,7 +546,7 @@
 
     @if($isGuest)
         <x-guest-auth-modal />
-    @elseif(auth()->check() && auth()->user()->role === 'renter')
+    @elseif(auth()->check() && auth()->user()->isTenant())
         <x-inquire-modal />
     @endif
 @endsection

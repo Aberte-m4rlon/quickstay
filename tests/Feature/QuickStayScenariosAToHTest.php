@@ -281,4 +281,70 @@ class QuickStayScenariosAToHTest extends TestCase
         $this->artisan('quickstay:run-billing-cycle')->assertExitCode(0);
         $this->assertDatabaseHas('automation_job_logs', ['job_name' => 'daily_billing_cycle', 'status' => 'completed']);
     }
+
+    public function test_role_parity_and_feedback_moderation_buttons_work(): void
+    {
+        $owner = User::factory()->create(['role' => 'owner', 'is_verified' => true]);
+        $tenantRoleUser = User::factory()->create(['role' => 'tenant', 'is_verified' => true]);
+        $superAdmin = User::factory()->create(['role' => 'super_admin', 'is_verified' => true]);
+
+        $property = Property::create([
+            'owner_id' => $owner->id,
+            'title' => 'Victoria Boarding Quarters',
+            'location' => 'Poblacion, Victoria, Oriental Mindoro',
+            'address' => 'Poblacion I, Victoria, Oriental Mindoro',
+            'city' => 'Victoria',
+            'province' => 'Oriental Mindoro',
+            'property_type' => 'Bedspacer',
+            'price' => 2400,
+            'capacity' => 4,
+            'available_rooms' => 2,
+            'is_verified' => true,
+            'status' => 'available',
+        ]);
+
+        $room = \App\Models\Room::create([
+            'property_id' => $property->id,
+            'room_number' => 'Room V1',
+            'room_type' => 'shared_room',
+            'capacity' => 2,
+            'monthly_rate' => 2400,
+            'status' => 'available',
+        ]);
+        \App\Models\Bedspace::create([
+            'property_id' => $property->id,
+            'room_id' => $room->id,
+            'bed_code' => 'Bed V1-A',
+            'monthly_rate' => 2400,
+            'status' => 'available',
+        ]);
+
+        // role='tenant' receives apply form, inquire form, and direct owner chat button cleanly
+        $this->actingAs($tenantRoleUser)
+            ->get(route('renter.properties.show', $property->id))
+            ->assertStatus(200)
+            ->assertSee('apply-form-panel')
+            ->assertSee('Message Owner Directly')
+            ->assertSee('Send Booking Inquiry');
+
+        // role='tenant' feedback + super_admin moderation deletion
+        $this->actingAs($tenantRoleUser)
+            ->post(route('property.feedback.store', $property->id), [
+                'rating' => 5,
+                'comment' => 'Great boarding spot near MinSU.',
+            ])
+            ->assertRedirect();
+
+        $fbId = \App\Models\PropertyFeedback::where('property_id', $property->id)->value('id');
+        $this->assertNotNull($fbId);
+
+        $this->actingAs($superAdmin)
+            ->delete(route('property.feedback.destroy', [$property->id, $fbId]))
+            ->assertRedirect();
+        $this->assertNull(\App\Models\PropertyFeedback::find($fbId));
+
+        // Legacy renter.messages.create view renders without missing route errors
+        $rendered = view('renter.messages.create', ['property' => $property->load('messages')])->render();
+        $this->assertStringContainsString('/renter/messages/send', $rendered);
+    }
 }

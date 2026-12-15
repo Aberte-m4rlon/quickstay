@@ -36,7 +36,7 @@ class PropertyFeedbackController extends Controller
         $feedback = PropertyFeedback::where('property_id', $propertyId)->findOrFail($feedbackId);
         $user = auth()->user();
 
-        abort_unless($user && ($feedback->user_id === $user->id || $user->role === 'admin'), 403);
+        abort_unless($user && ($feedback->user_id === $user->id || $user->isAdmin()), 403);
 
         Review::where('property_id', $propertyId)
             ->where('user_id', $feedback->user_id)
