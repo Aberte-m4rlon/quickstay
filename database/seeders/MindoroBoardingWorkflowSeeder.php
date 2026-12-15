@@ -6,14 +6,18 @@ use App\Models\Amenity;
 use App\Models\AppNotification;
 use App\Models\AuditLog;
 use App\Models\Bedspace;
+use App\Models\BillingSetting;
 use App\Models\Conversation;
+use App\Models\DepositLedger;
 use App\Models\Expense;
 use App\Models\HouseRule;
+use App\Models\InvoiceItem;
 use App\Models\Location;
 use App\Models\MaintenanceRequest;
 use App\Models\Message;
 use App\Models\OwnerVerification;
 use App\Models\Payment;
+use App\Models\PaymentAllocation;
 use App\Models\PaymentEvent;
 use App\Models\Property;
 use App\Models\PropertyImage;
@@ -365,16 +369,49 @@ class MindoroBoardingWorkflowSeeder extends Seeder
                         'reviewed_at' => now()->subMonths(2),
                     ]);
 
+                    BillingSetting::firstOrCreate(
+                        ['owner_id' => $marco->id, 'property_id' => null],
+                        [
+                            'billing_day' => 1,
+                            'due_day' => 5,
+                            'grace_period_days' => 3,
+                            'late_fee_enabled' => false,
+                            'late_fee_type' => 'fixed',
+                            'late_fee_value' => 150,
+                            'default_electricity_fee' => 0,
+                            'default_water_fee' => 0,
+                            'default_wifi_fee' => 0,
+                            'auto_generate_invoices' => true,
+                            'auto_apply_advance' => false,
+                            'send_in_app_reminders' => true,
+                            'send_email_reminders' => true,
+                            'reminder_days_before' => 3,
+                            'overdue_reminder_frequency_days' => 3,
+                            'reservation_expiry_hours' => 48,
+                            'gcash_number' => '+63 917 555 0101',
+                            'gcash_name' => 'Marco Santos',
+                            'payment_instructions' => 'Send monthly rent via GCash (+63 917 555 0101 - Marco Santos) or pay cash at caretaker desk. Always upload your receipt screenshot in QuickStay Tenant Portal.',
+                        ]
+                    );
+
                     $tenantRec = TenantRecord::create([
+                        'tenant_code' => 'TNT-' . date('Y') . '-0001',
                         'user_id' => $sophia->id,
                         'property_id' => $firstHouse->id,
                         'owner_id' => $marco->id,
                         'room_id' => $room2->id,
                         'bedspace_id' => $bedA->id,
                         'status' => 'active',
+                        'monthly_rent' => $bedA->monthly_rate,
+                        'security_deposit' => $bedA->monthly_rate,
+                        'advance_payment' => $bedA->monthly_rate,
+                        'advance_balance' => $bedA->monthly_rate,
+                        'due_day' => 5,
                         'move_in_date' => now()->subMonth()->startOfMonth(),
                         'expected_move_out_date' => now()->addMonths(9)->endOfMonth(),
                         'emergency_contact' => 'Mrs. Elena Mendoza (+63 917 889 4401)',
+                        'emergency_contact_name' => 'Mrs. Elena Mendoza',
+                        'emergency_contact_phone' => '+63 917 889 4401',
                         'school_or_workplace' => 'Divine Word College of Calapan',
                         'notes' => 'Prompt payer, keeps study corner neat.',
                     ]);
@@ -394,10 +431,35 @@ class MindoroBoardingWorkflowSeeder extends Seeder
                         'security_deposit' => $bedA->monthly_rate,
                         'advance_payment' => $bedA->monthly_rate,
                         'due_day' => 5,
+                        'billing_frequency' => 'monthly',
+                        'late_fee_permitted' => false,
                         'utilities_terms' => $firstHouse->utilities_policy ?: 'Water included; shared electric sub-meter billed monthly.',
                         'house_rules_snapshot' => $firstHouse->rules,
                         'status' => 'active',
                         'signed_at' => now()->subMonths(2),
+                    ]);
+
+                    DepositLedger::create([
+                        'contract_id' => $contract->id,
+                        'tenant_record_id' => $tenantRec->id,
+                        'tenant_user_id' => $sophia->id,
+                        'owner_id' => $marco->id,
+                        'property_id' => $firstHouse->id,
+                        'entry_type' => 'security_deposit_held',
+                        'amount' => $bedA->monthly_rate,
+                        'description' => 'Move-in security deposit held for ' . $contract->contract_number,
+                        'recorded_by' => $marco->id,
+                    ]);
+                    DepositLedger::create([
+                        'contract_id' => $contract->id,
+                        'tenant_record_id' => $tenantRec->id,
+                        'tenant_user_id' => $sophia->id,
+                        'owner_id' => $marco->id,
+                        'property_id' => $firstHouse->id,
+                        'entry_type' => 'advance_received',
+                        'amount' => $bedA->monthly_rate,
+                        'description' => 'Initial 1-month advance payment recorded for ' . $contract->contract_number,
+                        'recorded_by' => $marco->id,
                     ]);
 
                     $bedA->update([
@@ -406,39 +468,55 @@ class MindoroBoardingWorkflowSeeder extends Seeder
                         'occupied_at' => now()->subMonth()->startOfMonth(),
                     ]);
 
-                    // Last month Paid invoice + Payment + Event
+                    // Last month Paid invoice + Payment + Allocation + Event
                     $prevMonth = now()->subMonth();
+                    $prevTotal = $bedA->monthly_rate + 320;
                     $paidInvoice = RentInvoice::create([
                         'invoice_number' => 'INV-' . $prevMonth->format('Ym') . '-0001',
                         'contract_id' => $contract->id,
+                        'tenant_record_id' => $tenantRec->id,
                         'property_id' => $firstHouse->id,
                         'room_id' => $room2->id,
                         'bedspace_id' => $bedA->id,
                         'tenant_user_id' => $sophia->id,
                         'owner_id' => $marco->id,
                         'billing_period' => $prevMonth->format('F Y'),
+                        'billing_period_start' => $prevMonth->copy()->startOfMonth()->toDateString(),
+                        'billing_period_end' => $prevMonth->copy()->endOfMonth()->toDateString(),
                         'billing_month' => (int) $prevMonth->format('n'),
                         'billing_year' => (int) $prevMonth->format('Y'),
                         'due_date' => $prevMonth->copy()->day(5),
+                        'previous_balance' => 0,
                         'rent_amount' => $bedA->monthly_rate,
+                        'electricity_charge' => 320,
+                        'water_charge' => 0,
+                        'wifi_charge' => 0,
                         'utilities_amount' => 320,
                         'other_charges' => 0,
                         'credits_amount' => 0,
                         'late_fee' => 0,
-                        'total_amount' => $bedA->monthly_rate + 320,
-                        'paid_amount' => $bedA->monthly_rate + 320,
+                        'subtotal' => $prevTotal,
+                        'total_amount' => $prevTotal,
+                        'paid_amount' => $prevTotal,
+                        'remaining_balance' => 0,
                         'status' => 'paid',
+                        'issued_at' => $prevMonth->copy()->startOfMonth(),
                         'notes' => 'Monthly rent + shared electric sub-meter',
                     ]);
+
+                    InvoiceItem::create(['invoice_id' => $paidInvoice->id, 'category' => 'rent', 'description' => 'Monthly Room / Bedspace Rent (' . $prevMonth->format('F Y') . ')', 'quantity' => 1, 'unit_price' => $bedA->monthly_rate, 'amount' => $bedA->monthly_rate, 'is_recurring' => true]);
+                    InvoiceItem::create(['invoice_id' => $paidInvoice->id, 'category' => 'electricity', 'description' => 'Shared Electric Sub-Meter Charge', 'quantity' => 1, 'unit_price' => 320, 'amount' => 320, 'is_recurring' => false]);
 
                     $payment = Payment::create([
                         'receipt_number' => 'RCPT-' . $prevMonth->format('Ym') . '-0001',
                         'invoice_id' => $paidInvoice->id,
                         'contract_id' => $contract->id,
+                        'tenant_record_id' => $tenantRec->id,
                         'tenant_user_id' => $sophia->id,
                         'owner_id' => $marco->id,
                         'property_id' => $firstHouse->id,
                         'amount' => $paidInvoice->total_amount,
+                        'allocated_amount' => $paidInvoice->total_amount,
                         'method' => 'gcash',
                         'payment_type' => 'monthly_rent',
                         'reference_number' => 'GC-8941220193',
@@ -447,7 +525,15 @@ class MindoroBoardingWorkflowSeeder extends Seeder
                         'paid_at' => $prevMonth->copy()->day(4),
                         'verified_by' => $marco->id,
                         'verified_at' => $prevMonth->copy()->day(4),
+                        'recorded_by' => $sophia->id,
                         'notes' => 'Verified via owner GCash screenshot',
+                    ]);
+
+                    PaymentAllocation::create([
+                        'payment_id' => $payment->id,
+                        'invoice_id' => $paidInvoice->id,
+                        'allocated_amount' => $paidInvoice->total_amount,
+                        'notes' => 'Full settlement of previous month rent invoice',
                     ]);
 
                     PaymentEvent::create([
@@ -460,28 +546,43 @@ class MindoroBoardingWorkflowSeeder extends Seeder
 
                     // Current month Overdue/Unpaid invoice so Sophia can pay or owner collect
                     $dueDate = now()->day(5);
-                    RentInvoice::create([
+                    $currTotal = $bedA->monthly_rate + 340;
+                    $currInvoice = RentInvoice::create([
                         'invoice_number' => 'INV-' . now()->format('Ym') . '-0002',
                         'contract_id' => $contract->id,
+                        'tenant_record_id' => $tenantRec->id,
                         'property_id' => $firstHouse->id,
                         'room_id' => $room2->id,
                         'bedspace_id' => $bedA->id,
                         'tenant_user_id' => $sophia->id,
                         'owner_id' => $marco->id,
                         'billing_period' => now()->format('F Y'),
+                        'billing_period_start' => now()->startOfMonth()->toDateString(),
+                        'billing_period_end' => now()->endOfMonth()->toDateString(),
                         'billing_month' => (int) now()->format('n'),
                         'billing_year' => (int) now()->format('Y'),
                         'due_date' => $dueDate,
+                        'previous_balance' => 0,
                         'rent_amount' => $bedA->monthly_rate,
+                        'electricity_charge' => 340,
+                        'water_charge' => 0,
+                        'wifi_charge' => 0,
                         'utilities_amount' => 340,
                         'other_charges' => 0,
                         'credits_amount' => 0,
                         'late_fee' => 0,
-                        'total_amount' => $bedA->monthly_rate + 340,
+                        'subtotal' => $currTotal,
+                        'total_amount' => $currTotal,
                         'paid_amount' => 0,
+                        'remaining_balance' => $currTotal,
                         'status' => $dueDate->isPast() ? 'overdue' : 'unpaid',
+                        'is_auto_generated' => true,
+                        'issued_at' => now()->startOfMonth(),
                         'notes' => 'Current monthly rent billing',
                     ]);
+
+                    InvoiceItem::create(['invoice_id' => $currInvoice->id, 'category' => 'rent', 'description' => 'Monthly Room / Bedspace Rent (' . now()->format('F Y') . ')', 'quantity' => 1, 'unit_price' => $bedA->monthly_rate, 'amount' => $bedA->monthly_rate, 'is_recurring' => true]);
+                    InvoiceItem::create(['invoice_id' => $currInvoice->id, 'category' => 'electricity', 'description' => 'Shared Electric Sub-Meter Charge', 'quantity' => 1, 'unit_price' => 340, 'amount' => 340, 'is_recurring' => false]);
                 }
 
                 // Confirmed reservation for Miguel on Bed B

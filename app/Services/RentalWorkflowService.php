@@ -3,10 +3,12 @@
 namespace App\Services;
 
 use App\Models\Bedspace;
+use App\Models\DepositLedger;
 use App\Models\Inquiry;
 use App\Models\Property;
 use App\Models\RentalApplication;
 use App\Models\RentalContract;
+use App\Models\RentInvoice;
 use App\Models\Reservation;
 use App\Models\Room;
 use App\Models\TenantRecord;
@@ -431,18 +433,32 @@ class RentalWorkflowService
 
             $startDate = Carbon::parse($terms['start_date'] ?? now()->toDateString());
             $endDate = Carbon::parse($terms['end_date'] ?? $startDate->copy()->addMonths(6)->toDateString());
-            $monthlyRent = (float) ($terms['monthly_rent'] ?? $bedspace?->monthly_rate ?? $room->monthly_rate);
+            $monthlyRent = round((float) ($terms['monthly_rent'] ?? $bedspace?->monthly_rate ?? $room->monthly_rate), 2);
+            $securityDeposit = round((float) ($terms['security_deposit'] ?? ($room->deposit_amount ?: $monthlyRent)), 2);
+            $advancePayment = round((float) ($terms['advance_payment'] ?? ($room->advance_amount ?: $monthlyRent)), 2);
+            $dueDay = max(1, min(28, (int) ($terms['due_day'] ?? $property->due_day_of_month ?? 5)));
+
+            $nextTenantSeq = (int) TenantRecord::max('id') + 1;
+            $tenantCode = 'TNT-' . now()->format('Y') . '-' . str_pad((string) $nextTenantSeq, 4, '0', STR_PAD_LEFT);
 
             $tenantRecord = TenantRecord::create([
+                'tenant_code' => $tenantCode,
                 'user_id' => $tenantUser->id,
                 'property_id' => $property->id,
                 'owner_id' => $property->owner_id,
                 'room_id' => $room->id,
                 'bedspace_id' => $bedspace?->id,
                 'status' => 'active',
+                'monthly_rent' => $monthlyRent,
+                'security_deposit' => $securityDeposit,
+                'advance_payment' => $advancePayment,
+                'advance_balance' => $advancePayment,
+                'due_day' => $dueDay,
                 'move_in_date' => $startDate->toDateString(),
                 'expected_move_out_date' => $endDate->toDateString(),
                 'emergency_contact' => $terms['emergency_contact'] ?? $tenantUser->emergency_contact,
+                'emergency_contact_name' => $terms['emergency_contact_name'] ?? null,
+                'emergency_contact_phone' => $terms['emergency_contact_phone'] ?? $terms['emergency_contact'] ?? $tenantUser->emergency_contact,
                 'school_or_workplace' => $terms['school_or_workplace'] ?? $tenantUser->school_or_workplace,
                 'notes' => $terms['notes'] ?? null,
             ]);
@@ -460,14 +476,46 @@ class RentalWorkflowService
                 'start_date' => $startDate->toDateString(),
                 'end_date' => $endDate->toDateString(),
                 'monthly_rent' => $monthlyRent,
-                'security_deposit' => (float) ($terms['security_deposit'] ?? $room->deposit_amount ?: $monthlyRent),
-                'advance_payment' => (float) ($terms['advance_payment'] ?? $room->advance_amount ?: $monthlyRent),
-                'due_day' => (int) ($terms['due_day'] ?? $property->due_day_of_month ?? 5),
+                'security_deposit' => $securityDeposit,
+                'advance_payment' => $advancePayment,
+                'due_day' => $dueDay,
+                'billing_frequency' => $terms['billing_frequency'] ?? 'monthly',
+                'late_fee_permitted' => (bool) ($terms['late_fee_permitted'] ?? false),
+                'late_fee_amount' => (float) ($terms['late_fee_amount'] ?? 0),
                 'utilities_terms' => $terms['utilities_terms'] ?? $property->utilities_policy,
                 'house_rules_snapshot' => $property->rules,
+                'additional_agreements' => $terms['additional_agreements'] ?? null,
                 'status' => 'active',
                 'signed_at' => now(),
             ]);
+
+            if ($securityDeposit > 0) {
+                DepositLedger::create([
+                    'contract_id' => $contract->id,
+                    'tenant_record_id' => $tenantRecord->id,
+                    'tenant_user_id' => $tenantUser->id,
+                    'owner_id' => $property->owner_id,
+                    'property_id' => $property->id,
+                    'entry_type' => 'security_deposit_held',
+                    'amount' => $securityDeposit,
+                    'description' => 'Initial security deposit recorded for contract ' . $contractNumber,
+                    'recorded_by' => $owner->id,
+                ]);
+            }
+
+            if ($advancePayment > 0) {
+                DepositLedger::create([
+                    'contract_id' => $contract->id,
+                    'tenant_record_id' => $tenantRecord->id,
+                    'tenant_user_id' => $tenantUser->id,
+                    'owner_id' => $property->owner_id,
+                    'property_id' => $property->id,
+                    'entry_type' => 'advance_received',
+                    'amount' => $advancePayment,
+                    'description' => 'Initial advance rent recorded for contract ' . $contractNumber,
+                    'recorded_by' => $owner->id,
+                ]);
+            }
 
             if ($bedspace) {
                 $bedspace->update([
@@ -510,33 +558,176 @@ class RentalWorkflowService
         });
     }
 
-    public function processMoveOut(RentalContract $contract, User $actor, ?string $notes = null): RentalContract
+    public function renewContract(RentalContract $contract, User $actor, array $terms): RentalContract
     {
         if ($contract->owner_id !== $actor->id && !$actor->isAdmin()) {
             abort(403, 'Unauthorized.');
         }
 
-        return DB::transaction(function () use ($contract, $actor, $notes) {
+        return DB::transaction(function () use ($contract, $actor, $terms) {
             $contract = RentalContract::where('id', $contract->id)->lockForUpdate()->firstOrFail();
 
-            if ($contract->status === 'ended') {
+            $newStart = Carbon::parse($terms['start_date'] ?? ($contract->end_date ? $contract->end_date->copy()->addDay() : now()));
+            $newEnd = Carbon::parse($terms['end_date'] ?? $newStart->copy()->addMonths(6));
+            $monthlyRent = round((float) ($terms['monthly_rent'] ?? $contract->monthly_rent), 2);
+            $newNumber = 'CTR-' . now()->format('Y') . '-' . str_pad((string) (RentalContract::max('id') + 1), 4, '0', STR_PAD_LEFT);
+
+            $contract->update([
+                'status' => 'ended',
+                'ended_at' => now(),
+                'amended_at' => now(),
+            ]);
+
+            $renewed = RentalContract::create([
+                'contract_number' => $newNumber,
+                'property_id' => $contract->property_id,
+                'room_id' => $contract->room_id,
+                'bedspace_id' => $contract->bedspace_id,
+                'tenant_user_id' => $contract->tenant_user_id,
+                'owner_id' => $contract->owner_id,
+                'tenant_record_id' => $contract->tenant_record_id,
+                'parent_contract_id' => $contract->id,
+                'start_date' => $newStart->toDateString(),
+                'end_date' => $newEnd->toDateString(),
+                'monthly_rent' => $monthlyRent,
+                'security_deposit' => (float) ($terms['security_deposit'] ?? $contract->security_deposit),
+                'advance_payment' => (float) ($terms['advance_payment'] ?? $contract->advance_payment),
+                'due_day' => (int) ($terms['due_day'] ?? $contract->due_day),
+                'billing_frequency' => $terms['billing_frequency'] ?? $contract->billing_frequency ?? 'monthly',
+                'late_fee_permitted' => (bool) ($terms['late_fee_permitted'] ?? $contract->late_fee_permitted),
+                'late_fee_amount' => (float) ($terms['late_fee_amount'] ?? $contract->late_fee_amount ?? 0),
+                'utilities_terms' => $terms['utilities_terms'] ?? $contract->utilities_terms,
+                'house_rules_snapshot' => $contract->house_rules_snapshot,
+                'additional_agreements' => $terms['additional_agreements'] ?? $contract->additional_agreements,
+                'renewal_count' => ((int) $contract->renewal_count) + 1,
+                'status' => 'active',
+                'signed_at' => now(),
+            ]);
+
+            if ($contract->tenant_record_id) {
+                TenantRecord::where('id', $contract->tenant_record_id)->update([
+                    'monthly_rent' => $monthlyRent,
+                    'expected_move_out_date' => $newEnd->toDateString(),
+                    'status' => 'active',
+                ]);
+            }
+
+            NotificationService::notify(
+                $contract->tenant_user_id,
+                'contract',
+                'Rental Contract Renewed (' . $renewed->contract_number . ')',
+                'Your stay at ' . ($contract->property?->title ?? 'your boarding house') . ' has been renewed through ' . $newEnd->format('M j, Y') . '.',
+                '/tenant/contract'
+            );
+
+            AuditLogService::record($actor, 'contract.renewed', 'RentalContract', $renewed->id, [
+                'previous_contract_id' => $contract->id,
+                'monthly_rent' => $monthlyRent,
+                'end_date' => $newEnd->toDateString(),
+            ]);
+
+            return $renewed;
+        });
+    }
+
+    public function processMoveOut(RentalContract $contract, User $actor, ?string $notes = null, array $settlement = []): RentalContract
+    {
+        if ($contract->owner_id !== $actor->id && !$actor->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        return DB::transaction(function () use ($contract, $actor, $notes, $settlement) {
+            $contract = RentalContract::where('id', $contract->id)->lockForUpdate()->firstOrFail();
+
+            if (in_array($contract->status, ['ended', 'terminated'], true)) {
                 return $contract;
             }
+
+            // Calculate final unpaid balances & transparent deposit settlement
+            $finalCharges = round((float) ($settlement['final_charges'] ?? 0), 2);
+            $deductions = round((float) ($settlement['deposit_deductions'] ?? 0), 2);
+            $deductionReason = trim((string) ($settlement['deduction_reason'] ?? $notes ?? 'End of tenancy inspection & utility reconciliation'));
+            $settlementDate = Carbon::parse($settlement['move_out_date'] ?? now()->toDateString());
+
+            $unpaidBalance = (float) RentInvoice::where('contract_id', $contract->id)
+                ->whereNull('carried_into_invoice_id')
+                ->whereNotIn('status', ['paid', 'cancelled', 'refunded'])
+                ->get()
+                ->sum->remainingBalance();
+
+            $depositHeld = (float) $contract->security_deposit;
+
+            if ($finalCharges > 0) {
+                app(BillingService::class)->createCustomInvoice($contract, $actor, [
+                    'billing_period' => 'Final Move-Out Settlement (' . $settlementDate->format('M d, Y') . ')',
+                    'due_date' => $settlementDate->toDateString(),
+                    'rent_amount' => 0,
+                    'other_charges' => $finalCharges,
+                    'notes' => 'Final move-out charges: ' . $deductionReason,
+                ]);
+                $unpaidBalance = round($unpaidBalance + $finalCharges, 2);
+            }
+
+            $appliedDeduction = min($depositHeld, max(0, $deductions));
+            if ($appliedDeduction > 0) {
+                DepositLedger::create([
+                    'contract_id' => $contract->id,
+                    'tenant_record_id' => $contract->tenant_record_id,
+                    'tenant_user_id' => $contract->tenant_user_id,
+                    'owner_id' => $contract->owner_id,
+                    'property_id' => $contract->property_id,
+                    'entry_type' => 'move_out_deduction',
+                    'amount' => $appliedDeduction,
+                    'description' => 'Security deposit deduction: ' . $deductionReason,
+                    'recorded_by' => $actor->id,
+                ]);
+            }
+
+            $refundableDeposit = isset($settlement['refund_amount'])
+                ? min(max(0, round((float) $settlement['refund_amount'], 2)), max(0, round($depositHeld - $appliedDeduction, 2)))
+                : max(0, round($depositHeld - $appliedDeduction, 2));
+
+            if ($refundableDeposit > 0 && !empty($settlement['record_refund'])) {
+                DepositLedger::create([
+                    'contract_id' => $contract->id,
+                    'tenant_record_id' => $contract->tenant_record_id,
+                    'tenant_user_id' => $contract->tenant_user_id,
+                    'owner_id' => $contract->owner_id,
+                    'property_id' => $contract->property_id,
+                    'entry_type' => 'deposit_refunded',
+                    'amount' => $refundableDeposit,
+                    'description' => 'Security deposit refunded upon move-out completion',
+                    'recorded_by' => $actor->id,
+                ]);
+            }
+
+            $settlementSummary = sprintf(
+                'Moved out %s. Deposit Held: P%s | Deductions: P%s | Refundable: P%s | Remaining Unpaid Balance: P%s. %s',
+                $settlementDate->format('M d, Y'),
+                number_format($depositHeld, 2),
+                number_format($appliedDeduction, 2),
+                number_format($refundableDeposit, 2),
+                number_format($unpaidBalance, 2),
+                $notes ?: ''
+            );
 
             $contract->update([
                 'status' => 'ended',
                 'ended_at' => now(),
                 'move_out_reason' => $notes ?: ($contract->move_out_reason ?: 'Move-out completed by owner.'),
+                'move_out_settlement_notes' => trim($settlementSummary),
             ]);
 
             if ($contract->tenant_record_id) {
                 TenantRecord::where('id', $contract->tenant_record_id)->update([
                     'status' => 'moved_out',
-                    'actual_move_out_date' => now()->toDateString(),
-                    'notes' => $notes ? trim(($contract->tenantRecord?->notes ?? '') . "\nMove-out: " . $notes) : $contract->tenantRecord?->notes,
+                    'move_out_date' => $settlementDate->toDateString(),
+                    'actual_move_out_date' => $settlementDate->toDateString(),
+                    'notes' => trim(($contract->tenantRecord?->notes ?? '') . "\nMove-out: " . $settlementSummary),
                 ]);
             }
 
+            // Release bedspace ONLY after financial settlement & contract closure succeed
             if ($contract->bedspace_id) {
                 $bed = Bedspace::where('id', $contract->bedspace_id)->lockForUpdate()->first();
                 if ($bed && $bed->active_tenant_id === $contract->tenant_user_id) {
@@ -554,13 +745,17 @@ class RentalWorkflowService
             NotificationService::notify(
                 $contract->tenant_user_id,
                 'system',
-                'Move-Out Completed',
-                'Your rental contract ' . $contract->contract_number . ' at ' . ($contract->property?->title ?? 'boarding house') . ' has been closed cleanly.',
+                'Move-Out Settlement Completed',
+                'Your rental contract ' . $contract->contract_number . ' at ' . ($contract->property?->title ?? 'boarding house') . ' is closed cleanly. ' . trim($settlementSummary),
                 '/tenant/contract'
             );
 
             AuditLogService::record($actor, 'rental.move_out_completed', 'RentalContract', $contract->id, [
                 'bedspace_id' => $contract->bedspace_id,
+                'deposit_held' => $depositHeld,
+                'deductions' => $appliedDeduction,
+                'refundable_deposit' => $refundableDeposit,
+                'final_charges' => $finalCharges,
                 'notes' => $notes,
             ]);
 

@@ -16,10 +16,10 @@
                     <h2 class="font-display text-2xl font-extrabold text-charcoal-900 mt-1">{{ $activeContract->property?->title }}</h2>
                     <p class="text-sm text-taupe-500">{{ $activeContract->property?->address }}</p>
                 </div>
-                <button type="button" onclick="window.print()" class="qs-btn-cream px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5 self-start sm:self-auto">
+                <a href="{{ route('tenant.contract.print', $activeContract->id) }}" target="_blank" class="qs-btn-cream px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5 self-start sm:self-auto">
                     <x-icon name="printer" class="w-4 h-4 text-gold-600" />
-                    <span>Print Agreement</span>
-                </button>
+                    <span>Print / Save PDF Contract</span>
+                </a>
             </div>
 
             <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">

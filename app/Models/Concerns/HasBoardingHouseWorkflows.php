@@ -4,6 +4,7 @@ namespace App\Models\Concerns;
 
 use App\Models\Amenity;
 use App\Models\Bedspace;
+use App\Models\BillingSetting;
 use App\Models\Expense;
 use App\Models\HouseRule;
 use App\Models\Location;
@@ -19,6 +20,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 trait HasBoardingHouseWorkflows
 {
+    public function billingSettings()
+    {
+        return $this->hasMany(BillingSetting::class, 'property_id');
+    }
+
     public function locationRecord()
     {
         return $this->belongsTo(Location::class, 'location_id');

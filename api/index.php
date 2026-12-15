@@ -87,8 +87,8 @@ if (getenv('VERCEL')) {
     $app->useStoragePath('/tmp/quickstay/storage');
 
     $dbConnection = getenv('DB_CONNECTION');
-    $bootMarker = '/tmp/quickstay/.db_bootstrapped_quickstay_v3';
-    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_quickstay_v3';
+    $bootMarker = '/tmp/quickstay/.db_bootstrapped_quickstay_v4';
+    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_quickstay_v4';
 
     if ($dbConnection === 'sqlite') {
         $dbFile = getenv('DB_DATABASE') ?: '/tmp/quickstay/database.sqlite';
@@ -154,6 +154,8 @@ if (getenv('VERCEL')) {
             $alreadyReady = $schema->hasTable('migrations')
                 && $schema->hasTable('roles')
                 && $schema->hasTable('bedspaces')
+                && $schema->hasTable('billing_settings')
+                && $schema->hasTable('automation_job_logs')
                 && $db->table('users')->exists()
                 && $db->table('properties')->exists()
                 && $db->table('roles')->exists()

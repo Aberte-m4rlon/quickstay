@@ -16,19 +16,24 @@ use App\Models\RentInvoice;
 use App\Models\Room;
 use App\Models\Roommate;
 use App\Services\AuditLogService;
+use App\Services\OwnerAnalyticsService;
 use App\Services\SupabaseStorageService;
 use App\Support\Mindoro;
 use Illuminate\Http\Request;
 
 class PropertyController extends Controller
 {
-    public function index()
+    public function index(Request $request, OwnerAnalyticsService $analytics)
     {
         $user = auth()->user();
-        $properties = Property::with(['feedbacks', 'rooms', 'bedspaces'])
-            ->where('owner_id', $user->id)
-            ->latest()
-            ->get();
+        $analyticsBundle = $analytics->buildDashboardMetrics($user, $request->only([
+            'property_id',
+            'month',
+            'year',
+            'payment_status',
+        ]));
+
+        $properties = $analyticsBundle['properties'];
 
         $available = $properties->where('status', 'available')->count();
         $partial = $properties->where('status', 'partial')->count();
@@ -50,10 +55,11 @@ class PropertyController extends Controller
 
         $newInquiriesCount = $inquiries->where('status', 'new')->count();
 
-        $totalRooms = Room::whereIn('property_id', $propertyIds)->count();
-        $totalBeds = Bedspace::whereIn('property_id', $propertyIds)->count();
-        $occupiedBeds = Bedspace::whereIn('property_id', $propertyIds)->where('status', 'occupied')->count();
-        $availableBeds = Bedspace::whereIn('property_id', $propertyIds)->where('status', 'available')->whereNull('active_tenant_id')->count();
+        $totalRooms = $analyticsBundle['stats']['total_rooms'];
+        $totalBeds = $analyticsBundle['stats']['total_bedspaces'];
+        $occupiedBeds = $analyticsBundle['stats']['occupied_bedspaces'];
+        $availableBeds = $analyticsBundle['stats']['available_bedspaces'];
+
         $pendingApplications = RentalApplication::whereIn('property_id', $propertyIds)
             ->where('status', 'pending')
             ->with(['tenant', 'property', 'room', 'bedspace'])
@@ -61,13 +67,9 @@ class PropertyController extends Controller
             ->take(6)
             ->get();
         $pendingApplicationsCount = RentalApplication::whereIn('property_id', $propertyIds)->where('status', 'pending')->count();
-        $monthlyCollected = Payment::where('owner_id', $user->id)
-            ->where('status', 'verified')
-            ->whereMonth('paid_at', now()->month)
-            ->whereYear('paid_at', now()->year)
-            ->sum('amount');
-        $recentPayments = Payment::where('owner_id', $user->id)->with(['tenant', 'invoice', 'property'])->latest()->take(5)->get();
-        $overdueInvoicesCount = RentInvoice::where('owner_id', $user->id)->where('status', 'overdue')->count();
+        $monthlyCollected = $analyticsBundle['stats']['collected_payments'];
+        $recentPayments = Payment::where('owner_id', $user->id)->with(['tenant', 'invoice', 'property'])->latest()->take(6)->get();
+        $overdueInvoicesCount = $analyticsBundle['stats']['overdue_count'];
 
         return view('owner.dashboard', compact(
             'properties',
@@ -86,7 +88,8 @@ class PropertyController extends Controller
             'pendingApplicationsCount',
             'monthlyCollected',
             'recentPayments',
-            'overdueInvoicesCount'
+            'overdueInvoicesCount',
+            'analyticsBundle'
         ));
     }
 

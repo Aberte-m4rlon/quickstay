@@ -245,7 +245,8 @@ class QuickStayBoardingWorkflowTest extends TestCase
             ->where('billing_month', (int) $future->format('n'))
             ->where('billing_year', (int) $future->format('Y'))
             ->firstOrFail();
-        $this->assertEquals((float) $contract->monthly_rent, (float) $invoice->total_amount);
+        $this->assertEquals((float) $contract->monthly_rent, (float) $invoice->rent_amount);
+        $this->assertEquals(round((float) $invoice->rent_amount + (float) $invoice->previous_balance, 2), (float) $invoice->total_amount);
         $this->assertEquals('unpaid', $invoice->status);
 
         // 2. Tenant submits partial payment proof -> MUST stay 'pending' & NOT auto-mark paid!
@@ -272,7 +273,7 @@ class QuickStayBoardingWorkflowTest extends TestCase
 
         $this->assertEquals('verified', $payment->fresh()->status);
         $this->assertEquals($half, (float) $invoice->fresh()->paid_amount);
-        $this->assertEquals('unpaid', $invoice->fresh()->status);
+        $this->assertEquals('partially_paid', $invoice->fresh()->status);
 
         // 4. Owner records manual cash payment for the remaining balance -> marks invoice paid
         $remaining = round((float) $invoice->total_amount - $half, 2);

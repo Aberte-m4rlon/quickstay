@@ -197,6 +197,46 @@
             'classes' => 'bg-charcoal-900 text-gold-400 border-gold-500/40',
             'icon' => 'shield',
         ],
+        'partially_paid' => [
+            'label' => 'Partially Paid',
+            'classes' => 'bg-gold-100 text-charcoal-900 border-gold-400',
+            'dot' => 'bg-gold-600',
+        ],
+        'refunded' => [
+            'label' => 'Refunded / Reversed',
+            'classes' => 'bg-cream-200 text-charcoal-800 border-beige-300',
+            'dot' => 'bg-taupe-600',
+        ],
+        'pending_signature' => [
+            'label' => 'Pending Signature',
+            'classes' => 'bg-gold-50 text-gold-700 border-gold-300',
+            'dot' => 'bg-gold-500',
+        ],
+        'expiring_soon' => [
+            'label' => 'Expiring Soon',
+            'classes' => 'bg-gold-100 text-charcoal-900 border-gold-300',
+            'dot' => 'bg-gold-600',
+        ],
+        'expired' => [
+            'label' => 'Expired',
+            'classes' => 'bg-danger-50 text-danger-700 border-danger-200',
+            'dot' => 'bg-danger-600',
+        ],
+        'terminated' => [
+            'label' => 'Terminated',
+            'classes' => 'bg-danger-50 text-danger-700 border-danger-200',
+            'dot' => 'bg-danger-600',
+        ],
+        'inactive' => [
+            'label' => 'Inactive',
+            'classes' => 'bg-cream-100 text-taupe-600 border-beige-200',
+            'dot' => 'bg-taupe-400',
+        ],
+        'completed' => [
+            'label' => 'Completed',
+            'classes' => 'bg-success-50 text-success-700 border-success-200',
+            'icon' => 'check-circle-2',
+        ],
     ];
     $cfg = $map[strtolower((string) $type)] ?? [
         'label' => ucfirst(str_replace('_', ' ', (string) $type)),

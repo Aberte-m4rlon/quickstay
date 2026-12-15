@@ -43,7 +43,8 @@ class TenantPortalController extends Controller
             ->count();
 
         $openInvoices = RentInvoice::where('tenant_user_id', $user->id)
-            ->whereIn('status', ['unpaid', 'pending', 'overdue'])
+            ->whereNull('carried_into_invoice_id')
+            ->whereIn('status', ['unpaid', 'partially_paid', 'pending', 'overdue'])
             ->with(['property', 'room', 'bedspace'])
             ->orderBy('due_date')
             ->get();
@@ -263,28 +264,36 @@ class TenantPortalController extends Controller
     {
         $user = auth()->user();
 
-        // Automatically refresh overdue labels for tenant view
-        RentInvoice::where('tenant_user_id', $user->id)
-            ->where('status', 'unpaid')
-            ->whereDate('due_date', '<', now()->toDateString())
-            ->update(['status' => 'overdue']);
+        // Automatically refresh overdue labels for tenant view using Asia/Manila dates
+        $openCheck = RentInvoice::where('tenant_user_id', $user->id)
+            ->whereNull('carried_into_invoice_id')
+            ->whereIn('status', ['unpaid', 'partially_paid'])
+            ->get();
+        foreach ($openCheck as $chk) {
+            $grace = (int) \App\Models\BillingSetting::resolveForOwner($chk->owner_id, $chk->property_id)->grace_period_days;
+            if ($chk->overdueDays($grace) > 0) {
+                $chk->update(['status' => 'overdue']);
+            }
+        }
 
         $invoices = RentInvoice::where('tenant_user_id', $user->id)
-            ->with(['property', 'room', 'bedspace', 'payments'])
+            ->with(['property', 'room', 'bedspace', 'payments', 'items', 'adjustments'])
             ->orderByDesc('due_date')
             ->get();
 
         $payments = Payment::where('tenant_user_id', $user->id)
-            ->with(['invoice', 'property', 'events'])
+            ->with(['invoice', 'property', 'events', 'verifier'])
             ->latest()
             ->get();
 
-        $outstandingBalance = $invoices->whereIn('status', ['unpaid', 'pending', 'overdue'])
-            ->sum(fn (RentInvoice $inv) => $inv->remainingBalance());
+        $openNonCarried = $invoices->whereNull('carried_into_invoice_id')
+            ->whereIn('status', ['unpaid', 'partially_paid', 'pending', 'overdue']);
 
-        $nextDueInvoice = $invoices->whereIn('status', ['unpaid', 'overdue'])->sortBy('due_date')->first();
+        $outstandingBalance = $openNonCarried->sum(fn (RentInvoice $inv) => $inv->remainingBalance());
+        $overdueAmount = $openNonCarried->where('status', 'overdue')->sum(fn (RentInvoice $inv) => $inv->remainingBalance());
+        $nextDueInvoice = $openNonCarried->sortBy('due_date')->first();
 
-        return view('tenant.payments', compact('invoices', 'payments', 'outstandingBalance', 'nextDueInvoice', 'user'));
+        return view('tenant.payments', compact('invoices', 'payments', 'outstandingBalance', 'overdueAmount', 'nextDueInvoice', 'user'));
     }
 
     public function payInvoice(Request $request, $invoiceId, SupabaseStorageService $storage)
@@ -308,6 +317,46 @@ class TenantPortalController extends Controller
         return back()->with('success', 'Payment proof (' . $payment->receipt_number . ') submitted. The owner will verify and issue your confirmed receipt.');
     }
 
+    public function invoiceShow($id)
+    {
+        $invoice = RentInvoice::where('tenant_user_id', auth()->id())
+            ->with(['tenant', 'owner', 'property', 'room', 'bedspace', 'contract', 'items', 'payments', 'adjustments'])
+            ->findOrFail($id);
+
+        $setting = \App\Models\BillingSetting::resolveForOwner($invoice->owner_id, $invoice->property_id);
+
+        return view('tenant.invoice_show', compact('invoice', 'setting'));
+    }
+
+    public function invoicePrint($id)
+    {
+        $invoice = RentInvoice::where('tenant_user_id', auth()->id())
+            ->with(['tenant', 'tenantRecord', 'owner', 'property', 'room', 'bedspace', 'contract', 'items', 'payments'])
+            ->findOrFail($id);
+
+        $setting = \App\Models\BillingSetting::resolveForOwner($invoice->owner_id, $invoice->property_id);
+
+        return view('documents.invoice_print', compact('invoice', 'setting'));
+    }
+
+    public function receiptShow($paymentId)
+    {
+        $payment = Payment::where('tenant_user_id', auth()->id())
+            ->with(['tenant', 'owner', 'property', 'invoice.room', 'invoice.bedspace', 'contract', 'verifier', 'events'])
+            ->findOrFail($paymentId);
+
+        return view('documents.receipt_print', compact('payment'));
+    }
+
+    public function contractPrint($id)
+    {
+        $contract = RentalContract::where('tenant_user_id', auth()->id())
+            ->with(['tenant', 'owner', 'property', 'room', 'bedspace', 'depositLedgers', 'invoices'])
+            ->findOrFail($id);
+
+        return view('documents.contract_print', compact('contract'));
+    }
+
     public function maintenance()
     {
         $user = auth()->user();
@@ -325,7 +374,7 @@ class TenantPortalController extends Controller
         return view('tenant.maintenance', compact('activeContract', 'requests'));
     }
 
-    public function storeMaintenance(Request $request)
+    public function storeMaintenance(Request $request, SupabaseStorageService $storage)
     {
         $user = auth()->user();
         $activeContract = RentalContract::where('tenant_user_id', $user->id)
@@ -333,10 +382,16 @@ class TenantPortalController extends Controller
             ->firstOrFail();
 
         $data = $request->validate([
+            'category' => ['nullable', 'in:plumbing,electrical,appliance,furniture,internet,security,cleaning,general'],
             'title' => ['required', 'string', 'max:160'],
             'description' => ['required', 'string', 'max:1500'],
             'priority' => ['required', 'in:low,medium,high,urgent'],
+            'photo' => ['nullable', 'image', 'max:4096'],
         ]);
+
+        $photoUrl = $request->hasFile('photo')
+            ? $storage->upload($request->file('photo'), 'maintenance-photos')
+            : null;
 
         $ticket = MaintenanceRequest::create([
             'property_id' => $activeContract->property_id,
@@ -344,10 +399,12 @@ class TenantPortalController extends Controller
             'bedspace_id' => $activeContract->bedspace_id,
             'tenant_user_id' => $user->id,
             'owner_id' => $activeContract->owner_id,
+            'category' => $data['category'] ?? 'general',
             'title' => $data['title'],
             'description' => $data['description'],
+            'photo_url' => $photoUrl,
             'priority' => $data['priority'],
-            'status' => 'open',
+            'status' => 'pending',
         ]);
 
         NotificationService::notify(
@@ -394,7 +451,7 @@ class TenantPortalController extends Controller
         ]);
 
         foreach (User::whereIn('role', ['admin', 'super_admin'])->get() as $adm) {
-            NotificationService::notify($adm, 'support', 'New Support Ticket ' . $ticketNumber, $data['subject'], '/admin/complaints');
+            NotificationService::notify($adm->id, 'support', 'New Support Ticket ' . $ticketNumber, $data['subject'], '/admin/complaints');
         }
 
         AuditLogService::record(auth()->user(), 'support.ticket_created', 'SupportTicket', $ticket->id);

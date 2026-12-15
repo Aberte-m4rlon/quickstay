@@ -12,17 +12,24 @@ class MaintenanceRequest extends Model
         'bedspace_id',
         'tenant_user_id',
         'owner_id',
+        'category',
         'title',
         'description',
+        'photo_url',
         'priority',
         'status',
         'cost',
+        'expense_id',
         'resolution_notes',
+        'approved_at',
+        'started_at',
         'resolved_at',
     ];
 
     protected $casts = [
         'cost' => 'float',
+        'approved_at' => 'datetime',
+        'started_at' => 'datetime',
         'resolved_at' => 'datetime',
     ];
 
@@ -49,5 +56,10 @@ class MaintenanceRequest extends Model
     public function owner()
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function expense()
+    {
+        return $this->belongsTo(Expense::class, 'expense_id');
     }
 }

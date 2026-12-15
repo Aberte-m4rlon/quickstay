@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminGovernanceController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Owner\OwnerBillingPortalController;
 use App\Http\Controllers\Owner\OwnerManagementController;
 use App\Http\Controllers\Owner\PropertyController;
 use App\Http\Controllers\OwnerMessageController;
@@ -135,6 +136,7 @@ Route::middleware(['auth', 'role:owner'])
     ->name('owner.')
     ->group(function () {
         Route::get('/dashboard', [PropertyController::class, 'index'])->name('dashboard');
+        Route::get('/properties', [OwnerBillingPortalController::class, 'propertiesIndex'])->name('properties.index');
         Route::get('/properties/create', [PropertyController::class, 'create'])->name('properties.create');
         Route::post('/properties', [PropertyController::class, 'store'])->name('properties.store');
         Route::get('/properties/{property}/edit', [PropertyController::class, 'edit'])->name('properties.edit');
@@ -155,33 +157,54 @@ Route::middleware(['auth', 'role:owner'])
         Route::post('/bedspaces/{bedspace}/status', [OwnerManagementController::class, 'updateBedspaceStatus'])->name('bedspaces.status');
         Route::delete('/bedspaces/{bedspace}', [OwnerManagementController::class, 'destroyBedspace'])->name('bedspaces.destroy');
 
-        // Applications, Reservations, Tenants, Contracts
+        // Applications, Reservations, Tenants (7-tab profile), Contracts
         Route::get('/applications', [OwnerManagementController::class, 'applications'])->name('applications.index');
         Route::post('/applications/{id}/review', [OwnerManagementController::class, 'reviewApplication'])->name('applications.review');
         Route::get('/reservations', [OwnerManagementController::class, 'reservations'])->name('reservations.index');
         Route::post('/reservations/{id}/confirm', [OwnerManagementController::class, 'confirmReservation'])->name('reservations.confirm');
         Route::post('/reservations/{id}/cancel', [OwnerManagementController::class, 'cancelReservation'])->name('reservations.cancel');
         Route::get('/tenants', [OwnerManagementController::class, 'tenants'])->name('tenants.index');
+        Route::get('/tenants/create', [OwnerBillingPortalController::class, 'tenantCreate'])->name('tenants.create');
+        Route::post('/tenants/create', [OwnerBillingPortalController::class, 'tenantStore'])->name('tenants.store');
         Route::post('/tenants/assign', [OwnerManagementController::class, 'assignTenant'])->name('tenants.assign');
+        Route::get('/tenants/{id}', [OwnerBillingPortalController::class, 'tenantShow'])->name('tenants.show');
+        Route::put('/tenants/{id}', [OwnerBillingPortalController::class, 'tenantUpdate'])->name('tenants.update');
+        Route::post('/tenants/{id}/remind', [OwnerBillingPortalController::class, 'sendTenantReminder'])->name('tenants.remind');
         Route::get('/contracts', [OwnerManagementController::class, 'contracts'])->name('contracts.index');
+        Route::get('/contracts/{contract}', [OwnerBillingPortalController::class, 'contractShow'])->name('contracts.show');
+        Route::post('/contracts/{contract}/renew', [OwnerBillingPortalController::class, 'renewContract'])->name('contracts.renew');
         Route::post('/contracts/{contract}/move-out', [OwnerManagementController::class, 'moveOutContract'])->name('contracts.move_out');
+        Route::post('/contracts/{contract}/settle-move-out', [OwnerBillingPortalController::class, 'moveOutSettlement'])->name('contracts.settle_move_out');
 
-        // Rent Collection, Payments, Expenses, Maintenance, Reports, Verification, Settings
+        // Rent Collection, Outstanding Balances, Payment History, Receipts, Expenses, Maintenance, Reports, Settings
         Route::get('/rent-collection', [OwnerManagementController::class, 'rentCollection'])->name('billing.index');
+        Route::get('/balances', [OwnerBillingPortalController::class, 'balances'])->name('balances.index');
+        Route::get('/payments/history', [OwnerBillingPortalController::class, 'paymentHistory'])->name('payments.history');
         Route::post('/invoices/generate-monthly', [OwnerManagementController::class, 'generateMonthlyInvoices'])->name('invoices.generate');
         Route::post('/invoices', [OwnerManagementController::class, 'storeInvoice'])->name('invoices.store');
+        Route::get('/invoices/{invoice}', [OwnerBillingPortalController::class, 'invoiceShow'])->name('invoices.show');
+        Route::get('/invoices/{invoice}/print', [OwnerBillingPortalController::class, 'invoicePrint'])->name('invoices.print');
+        Route::post('/invoices/{invoice}/items', [OwnerBillingPortalController::class, 'addInvoiceItem'])->name('invoices.items.store');
+        Route::post('/invoices/{invoice}/adjustments', [OwnerBillingPortalController::class, 'recordAdjustment'])->name('invoices.adjustments.store');
         Route::post('/invoices/{invoice}/manual-payment', [OwnerManagementController::class, 'recordManualPayment'])->name('invoices.manual_payment');
         Route::post('/invoices/{invoice}/remind', [OwnerManagementController::class, 'sendInvoiceReminder'])->name('invoices.remind');
         Route::post('/payments/{payment}/verify', [OwnerManagementController::class, 'verifyPayment'])->name('payments.verify');
+        Route::get('/receipts/{payment}', [OwnerBillingPortalController::class, 'receiptShow'])->name('receipts.show');
         Route::get('/expenses', [OwnerManagementController::class, 'expenses'])->name('expenses.index');
         Route::post('/expenses', [OwnerManagementController::class, 'storeExpense'])->name('expenses.store');
         Route::delete('/expenses/{id}', [OwnerManagementController::class, 'destroyExpense'])->name('expenses.destroy');
         Route::get('/maintenance', [OwnerManagementController::class, 'maintenance'])->name('maintenance.index');
         Route::post('/maintenance/{id}/status', [OwnerManagementController::class, 'updateMaintenance'])->name('maintenance.update');
         Route::get('/reports', [OwnerManagementController::class, 'reports'])->name('reports.index');
+        Route::get('/reports/financial-export', [OwnerBillingPortalController::class, 'exportFinancialReport'])->name('reports.export');
+        Route::get('/reports/occupancy', [OwnerBillingPortalController::class, 'occupancyReports'])->name('reports.occupancy');
+        Route::get('/notifications', [OwnerBillingPortalController::class, 'notificationsIndex'])->name('notifications.index');
+        Route::get('/support', [OwnerBillingPortalController::class, 'supportIndex'])->name('support.index');
+        Route::post('/support', [OwnerBillingPortalController::class, 'supportStore'])->name('support.store');
         Route::get('/verification', [OwnerManagementController::class, 'verification'])->name('verification');
         Route::post('/verification', [OwnerManagementController::class, 'submitVerification'])->name('verification.submit');
         Route::get('/settings', [OwnerManagementController::class, 'settings'])->name('settings');
+        Route::post('/settings/billing', [OwnerBillingPortalController::class, 'updateBillingSettings'])->name('settings.billing');
 
         // Messaging
         Route::get('/messages', [OwnerMessageController::class, 'index'])->name('messages.index');
@@ -209,9 +232,13 @@ Route::middleware(['auth', 'role:renter,tenant'])
         Route::get('/reservations', [TenantPortalController::class, 'reservations'])->name('reservations');
         Route::post('/reservations/{id}/cancel', [TenantPortalController::class, 'cancelReservation'])->name('reservations.cancel');
         Route::get('/contract', [TenantPortalController::class, 'contract'])->name('contract');
+        Route::get('/contracts/{id}/print', [TenantPortalController::class, 'contractPrint'])->name('contract.print');
         Route::post('/contract/{id}/renewal', [TenantPortalController::class, 'requestRenewal'])->name('contract.renewal');
         Route::post('/contract/{id}/move-out-notice', [TenantPortalController::class, 'submitMoveOutNotice'])->name('contract.move_out_notice');
         Route::get('/payments', [TenantPortalController::class, 'payments'])->name('payments');
+        Route::get('/invoices/{invoice}', [TenantPortalController::class, 'invoiceShow'])->name('invoices.show');
+        Route::get('/invoices/{invoice}/print', [TenantPortalController::class, 'invoicePrint'])->name('invoices.print');
+        Route::get('/receipts/{payment}', [TenantPortalController::class, 'receiptShow'])->name('receipts.show');
         Route::post('/invoices/{invoice}/pay', [TenantPortalController::class, 'payInvoice'])->name('invoices.pay');
         Route::get('/maintenance', [TenantPortalController::class, 'maintenance'])->name('maintenance');
         Route::post('/maintenance', [TenantPortalController::class, 'storeMaintenance'])->name('maintenance.store');

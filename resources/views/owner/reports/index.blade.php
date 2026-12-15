@@ -1,63 +1,151 @@
 @extends('layouts.owner')
 
-@section('title', 'Financial & Occupancy Reports — QuickStay')
-@section('page-title', 'Reports & Analytics')
+@section('title', 'Financial Reports — QuickStay')
+@section('page-title', 'Financial Reports & Cashflow P&L')
+
+@section('topbar-actions')
+    <div class="flex items-center gap-2">
+        <a href="{{ route('owner.reports.occupancy') }}" class="qs-btn-cream px-3.5 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
+            <x-icon name="trending-up" class="w-3.5 h-3.5 text-gold-600" /><span>Occupancy Report</span>
+        </a>
+        <a href="{{ route('owner.reports.export', array_merge(request()->query(), ['format' => 'csv'])) }}" class="qs-btn-cream px-3.5 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
+            <x-icon name="download" class="w-3.5 h-3.5 text-gold-600" /><span>Export CSV</span>
+        </a>
+        <a href="{{ route('owner.reports.export', array_merge(request()->query(), ['format' => 'print'])) }}" target="_blank" class="qs-btn-dark px-3.5 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
+            <x-icon name="printer" class="w-3.5 h-3.5 text-gold-400" /><span>Print / PDF</span>
+        </a>
+    </div>
+@endsection
 
 @section('content')
+@php
+    $rep = $report['summary'] ?? [];
+    $f = $report['filters'] ?? [];
+@endphp
 <div class="space-y-6">
-    @php
-        $occRate = $totalBeds > 0 ? round(($occupiedBeds / $totalBeds) * 100, 1) : 0;
-        $netCashflow = $totalCollected - $totalExpenses;
-    @endphp
+    {{-- Report Filters --}}
+    <form method="GET" action="{{ route('owner.reports.index') }}" class="qs-card p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        <div>
+            <label class="block text-[10px] font-bold uppercase text-taupe-500 mb-1">From Date</label>
+            <input type="date" name="date_from" value="{{ $f['date_from'] ?? now('Asia/Manila')->startOfYear()->toDateString() }}" class="qs-input text-xs">
+        </div>
+        <div>
+            <label class="block text-[10px] font-bold uppercase text-taupe-500 mb-1">To Date</label>
+            <input type="date" name="date_to" value="{{ $f['date_to'] ?? now('Asia/Manila')->endOfMonth()->toDateString() }}" class="qs-input text-xs">
+        </div>
+        <div>
+            <label class="block text-[10px] font-bold uppercase text-taupe-500 mb-1">Boarding House</label>
+            <select name="property_id" class="qs-input text-xs">
+                <option value="">All Houses</option>
+                @foreach($properties as $prop)
+                    <option value="{{ $prop->id }}" @selected((int) ($f['property_id'] ?? 0) === $prop->id)>{{ $prop->title }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="block text-[10px] font-bold uppercase text-taupe-500 mb-1">Tenant</label>
+            <select name="tenant_id" class="qs-input text-xs">
+                <option value="">All Tenants</option>
+                @foreach($tenants ?? [] as $tr)
+                    <option value="{{ $tr->user_id }}" @selected((int) ($f['tenant_id'] ?? 0) === (int) $tr->user_id)>{{ $tr->user?->name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label class="block text-[10px] font-bold uppercase text-taupe-500 mb-1">Payment Status</label>
+            <select name="payment_status" class="qs-input text-xs">
+                <option value="all" @selected(($f['payment_status'] ?? 'all') === 'all')>All Statuses</option>
+                <option value="verified" @selected(($f['payment_status'] ?? '') === 'verified')>Confirmed</option>
+                <option value="pending" @selected(($f['payment_status'] ?? '') === 'pending')>Pending</option>
+                <option value="partially_paid" @selected(($f['payment_status'] ?? '') === 'partially_paid')>Partially Paid</option>
+                <option value="overdue" @selected(($f['payment_status'] ?? '') === 'overdue')>Overdue</option>
+            </select>
+        </div>
+        <div class="flex gap-2">
+            <button type="submit" class="qs-btn-dark flex-1 py-2.5 rounded-xl text-xs font-bold">Run Report</button>
+        </div>
+    </form>
 
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="qs-card qs-card-hover p-5">
-            <div class="text-xs font-bold uppercase text-taupe-500">Occupancy Rate</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ $occRate }}" data-decimals="1" data-suffix="%">{{ $occRate }}%</div>
-            <div class="text-xs text-taupe-500">{{ $occupiedBeds }} / {{ $totalBeds }} bedspaces occupied</div>
+    {{-- Clear Separation of Accounting Categories --}}
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
+        <div class="qs-card p-4">
+            <div class="text-[10px] font-bold uppercase text-taupe-500">Expected Rental Income</div>
+            <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) ($rep['expectedRent'] ?? 0), 2) }}</div>
+            <div class="text-[10px] text-taupe-500">Billed charges in period</div>
         </div>
-        <div class="qs-card qs-card-hover p-5">
-            <div class="text-xs font-bold uppercase text-taupe-500">Verified Income</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-success-700 mt-1" data-count-to="{{ (float) $totalCollected }}" data-prefix="₱" data-decimals="2" data-format="comma">₱{{ number_format($totalCollected, 2) }}</div>
+        <div class="qs-card p-4">
+            <div class="text-[10px] font-bold uppercase text-success-700">Confirmed Collections</div>
+            <div class="font-mono text-lg font-extrabold text-success-700 mt-1">₱{{ number_format((float) ($rep['confirmedCollected'] ?? $totalCollected), 2) }}</div>
+            <div class="text-[10px] text-taupe-500">Verified cash &amp; wallet only</div>
         </div>
-        <div class="qs-card qs-card-hover p-5">
-            <div class="text-xs font-bold uppercase text-taupe-500">Logged Expenses</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-danger-700 mt-1" data-count-to="{{ (float) $totalExpenses }}" data-prefix="₱" data-decimals="2" data-format="comma">₱{{ number_format($totalExpenses, 2) }}</div>
+        <div class="qs-card p-4">
+            <div class="text-[10px] font-bold uppercase text-gold-700">Pending Proofs</div>
+            <div class="font-mono text-lg font-extrabold text-gold-700 mt-1">₱{{ number_format((float) ($rep['pendingCollections'] ?? 0), 2) }}</div>
+            <div class="text-[10px] text-taupe-500">Unverified (excluded from cash)</div>
         </div>
-        <div class="qs-card qs-card-hover p-5">
-            <div class="text-xs font-bold uppercase text-taupe-500">Net Position</div>
-            <div class="font-display text-2xl font-extrabold font-mono {{ $netCashflow >= 0 ? 'text-success-700' : 'text-danger-700' }} mt-1" data-count-to="{{ (float) $netCashflow }}" data-prefix="₱" data-decimals="2" data-format="comma">₱{{ number_format($netCashflow, 2) }}</div>
-            <div class="text-xs text-taupe-500">Outstanding rent: ₱{{ number_format($outstandingRent, 2) }}</div>
+        <div class="qs-card p-4">
+            <div class="text-[10px] font-bold uppercase text-danger-600">Outstanding Balances</div>
+            <div class="font-mono text-lg font-extrabold text-danger-600 mt-1">₱{{ number_format((float) ($rep['outstandingReceivables'] ?? $outstandingRent), 2) }}</div>
+            <div class="text-[10px] text-danger-700">Overdue: ₱{{ number_format((float) ($rep['overdueReceivables'] ?? 0), 0) }}</div>
+        </div>
+        <div class="qs-card p-4">
+            <div class="text-[10px] font-bold uppercase text-taupe-500">Recorded Expenses</div>
+            <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) ($rep['totalExpenses'] ?? $totalExpenses), 2) }}</div>
+            <div class="text-[10px] text-taupe-500">Operating disbursements</div>
+        </div>
+        <div class="qs-card p-4 bg-charcoal-900 text-ivory-100 border-charcoal-800">
+            <div class="text-[10px] font-bold uppercase text-gold-400">Net Cash Collection</div>
+            <div class="font-mono text-lg font-extrabold text-ivory-100 mt-1">₱{{ number_format((float) ($rep['netCashIncome'] ?? 0), 2) }}</div>
+            <div class="text-[10px] text-ivory-200/75">Confirmed minus Expenses</div>
         </div>
     </div>
 
-    <section class="qs-card p-5 sm:p-6 space-y-4">
-        <h2 class="font-display text-lg font-bold text-charcoal-900">Property Bedspace Utilization</h2>
-        <div class="space-y-3">
-            @foreach($properties as $prop)
-                @php
-                    $bTotal = $prop->bedspaces->count();
-                    $bOcc = $prop->bedspaces->where('status', 'occupied')->count();
-                    $bRes = $prop->bedspaces->where('status', 'reserved')->count();
-                    $bAvail = $prop->bedspaces->where('status', 'available')->count();
-                    $pct = $bTotal > 0 ? round(($bOcc / $bTotal) * 100) : 0;
-                @endphp
-                <div class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="font-bold text-sm text-charcoal-900">{{ $prop->title }} ({{ $prop->city }})</span>
-                        <span class="text-xs font-mono font-bold text-charcoal-800">{{ $pct }}% Occupied</span>
-                    </div>
-                    <div class="w-full h-2.5 rounded-full bg-beige-200 overflow-hidden">
-                        <div class="qs-bar-fill h-full bg-gold-500 rounded-full" style="width: {{ $pct }}%"></div>
-                    </div>
-                    <div class="text-xs text-taupe-600 flex flex-wrap gap-4">
-                        <span>Rooms: {{ $prop->rooms->count() }}</span>
-                        <span>Occupied: {{ $bOcc }}</span>
-                        <span>Reserved: {{ $bRes }}</span>
-                        <span>Available: {{ $bAvail }}</span>
-                    </div>
-                </div>
-            @endforeach
+    {{-- Monthly Summary Table --}}
+    <div class="qs-table-wrap shadow-soft">
+        <table class="qs-table qs-table-responsive text-sm">
+            <thead>
+                <tr><th>Month</th><th>Expected Billed</th><th>Confirmed Collections</th><th>Operating Expenses</th><th>Net Cash Collection</th></tr>
+            </thead>
+            <tbody>
+                @forelse($report['monthlySummary'] ?? [] as $mRow)
+                    <tr>
+                        <th scope="row" class="text-left font-bold">{{ $mRow['period'] }}</th>
+                        <td class="font-mono">₱{{ number_format($mRow['expected'], 2) }}</td>
+                        <td class="font-mono text-success-700 font-bold">₱{{ number_format($mRow['collected'], 2) }}</td>
+                        <td class="font-mono">₱{{ number_format($mRow['expenses'], 2) }}</td>
+                        <td class="font-mono font-extrabold {{ $mRow['net'] >= 0 ? 'text-charcoal-900' : 'text-danger-600' }}">₱{{ number_format($mRow['net'], 2) }}</td>
+                    </tr>
+                @empty
+                    <tr><td colspan="5" class="text-center py-8 text-taupe-500">No monthly cashflow activity found inside selected date range.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    {{-- Recent Confirmed & Pending Payments --}}
+    <section class="qs-card p-6 space-y-3">
+        <div class="flex items-center justify-between">
+            <h2 class="font-display text-base font-extrabold text-charcoal-900">Recent Payment Transactions in Period</h2>
+            <a href="{{ route('owner.payments.history') }}" class="text-xs font-bold text-gold-700 hover:underline">Full Transaction Ledger &rarr;</a>
+        </div>
+        <div class="qs-table-wrap">
+            <table class="qs-table text-xs">
+                <thead><tr><th>Receipt #</th><th>Tenant</th><th>Boarding House</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody>
+                    @forelse($recentPayments as $rp)
+                        <tr>
+                            <td class="font-mono font-bold">{{ $rp->receipt_number }}</td>
+                            <td>{{ $rp->tenant?->name }}</td>
+                            <td>{{ $rp->property?->title }}</td>
+                            <td class="font-mono font-bold">₱{{ number_format((float) $rp->amount, 2) }}</td>
+                            <td><x-status-badge :type="$rp->status" /></td>
+                            <td>{{ ($rp->paid_at ?? $rp->created_at)?->format('M j, Y') }}</td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="6" class="text-center py-6 text-taupe-500">No transactions yet.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </section>
 </div>

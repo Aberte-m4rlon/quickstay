@@ -11,6 +11,11 @@
 @endsection
 
 @section('content')
+    @php
+        $bStats = $analyticsBundle['stats'] ?? [];
+        $bCharts = $analyticsBundle['charts'] ?? [];
+        $bFilters = $analyticsBundle['filters'] ?? ['property_id' => null, 'month' => now()->month, 'year' => now()->year, 'payment_status' => 'all', 'period_label' => now()->format('F Y')];
+    @endphp
     <div class="space-y-8">
         {{-- Host Verification Status Banner --}}
         @if(!auth()->user()->is_verified)
@@ -26,80 +31,161 @@
             </div>
         @endif
 
-        {{-- Operational Quick-Nav Strip --}}
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-            <a href="{{ route('owner.rooms.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
-                <div class="text-[11px] font-bold uppercase text-taupe-500">Rooms &amp; Beds</div>
-                <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-0.5">{{ $occupiedBeds ?? 0 }}/{{ $totalBeds ?? 0 }} Occ</div>
-            </a>
-            <a href="{{ route('owner.applications.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
-                <div class="text-[11px] font-bold uppercase text-taupe-500">Applications</div>
-                <div class="font-mono text-lg font-extrabold text-gold-700 mt-0.5">{{ $pendingApplicationsCount ?? 0 }} Pending</div>
-            </a>
-            <a href="{{ route('owner.tenants.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
-                <div class="text-[11px] font-bold uppercase text-taupe-500">Tenants</div>
-                <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-0.5">Manage Stay</div>
-            </a>
-            <a href="{{ route('owner.billing.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
-                <div class="text-[11px] font-bold uppercase text-taupe-500">Rent Collected</div>
-                <div class="font-mono text-lg font-extrabold text-success-700 mt-0.5">₱{{ number_format((float) ($monthlyCollected ?? 0), 0) }}</div>
-            </a>
-            <a href="{{ route('owner.expenses.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
-                <div class="text-[11px] font-bold uppercase text-taupe-500">Expenses</div>
-                <div class="text-xs font-bold text-charcoal-900 mt-1">Track Bills &rarr;</div>
-            </a>
-            <a href="{{ route('owner.reports.index') }}" class="qs-card qs-card-hover p-3.5 hover:border-gold-400 transition">
-                <div class="text-[11px] font-bold uppercase text-taupe-500">Reports</div>
-                <div class="text-xs font-bold text-charcoal-900 mt-1">Occupancy &amp; P&amp;L &rarr;</div>
-            </a>
-        </div>
-
-        {{-- KPI Cards --}}
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div data-reveal data-reveal-delay="0" class="qs-card qs-card-hover p-5 flex items-start justify-between gap-3">
-                <div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Available</div>
-                    <div class="text-3xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ $available ?? 0 }}">{{ $available ?? 0 }}</div>
-                    <div class="text-xs text-success-700 font-semibold mt-1">Ready for move-in</div>
-                </div>
-                <span class="w-9 h-9 rounded-xl bg-success-50 border border-success-200 text-success-700 flex items-center justify-center shrink-0">
-                    <x-icon name="check-circle-2" class="w-4 h-4" />
-                </span>
+        {{-- Dashboard Filter Bar --}}
+        <form method="GET" action="{{ route('owner.dashboard') }}" class="qs-card p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div>
+                <label for="dash-prop" class="block text-[11px] font-bold uppercase text-taupe-500 mb-1">Boarding House</label>
+                <select id="dash-prop" name="property_id" class="qs-input text-xs">
+                    <option value="">All Boarding Houses</option>
+                    @foreach($properties as $propOpt)
+                        <option value="{{ $propOpt->id }}" @selected((int) ($bFilters['property_id'] ?? 0) === $propOpt->id)>{{ $propOpt->title }}</option>
+                    @endforeach
+                </select>
             </div>
-
-            <div data-reveal data-reveal-delay="60" class="qs-card qs-card-hover p-5 flex items-start justify-between gap-3">
-                <div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Partial Slots</div>
-                    <div class="text-3xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ $partial ?? 0 }}">{{ $partial ?? 0 }}</div>
-                    <div class="text-xs text-gold-700 font-semibold mt-1">Shared / room openings</div>
-                </div>
-                <span class="w-9 h-9 rounded-xl bg-gold-50 border border-gold-200 text-gold-700 flex items-center justify-center shrink-0">
-                    <x-icon name="bed-double" class="w-4 h-4" />
-                </span>
+            <div>
+                <label for="dash-month" class="block text-[11px] font-bold uppercase text-taupe-500 mb-1">Month</label>
+                <select id="dash-month" name="month" class="qs-input text-xs">
+                    @for($m = 1; $m <= 12; $m++)
+                        <option value="{{ $m }}" @selected((int) ($bFilters['month'] ?? now()->month) === $m)>{{ \Carbon\Carbon::createFromDate(2026, $m, 1)->format('F') }}</option>
+                    @endfor
+                </select>
             </div>
-
-            <div data-reveal data-reveal-delay="120" class="qs-card qs-card-hover p-5 flex items-start justify-between gap-3">
-                <div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Full</div>
-                    <div class="text-3xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ $full ?? 0 }}">{{ $full ?? 0 }}</div>
-                    <div class="text-xs text-taupe-500 font-medium mt-1">Waitlist / occupied</div>
-                </div>
-                <span class="w-9 h-9 rounded-xl bg-danger-50 border border-danger-200 text-danger-600 flex items-center justify-center shrink-0">
-                    <x-icon name="lock" class="w-4 h-4" />
-                </span>
+            <div>
+                <label for="dash-year" class="block text-[11px] font-bold uppercase text-taupe-500 mb-1">Year</label>
+                <select id="dash-year" name="year" class="qs-input text-xs">
+                    @for($y = now()->year - 1; $y <= now()->year + 1; $y++)
+                        <option value="{{ $y }}" @selected((int) ($bFilters['year'] ?? now()->year) === $y)>{{ $y }}</option>
+                    @endfor
+                </select>
             </div>
-
-            <div data-reveal data-reveal-delay="180" class="qs-card qs-card-hover p-5 flex items-start justify-between gap-3">
-                <div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-taupe-500">Unread / Inquiries</div>
-                    <div class="text-3xl font-extrabold font-mono text-charcoal-900 mt-1" data-count-to="{{ ($unreadMessages ?? 0) + ($newInquiriesCount ?? 0) }}">{{ ($unreadMessages ?? 0) + ($newInquiriesCount ?? 0) }}</div>
-                    <div class="text-xs text-gold-700 font-semibold mt-1">{{ $unreadMessages ?? 0 }} chats &bull; {{ $newInquiriesCount ?? 0 }} new</div>
-                </div>
-                <span class="w-9 h-9 rounded-xl bg-cream-100 border border-beige-200 text-charcoal-900 flex items-center justify-center shrink-0">
-                    <x-icon name="message-circle" class="w-4 h-4 text-gold-600" />
-                </span>
+            <div>
+                <label for="dash-pay-status" class="block text-[11px] font-bold uppercase text-taupe-500 mb-1">Payment Status</label>
+                <select id="dash-pay-status" name="payment_status" class="qs-input text-xs">
+                    <option value="all" @selected(($bFilters['payment_status'] ?? 'all') === 'all')>All Invoice States</option>
+                    <option value="unpaid" @selected(($bFilters['payment_status'] ?? '') === 'unpaid')>Unpaid</option>
+                    <option value="partially_paid" @selected(($bFilters['payment_status'] ?? '') === 'partially_paid')>Partially Paid</option>
+                    <option value="overdue" @selected(($bFilters['payment_status'] ?? '') === 'overdue')>Overdue</option>
+                    <option value="paid" @selected(($bFilters['payment_status'] ?? '') === 'paid')>Paid</option>
+                </select>
             </div>
-        </div>
+            <div class="flex items-center gap-2">
+                <button type="submit" class="qs-btn-dark flex-1 py-2.5 rounded-xl text-xs font-bold">Apply Filter</button>
+                <a href="{{ route('owner.dashboard') }}" class="qs-btn-cream px-3 py-2.5 rounded-xl text-xs font-semibold">Reset</a>
+            </div>
+        </form>
+
+        {{-- Executive Financial & Occupancy Metrics --}}
+        <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
+            <a href="{{ route('owner.properties.index') }}" class="qs-card qs-card-hover p-4">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Boarding Houses</div>
+                <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $bStats['total_houses'] ?? $properties->count() }}</div>
+                <div class="text-[11px] text-taupe-500 mt-0.5">{{ $bStats['total_rooms'] ?? $totalRooms }} Rooms &bull; {{ $bStats['total_bedspaces'] ?? $totalBeds }} Beds</div>
+            </a>
+            <a href="{{ route('owner.rooms.index') }}" class="qs-card qs-card-hover p-4">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Bedspace Occupancy</div>
+                <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $bStats['occupied_bedspaces'] ?? $occupiedBeds }}/{{ $bStats['total_bedspaces'] ?? $totalBeds }}</div>
+                <div class="text-[11px] text-success-700 font-semibold mt-0.5">{{ $bStats['available_bedspaces'] ?? $availableBeds }} Open ({{ $bStats['occupancy_rate'] ?? 0 }}%)</div>
+            </a>
+            <a href="{{ route('owner.tenants.index') }}" class="qs-card qs-card-hover p-4">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Active Tenants</div>
+                <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $bStats['active_tenants'] ?? 0 }}</div>
+                <div class="text-[11px] text-gold-700 font-semibold mt-0.5">{{ $pendingApplicationsCount ?? 0 }} Pending Apps</div>
+            </a>
+            <a href="{{ route('owner.billing.index') }}" class="qs-card qs-card-hover p-4">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Expected Rent</div>
+                <div class="font-mono text-xl font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) ($bStats['expected_monthly_rent'] ?? 0), 0) }}</div>
+                <div class="text-[11px] text-taupe-500 mt-0.5">{{ $bFilters['period_label'] ?? '' }}</div>
+            </a>
+            <a href="{{ route('owner.payments.history') }}" class="qs-card qs-card-hover p-4">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Collected Cash</div>
+                <div class="font-mono text-xl font-extrabold text-success-700 mt-1">₱{{ number_format((float) ($bStats['collected_payments'] ?? 0), 0) }}</div>
+                <div class="text-[11px] text-taupe-500 mt-0.5">Pending Proof: ₱{{ number_format((float) ($bStats['pending_verification'] ?? 0), 0) }}</div>
+            </a>
+            <a href="{{ route('owner.balances.index') }}" class="qs-card qs-card-hover p-4">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Outstanding Balances</div>
+                <div class="font-mono text-xl font-extrabold text-danger-600 mt-1">₱{{ number_format((float) ($bStats['outstanding_balances'] ?? 0), 0) }}</div>
+                <div class="text-[11px] text-danger-700 font-semibold mt-0.5">Overdue: ₱{{ number_format((float) ($bStats['overdue_payments'] ?? 0), 0) }} ({{ $bStats['overdue_count'] ?? 0 }})</div>
+            </a>
+        </section>
+
+        {{-- Net Income Strip + Quick Actions --}}
+        <section class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="qs-card p-5 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Monthly Expenses</div>
+                    <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-0.5">₱{{ number_format((float) ($bStats['monthly_expenses'] ?? 0), 2) }}</div>
+                    <a href="{{ route('owner.expenses.index') }}" class="text-xs font-semibold text-gold-700 hover:underline">Manage Expenses &rarr;</a>
+                </div>
+                <span class="w-10 h-10 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center"><x-icon name="trending-down" class="w-5 h-5 text-taupe-600" /></span>
+            </div>
+            <div class="qs-card p-5 flex items-center justify-between gap-3 bg-charcoal-900 text-ivory-100 border-charcoal-800">
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-gold-400">Net Rental Income</div>
+                    <div class="font-mono text-2xl font-extrabold text-ivory-100 mt-0.5">₱{{ number_format((float) ($bStats['net_rental_income'] ?? 0), 2) }}</div>
+                    <div class="text-[11px] text-ivory-200/75">Confirmed Collected minus Expenses</div>
+                </div>
+                <span class="w-10 h-10 rounded-xl bg-charcoal-800 border border-gold-500/40 flex items-center justify-center"><x-icon name="trending-up" class="w-5 h-5 text-gold-400" /></span>
+            </div>
+            <div class="qs-card p-5 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Listing Availability</div>
+                    <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-0.5">{{ $available ?? 0 }} Open &bull; {{ $partial ?? 0 }} Partial</div>
+                    <div class="text-xs text-taupe-500">{{ $full ?? 0 }} Full &bull; {{ $verifiedCount ?? 0 }} Verified</div>
+                </div>
+                <span class="w-10 h-10 rounded-xl bg-success-50 border border-success-200 flex items-center justify-center"><x-icon name="check-circle-2" class="w-5 h-5 text-success-600" /></span>
+            </div>
+            <div class="qs-card p-5 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Unread / Inquiries</div>
+                    <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-0.5">{{ ($unreadMessages ?? 0) + ($newInquiriesCount ?? 0) }}</div>
+                    <a href="{{ route('owner.messages.index') }}" class="text-xs font-semibold text-gold-700 hover:underline">{{ $unreadMessages ?? 0 }} chats &bull; {{ $newInquiriesCount ?? 0 }} inquiries</a>
+                </div>
+                <span class="w-10 h-10 rounded-xl bg-gold-50 border border-gold-200 flex items-center justify-center"><x-icon name="message-circle" class="w-5 h-5 text-gold-700" /></span>
+            </div>
+        </section>
+
+        {{-- Interactive Financial & Occupancy Charts --}}
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-7">
+                <x-qs-chart
+                    type="bar-grouped"
+                    title="Monthly Rental Collection vs Expenses"
+                    subtitle="6-month trend showing expected billing, confirmed cash collected, and recorded operating expenses"
+                    :labels="$bCharts['trend']['labels'] ?? []"
+                    :series="[
+                        ['name' => 'Expected Rent', 'color' => '#E6B45E', 'data' => $bCharts['trend']['expected'] ?? []],
+                        ['name' => 'Confirmed Collected', 'color' => '#16A34A', 'data' => $bCharts['trend']['collected'] ?? []],
+                        ['name' => 'Expenses', 'color' => '#242321', 'data' => $bCharts['trend']['expenses'] ?? []],
+                    ]"
+                />
+            </div>
+            <div class="lg:col-span-5">
+                <x-qs-chart
+                    type="donut"
+                    title="Bedspace Occupancy Statistics"
+                    subtitle="Live allocation across rooms and individual bedspaces"
+                    :segments="$bCharts['occupancy'] ?? []"
+                    centerLabel="Occupied"
+                    :centerValue="($bStats['occupancy_rate'] ?? 0) . '%'"
+                />
+            </div>
+            <div class="lg:col-span-6">
+                <x-qs-chart
+                    type="bars-horizontal"
+                    title="Outstanding Balances by Boarding House"
+                    subtitle="Current unpaid and overdue receivables per property"
+                    :segments="collect($bCharts['outstanding_by_house'] ?? [])->map(fn ($row) => ['label' => $row['label'], 'value' => $row['value'], 'color' => '#C99642'])->all()"
+                />
+            </div>
+            <div class="lg:col-span-6">
+                <x-qs-chart
+                    type="bars-horizontal"
+                    title="Monthly Operating Expenses Breakdown"
+                    subtitle="Recorded expenses for {{ $bFilters['period_label'] ?? '' }}"
+                    :segments="collect($bCharts['expense_categories'] ?? [])->map(fn ($row) => ['label' => $row['label'], 'value' => $row['value'], 'color' => '#242321'])->all()"
+                />
+            </div>
+        </section>
 
         {{-- My Properties Table + Instant Filter Tabs --}}
         <section data-reveal class="space-y-4">

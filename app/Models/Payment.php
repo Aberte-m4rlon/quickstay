@@ -11,27 +11,35 @@ class Payment extends Model
         'invoice_id',
         'contract_id',
         'reservation_id',
+        'tenant_record_id',
         'tenant_user_id',
         'owner_id',
         'property_id',
         'amount',
+        'allocated_amount',
         'method',
         'payment_type',
         'reference_number',
+        'idempotency_key',
         'status',
         'is_manual',
         'paid_at',
         'verified_by',
         'verified_at',
+        'recorded_by',
+        'rejected_reason',
+        'refunded_at',
         'notes',
         'proof_url',
     ];
 
     protected $casts = [
         'amount' => 'float',
+        'allocated_amount' => 'float',
         'is_manual' => 'boolean',
         'paid_at' => 'datetime',
         'verified_at' => 'datetime',
+        'refunded_at' => 'datetime',
     ];
 
     public function invoice()
@@ -47,6 +55,11 @@ class Payment extends Model
     public function reservation()
     {
         return $this->belongsTo(Reservation::class, 'reservation_id');
+    }
+
+    public function tenantRecord()
+    {
+        return $this->belongsTo(TenantRecord::class, 'tenant_record_id');
     }
 
     public function tenant()
@@ -69,8 +82,23 @@ class Payment extends Model
         return $this->belongsTo(User::class, 'verified_by');
     }
 
+    public function recorder()
+    {
+        return $this->belongsTo(User::class, 'recorded_by');
+    }
+
     public function events()
     {
         return $this->hasMany(PaymentEvent::class, 'payment_id')->orderBy('created_at');
+    }
+
+    public function allocations()
+    {
+        return $this->hasMany(PaymentAllocation::class, 'payment_id');
+    }
+
+    public function adjustments()
+    {
+        return $this->hasMany(PaymentAdjustment::class, 'payment_id')->latest();
     }
 }

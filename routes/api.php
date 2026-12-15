@@ -48,3 +48,20 @@ Route::get('/health', function () {
         'boot_error' => $bootError,
     ]);
 });
+
+// Idempotent scheduled billing cycle trigger (Vercel Cron / external scheduler)
+Route::match(['get', 'post'], '/cron/billing', function (\Illuminate\Http\Request $request, \App\Services\MindoroAutomationService $automation) {
+    $expectedSecret = (string) (env('CRON_SECRET') ?: config('app.key'));
+    $provided = (string) ($request->bearerToken() ?: $request->header('X-QuickStay-Cron-Secret') ?: $request->query('token'));
+
+    if ($expectedSecret === '' || $provided === '' || !hash_equals($expectedSecret, $provided)) {
+        return response()->json(['error' => 'Unauthorized cron request.'], 401);
+    }
+
+    $summary = $automation->runDailyCycle($request->boolean('force'));
+
+    return response()->json([
+        'status' => 'ok',
+        'summary' => $summary,
+    ]);
+})->name('api.cron.billing');
