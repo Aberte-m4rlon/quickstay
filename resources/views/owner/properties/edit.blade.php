@@ -188,15 +188,41 @@
                         <img id="editCoverPreview" src="{{ $property->display_image }}" alt="{{ $property->title }}" class="w-24 h-16 rounded-xl object-cover border border-beige-200 shrink-0 shadow-sm">
                         <div class="flex-1 min-w-0">
                             <label for="image" class="block text-sm font-semibold text-charcoal-900 mb-1">Replace Cover Photo</label>
-                            <input id="image" type="file" name="image" accept="image/*" data-image-preview-input="editCoverPreview" class="w-full text-xs text-taupe-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gold-500 file:text-charcoal-900 hover:file:bg-gold-400">
+                            <input id="image" type="file" name="image" accept="image/*"
+                                data-image-preview-input="editCoverPreview"
+                                data-image-optimize
+                                data-image-status="editCoverUploadStatus"
+                                data-max-dimension="1600"
+                                data-max-kb="680"
+                                class="w-full text-xs text-taupe-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gold-500 file:text-charcoal-900 hover:file:bg-gold-400">
+                            <p id="editCoverUploadStatus" class="mt-1 text-[11px] font-medium text-taupe-500 hidden"></p>
+                            <x-input-error :messages="$errors->get('image')" class="mt-1" />
                         </div>
                     </div>
 
                     <div class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 flex flex-col justify-center">
                         <label for="gallery" class="block text-sm font-semibold text-charcoal-900 mb-1">Add Room Gallery Photos (max 6)</label>
-                        <input id="gallery" type="file" name="gallery[]" accept="image/*" multiple class="w-full text-xs text-taupe-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-cream-200 file:text-charcoal-900 hover:file:bg-gold-200">
+                        <input id="gallery" type="file" name="gallery[]" accept="image/*" multiple
+                            data-image-optimize
+                            data-image-status="editGalleryUploadStatus"
+                            data-gallery-preview="editGalleryPreviewGrid"
+                            data-max-files="6"
+                            data-max-dimension="1400"
+                            data-max-kb="420"
+                            class="w-full text-xs text-taupe-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-cream-200 file:text-charcoal-900 hover:file:bg-gold-200">
+                        <p id="editGalleryUploadStatus" class="mt-1 text-[11px] font-medium text-taupe-500 hidden"></p>
+                        <div id="editGalleryPreviewGrid" class="hidden mt-2 grid grid-cols-3 gap-2"></div>
+                        <x-input-error :messages="$errors->get('gallery')" class="mt-1" />
+                        <x-input-error :messages="$errors->get('gallery.*')" class="mt-1" />
                     </div>
                 </div>
+
+                @if($errors->any())
+                    <div class="px-4 py-3 rounded-xl bg-danger-50 border border-danger-200 text-xs text-danger-800 flex items-start gap-2">
+                        <x-icon name="alert-circle" class="w-4 h-4 text-danger-600 shrink-0 mt-0.5" />
+                        <span>Some fields need attention. Please check the highlighted errors above before saving.</span>
+                    </div>
+                @endif
 
                 <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-beige-100">
                     <a href="{{ route('owner.rooms.index', ['property_id' => $property->id]) }}" class="qs-btn-cream px-4 py-2 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">

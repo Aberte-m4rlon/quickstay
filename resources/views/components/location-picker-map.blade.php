@@ -45,13 +45,15 @@
     <div class="grid grid-cols-2 gap-3">
         <div>
             <label for="latitude" class="block text-xs font-semibold text-taupe-600 mb-1">Latitude</label>
-            <input id="latitude" type="number" step="0.000001" name="latitude" value="{{ $latVal }}" required
+            <input id="latitude" type="number" step="any" name="latitude" value="{{ $latVal }}" required
                 class="w-full min-h-[40px] px-3 py-2 rounded-xl border border-beige-200 bg-white text-xs font-mono text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+            <x-input-error :messages="$errors->get('latitude')" class="mt-1" />
         </div>
         <div>
             <label for="longitude" class="block text-xs font-semibold text-taupe-600 mb-1">Longitude</label>
-            <input id="longitude" type="number" step="0.000001" name="longitude" value="{{ $lngVal }}" required
+            <input id="longitude" type="number" step="any" name="longitude" value="{{ $lngVal }}" required
                 class="w-full min-h-[40px] px-3 py-2 rounded-xl border border-beige-200 bg-white text-xs font-mono text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+            <x-input-error :messages="$errors->get('longitude')" class="mt-1" />
         </div>
     </div>
 

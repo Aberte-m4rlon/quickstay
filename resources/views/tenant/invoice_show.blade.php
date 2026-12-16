@@ -87,7 +87,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Receipt Screenshot</label>
-                    <input type="file" name="proof" accept="image/*" class="text-xs w-full text-taupe-600">
+                    <input type="file" name="proof" accept="image/*" data-image-optimize data-max-dimension="1400" data-max-kb="550" class="text-xs w-full text-taupe-600">
                 </div>
                 <input type="text" name="notes" placeholder="Optional note for landlord..." class="qs-input text-xs">
                 <button type="submit" class="qs-btn-gold w-full py-2.5 rounded-full text-xs font-bold">Submit Proof for Owner Verification</button>

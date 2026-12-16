@@ -409,4 +409,54 @@ class QuickStayFlowTest extends TestCase
             ->assertOk()
             ->assertJsonStructure(['center', 'radius_km', 'count', 'data']);
     }
+
+    public function test_owner_can_create_and_upload_boarding_house_with_edge_inputs(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+        $owner = User::where('email', 'owner@example.com')->firstOrFail();
+
+        $cover = \Illuminate\Http\UploadedFile::fake()->image('cover.jpg', 1200, 900);
+        $galleryA = \Illuminate\Http\UploadedFile::fake()->image('room-a.jpg', 800, 600);
+        $galleryB = \Illuminate\Http\UploadedFile::fake()->image('room-b.jpg', 800, 600);
+
+        $this->actingAs($owner)
+            ->post('/owner/properties', [
+                'title' => 'Tamaraw Green Gables Boarding House',
+                'property_type' => 'Single Room',
+                'city' => 'Calapan City',
+                'province' => 'Oriental Mindoro',
+                'barangay' => '',
+                'address' => 'Poblacion Rd, Calapan City',
+                'latitude' => '13.41491234',
+                'longitude' => '121.17884321',
+                'price' => '3400',
+                'capacity' => 5,
+                'available_rooms' => 3,
+                'status' => 'available',
+                'description' => 'Quiet boarding rooms with CCTV and high-speed Wi-Fi.',
+                'image' => $cover,
+                'gallery' => [$galleryA, $galleryB],
+            ])
+            ->assertRedirect(route('owner.dashboard'));
+
+        $created = Property::where('title', 'Tamaraw Green Gables Boarding House')->firstOrFail();
+        $this->assertSame(3, $created->images()->count());
+        $this->assertNotEmpty($created->location_id);
+
+        $this->actingAs($owner)
+            ->post('/owner/properties', [
+                'title' => 'Puerto Galera Draft Stay',
+                'property_type' => 'Bedspacer',
+                'city' => 'Puerto Galera',
+                'province' => 'Oriental Mindoro',
+                'address' => 'Poblacion, Puerto Galera',
+                'price' => '2100',
+                'status' => 'available',
+                'save_draft' => '1',
+            ])
+            ->assertRedirect(route('owner.dashboard'));
+
+        $draft = Property::where('title', 'Puerto Galera Draft Stay')->firstOrFail();
+        $this->assertSame('draft', $draft->publication_status);
+    }
 }

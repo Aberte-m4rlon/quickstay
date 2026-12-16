@@ -40,13 +40,13 @@ class OwnerAnalyticsService
         $selectedPeriodStart = Carbon::createFromDate($year, $month, 1, self::TZ)->startOfMonth();
         $selectedPeriodEnd = $selectedPeriodStart->copy()->endOfMonth();
 
-        // Inventory metrics (optionally scoped by property)
-        $roomsQuery = Room::whereIn('property_id', $properties->pluck('id'))
-            ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId));
-        $bedsQuery = Bedspace::whereIn('property_id', $properties->pluck('id'))
-            ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId));
+        // Inventory metrics (already eager-loaded on $properties)
+        $scopedProperties = $propertyId
+            ? $properties->where('id', $propertyId)
+            : $properties;
 
-        $beds = $bedsQuery->get();
+        $totalRooms = $scopedProperties->sum(fn (Property $p) => $p->rooms->count());
+        $beds = $scopedProperties->flatMap->bedspaces;
         $totalBeds = $beds->count();
         $occupiedBeds = $beds->where('status', 'occupied')->count();
         $reservedBeds = $beds->where('status', 'reserved')->count();
@@ -59,58 +59,89 @@ class OwnerAnalyticsService
             ->whereIn('status', ['active', 'overdue', 'notice_given'])
             ->count();
 
-        // Contract expected recurring rent + billed invoices for period
+        // Contract expected recurring rent
         $expectedContractRent = (float) RentalContract::where('owner_id', $owner->id)
             ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
             ->whereIn('status', ['active', 'pending_renewal'])
             ->sum('monthly_rent');
 
-        $periodInvoices = RentInvoice::where('owner_id', $owner->id)
-            ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
+        // Batch all owner invoices once (selected period, open balances, 6-month billing trend, and per-property outstanding)
+        $allOwnerInvoices = RentInvoice::where('owner_id', $owner->id)
+            ->with(['tenant', 'property', 'room', 'bedspace', 'payments'])
+            ->orderBy('due_date')
+            ->get();
+
+        $scopedInvoices = $propertyId
+            ? $allOwnerInvoices->where('property_id', $propertyId)
+            : $allOwnerInvoices;
+
+        $periodInvoices = $scopedInvoices
             ->where('billing_month', $month)
             ->where('billing_year', $year)
-            ->where('status', '!=', 'cancelled')
-            ->get();
+            ->where('status', '!=', 'cancelled');
 
         $expectedBilled = $periodInvoices->isNotEmpty()
             ? (float) $periodInvoices->sum(fn ($i) => max(0, (float) $i->total_amount - (float) $i->previous_balance))
             : $expectedContractRent;
 
-        // Confirmed collected payments in selected month (never count pending)
-        $collectedPayments = (float) Payment::where('owner_id', $owner->id)
+        // Batch confirmed collected payments across 6-month trend + pending verification once (never count pending)
+        $trendStart = $selectedPeriodStart->copy()->subMonths(5)->startOfMonth();
+        $selectedUtcStartTs = $selectedPeriodStart->copy()->utc()->timestamp;
+        $selectedUtcEndTs = $selectedPeriodEnd->copy()->utc()->timestamp;
+
+        $ownerPayments = Payment::where('owner_id', $owner->id)
             ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
-            ->where('status', 'verified')
-            ->whereBetween('paid_at', [$selectedPeriodStart->copy()->utc(), $selectedPeriodEnd->copy()->utc()])
+            ->where(function ($q) use ($trendStart, $selectedPeriodEnd) {
+                $q->where('status', 'pending')
+                    ->orWhere(function ($q2) use ($trendStart, $selectedPeriodEnd) {
+                        $q2->where('status', 'verified')
+                            ->whereBetween('paid_at', [$trendStart->copy()->utc(), $selectedPeriodEnd->copy()->utc()]);
+                    });
+            })
+            ->get(['id', 'property_id', 'amount', 'status', 'paid_at']);
+
+        $verifiedPayments = $ownerPayments->where('status', 'verified')->filter(fn ($p) => $p->paid_at !== null);
+        $collectedPayments = (float) $verifiedPayments
+            ->filter(function ($p) use ($selectedUtcStartTs, $selectedUtcEndTs) {
+                $ts = $p->paid_at instanceof \DateTimeInterface
+                    ? $p->paid_at->getTimestamp()
+                    : Carbon::parse((string) $p->paid_at)->getTimestamp();
+                return $ts >= $selectedUtcStartTs && $ts <= $selectedUtcEndTs;
+            })
             ->sum('amount');
 
-        $pendingVerificationAmount = (float) Payment::where('owner_id', $owner->id)
-            ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
-            ->where('status', 'pending')
-            ->sum('amount');
+        $pendingVerificationAmount = (float) $ownerPayments->where('status', 'pending')->sum('amount');
 
         // Outstanding & overdue across active non-carried invoices (optionally filtered by status)
-        $openInvoices = RentInvoice::where('owner_id', $owner->id)
-            ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
-            ->whereNull('carried_into_invoice_id')
-            ->whereNotIn('status', ['cancelled', 'refunded', 'draft'])
-            ->when($paymentStatus !== 'all', fn ($q) => $q->where('status', $paymentStatus))
-            ->with(['tenant', 'property', 'room', 'bedspace'])
-            ->orderBy('due_date')
-            ->get();
+        $openInvoices = $scopedInvoices
+            ->filter(fn ($inv) => $inv->carried_into_invoice_id === null && !in_array($inv->status, ['cancelled', 'refunded', 'draft'], true))
+            ->when($paymentStatus !== 'all', fn ($col) => $col->where('status', $paymentStatus))
+            ->values();
 
         $outstandingBalance = round((float) $openInvoices->where('status', '!=', 'paid')->sum->remainingBalance(), 2);
         $overdueAmount = round((float) $openInvoices->filter(fn ($inv) => $inv->isEffectivelyOverdue())->sum->remainingBalance(), 2);
         $overdueCount = $openInvoices->filter(fn ($inv) => $inv->isEffectivelyOverdue())->count();
 
-        // Expenses & Net Cash Rental Income for selected period
-        $monthlyExpenses = round((float) Expense::where('owner_id', $owner->id)
+        // Batch operating expenses across the full 6-month trend + selected month breakdown once
+        $windowExpenses = Expense::where('owner_id', $owner->id)
             ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
-            ->whereBetween('expense_date', [$selectedPeriodStart->toDateString(), $selectedPeriodEnd->toDateString()])
-            ->sum('amount'), 2);
+            ->whereBetween('expense_date', [$trendStart->toDateString(), $selectedPeriodEnd->toDateString()])
+            ->get(['id', 'property_id', 'category', 'amount', 'expense_date'])
+            ->map(function ($exp) {
+                $exp->_date_str = $exp->expense_date instanceof \DateTimeInterface
+                    ? $exp->expense_date->format('Y-m-d')
+                    : substr((string) $exp->expense_date, 0, 10);
+                return $exp;
+            });
 
+        $selStartStr = $selectedPeriodStart->toDateString();
+        $selEndStr = $selectedPeriodEnd->toDateString();
+        $selectedExpenses = $windowExpenses->filter(fn ($e) => $e->_date_str >= $selStartStr && $e->_date_str <= $selEndStr);
+
+        $monthlyExpenses = round((float) $selectedExpenses->sum('amount'), 2);
         $netRentalIncome = round($collectedPayments - $monthlyExpenses, 2);
 
-        // 6-month trend chart series ending on selected month/year
+        // 6-month trend chart series ending on selected month/year (computed purely from batched collections)
         $trendLabels = [];
         $trendCollected = [];
         $trendExpenses = [];
@@ -120,24 +151,29 @@ class OwnerAnalyticsService
             $cursor = $selectedPeriodStart->copy()->subMonths($i);
             $cStart = $cursor->copy()->startOfMonth();
             $cEnd = $cursor->copy()->endOfMonth();
+            $cStartTs = $cStart->copy()->utc()->timestamp;
+            $cEndTs = $cEnd->copy()->utc()->timestamp;
+            $cStartStr = $cStart->toDateString();
+            $cEndStr = $cEnd->toDateString();
             $cMonth = (int) $cursor->format('n');
             $cYear = (int) $cursor->format('Y');
 
             $trendLabels[] = $cursor->format('M Y');
 
-            $colSum = (float) Payment::where('owner_id', $owner->id)
-                ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
-                ->where('status', 'verified')
-                ->whereBetween('paid_at', [$cStart->copy()->utc(), $cEnd->copy()->utc()])
+            $colSum = (float) $verifiedPayments
+                ->filter(function ($p) use ($cStartTs, $cEndTs) {
+                    $ts = $p->paid_at instanceof \DateTimeInterface
+                        ? $p->paid_at->getTimestamp()
+                        : Carbon::parse((string) $p->paid_at)->getTimestamp();
+                    return $ts >= $cStartTs && $ts <= $cEndTs;
+                })
                 ->sum('amount');
 
-            $expSum = (float) Expense::where('owner_id', $owner->id)
-                ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
-                ->whereBetween('expense_date', [$cStart->toDateString(), $cEnd->toDateString()])
+            $expSum = (float) $windowExpenses
+                ->filter(fn ($e) => $e->_date_str >= $cStartStr && $e->_date_str <= $cEndStr)
                 ->sum('amount');
 
-            $billedSum = (float) RentInvoice::where('owner_id', $owner->id)
-                ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
+            $billedSum = (float) $scopedInvoices
                 ->where('billing_month', $cMonth)
                 ->where('billing_year', $cYear)
                 ->where('status', '!=', 'cancelled')
@@ -149,12 +185,12 @@ class OwnerAnalyticsService
         }
 
         // Outstanding balance by boarding house
-        $outstandingByHouse = $properties->map(function (Property $p) {
-            $bal = (float) RentInvoice::where('property_id', $p->id)
-                ->whereNull('carried_into_invoice_id')
-                ->whereNotIn('status', ['paid', 'cancelled', 'refunded', 'draft'])
-                ->get()
-                ->sum->remainingBalance();
+        $openInvoicesByProperty = $allOwnerInvoices
+            ->filter(fn ($inv) => $inv->carried_into_invoice_id === null && !in_array($inv->status, ['paid', 'cancelled', 'refunded', 'draft'], true))
+            ->groupBy('property_id');
+
+        $outstandingByHouse = $properties->map(function (Property $p) use ($openInvoicesByProperty) {
+            $bal = (float) ($openInvoicesByProperty->get($p->id)?->sum->remainingBalance() ?? 0);
             return [
                 'label' => $p->title,
                 'value' => round($bal, 2),
@@ -162,14 +198,10 @@ class OwnerAnalyticsService
         })->sortByDesc('value')->values()->take(6)->all();
 
         // Expense breakdown by category for selected month
-        $expenseByCategory = Expense::where('owner_id', $owner->id)
-            ->when($propertyId, fn ($q) => $q->where('property_id', $propertyId))
-            ->whereBetween('expense_date', [$selectedPeriodStart->toDateString(), $selectedPeriodEnd->toDateString()])
-            ->selectRaw('category, SUM(amount) as total')
-            ->groupBy('category')
-            ->orderByDesc('total')
-            ->get()
-            ->map(fn ($row) => ['label' => ucfirst((string) $row->category), 'value' => round((float) $row->total, 2)])
+        $expenseByCategory = $selectedExpenses
+            ->groupBy(fn ($row) => (string) $row->category)
+            ->map(fn (Collection $rows, string $cat) => ['label' => ucfirst($cat), 'value' => round((float) $rows->sum('amount'), 2)])
+            ->sortByDesc('value')
             ->values()
             ->all();
 
@@ -184,7 +216,7 @@ class OwnerAnalyticsService
             ],
             'stats' => [
                 'total_houses' => $properties->count(),
-                'total_rooms' => $roomsQuery->count(),
+                'total_rooms' => $totalRooms,
                 'total_bedspaces' => $totalBeds,
                 'occupied_bedspaces' => $occupiedBeds,
                 'available_bedspaces' => $availableBeds,

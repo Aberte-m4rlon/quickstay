@@ -87,8 +87,8 @@ if (getenv('VERCEL')) {
     $app->useStoragePath('/tmp/quickstay/storage');
 
     $dbConnection = getenv('DB_CONNECTION');
-    $bootMarker = '/tmp/quickstay/.db_bootstrapped_quickstay_v4';
-    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_quickstay_v4';
+    $bootMarker = '/tmp/quickstay/.db_bootstrapped_quickstay_v5';
+    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_quickstay_v5';
 
     if ($dbConnection === 'sqlite') {
         $dbFile = getenv('DB_DATABASE') ?: '/tmp/quickstay/database.sqlite';
@@ -159,7 +159,10 @@ if (getenv('VERCEL')) {
                 && $db->table('users')->exists()
                 && $db->table('properties')->exists()
                 && $db->table('roles')->exists()
-                && $db->table('bedspaces')->exists();
+                && $db->table('bedspaces')->exists()
+                && $db->table('migrations')
+                    ->where('migration', '2026_12_16_000001_upgrade_property_image_columns_and_sequences')
+                    ->exists();
 
             if (!$alreadyReady) {
                 $kernel->call('migrate', ['--force' => true]);

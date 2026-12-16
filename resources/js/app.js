@@ -908,21 +908,273 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 16. Live Image & Avatar File Preview ([data-image-preview-input])
-    document.querySelectorAll('[data-image-preview-input]').forEach((input) => {
-        input.addEventListener('change', () => {
-            const file = input.files?.[0];
-            if (!file) return;
-            const targetIds = (input.getAttribute('data-image-preview-input') || '').split(',').map((s) => s.trim()).filter(Boolean);
+    // 16. Live Image Preview, Gallery Thumbnails & Client-Side Compression ([data-image-preview-input], [data-image-optimize])
+    const formatUploadBytes = (bytes) => {
+        if (!bytes || bytes < 1024) return `${bytes || 0} B`;
+        if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    };
+
+    const decodeImageSource = async (file) => {
+        if (typeof createImageBitmap === 'function') {
+            try {
+                const bitmap = await createImageBitmap(file);
+                return {
+                    width: bitmap.width,
+                    height: bitmap.height,
+                    draw: (ctx, w, h) => ctx.drawImage(bitmap, 0, 0, w, h),
+                    release: () => bitmap.close?.(),
+                };
+            } catch (_) {
+                // Fall back to HTMLImageElement below
+            }
+        }
+        return new Promise((resolve, reject) => {
             const url = URL.createObjectURL(file);
-            targetIds.forEach((id) => {
-                const img = document.getElementById(id);
-                if (img) {
-                    img.src = url;
-                    img.classList.remove('hidden');
+            const img = new Image();
+            img.onload = () => {
+                resolve({
+                    width: img.naturalWidth || img.width,
+                    height: img.naturalHeight || img.height,
+                    draw: (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h),
+                    release: () => URL.revokeObjectURL(url),
+                });
+            };
+            img.onerror = () => {
+                URL.revokeObjectURL(url);
+                reject(new Error('Image decode failed'));
+            };
+            img.src = url;
+        });
+    };
+
+    const canvasToJpegBlob = (canvas, quality) => new Promise((resolve) => {
+        canvas.toBlob((blob) => resolve(blob), 'image/jpeg', quality);
+    });
+
+    const optimizeImageFile = async (file, { maxDimension = 1600, targetMaxBytes = 680 * 1024 } = {}) => {
+        const lowerName = (file?.name || '').toLowerCase();
+        const isWebSafeMime = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'].includes((file?.type || '').toLowerCase());
+        const isImageCandidate = (file?.type || '').startsWith('image/')
+            || /\.(jpe?g|png|webp|heic|heif|bmp|avif|gif)$/i.test(lowerName);
+
+        if (!isImageCandidate || file?.type === 'image/svg+xml') {
+            return { file, compressed: false, skipped: true };
+        }
+
+        if (isWebSafeMime && file.size <= 350 * 1024) {
+            return { file, compressed: false };
+        }
+
+        let decoded;
+        try {
+            decoded = await decodeImageSource(file);
+        } catch (_) {
+            return { file, compressed: false, decodeFailed: true };
+        }
+
+        try {
+            const srcW = Math.max(1, decoded.width);
+            const srcH = Math.max(1, decoded.height);
+            let scale = Math.min(1, maxDimension / Math.max(srcW, srcH));
+            let targetW = Math.max(1, Math.round(srcW * scale));
+            let targetH = Math.max(1, Math.round(srcH * scale));
+
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+                return { file, compressed: false };
+            }
+
+            const renderAt = async (w, h, qualities) => {
+                canvas.width = w;
+                canvas.height = h;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fillRect(0, 0, w, h);
+                decoded.draw(ctx, w, h);
+
+                let bestBlob = null;
+                for (const q of qualities) {
+                    const blob = await canvasToJpegBlob(canvas, q);
+                    if (blob && (!bestBlob || blob.size < bestBlob.size)) {
+                        bestBlob = blob;
+                    }
+                    if (blob && blob.size <= targetMaxBytes) {
+                        return blob;
+                    }
                 }
+                return bestBlob;
+            };
+
+            let bestBlob = await renderAt(targetW, targetH, [0.85, 0.76, 0.66]);
+            if (bestBlob && bestBlob.size > targetMaxBytes) {
+                const shrinkW = Math.max(480, Math.round(targetW * 0.75));
+                const shrinkH = Math.max(360, Math.round(targetH * 0.75));
+                const smallerBlob = await renderAt(shrinkW, shrinkH, [0.74, 0.62]);
+                if (smallerBlob && smallerBlob.size < bestBlob.size) {
+                    bestBlob = smallerBlob;
+                }
+            }
+
+            if (!bestBlob) {
+                return { file, compressed: false };
+            }
+
+            // Keep original if it was already a web-safe image under target limit and smaller than re-encoded JPEG
+            if (isWebSafeMime && file.size <= targetMaxBytes && bestBlob.size >= file.size) {
+                return { file, compressed: false };
+            }
+
+            const baseName = (file.name || 'photo').replace(/\.[^.]+$/, '') || 'photo';
+            const optimizedFile = new File([bestBlob], `${baseName}.jpg`, {
+                type: 'image/jpeg',
+                lastModified: Date.now(),
             });
-            showToast(`Preview loaded: ${file.name}`);
+
+            return {
+                file: optimizedFile,
+                compressed: optimizedFile.size < file.size || !isWebSafeMime,
+                originalSize: file.size,
+            };
+        } finally {
+            decoded.release?.();
+        }
+    };
+
+    document.querySelectorAll('[data-image-preview-input], [data-image-optimize]').forEach((input) => {
+        if (input.dataset.qsUploadBound === 'true') return;
+        input.dataset.qsUploadBound = 'true';
+
+        input.addEventListener('change', async () => {
+            const rawFiles = Array.from(input.files || []);
+            const statusId = input.getAttribute('data-image-status');
+            const statusEl = statusId ? document.getElementById(statusId) : null;
+            const galleryPreviewId = input.getAttribute('data-gallery-preview');
+            const galleryPreviewEl = galleryPreviewId ? document.getElementById(galleryPreviewId) : null;
+            const targetIds = (input.getAttribute('data-image-preview-input') || '')
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean);
+
+            if (rawFiles.length === 0) {
+                if (statusEl) {
+                    statusEl.textContent = '';
+                    statusEl.className = 'mt-1.5 text-[11px] font-medium text-taupe-500 hidden';
+                }
+                if (galleryPreviewEl) {
+                    galleryPreviewEl.innerHTML = '';
+                    galleryPreviewEl.classList.add('hidden');
+                }
+                return;
+            }
+
+            const maxFiles = Number(input.getAttribute('data-max-files') || 0);
+            let files = rawFiles;
+            let trimmedCount = 0;
+            if (maxFiles > 0 && rawFiles.length > maxFiles) {
+                files = rawFiles.slice(0, maxFiles);
+                trimmedCount = rawFiles.length - maxFiles;
+            }
+
+            const applySinglePreview = (previewFile) => {
+                if (!previewFile || !targetIds.length) return;
+                const url = URL.createObjectURL(previewFile);
+                targetIds.forEach((id) => {
+                    const img = document.getElementById(id);
+                    if (img) {
+                        if (img.dataset.qsBlobUrl) {
+                            URL.revokeObjectURL(img.dataset.qsBlobUrl);
+                        }
+                        img.dataset.qsBlobUrl = url;
+                        img.src = url;
+                        img.classList.remove('hidden');
+                    }
+                });
+            };
+
+            applySinglePreview(files[0]);
+
+            if (!input.hasAttribute('data-image-optimize')) {
+                showToast(`Preview loaded: ${files[0].name}`);
+                return;
+            }
+
+            const form = input.closest('form');
+            const maxDim = Number(input.getAttribute('data-max-dimension') || (input.multiple ? 1400 : 1600));
+            const targetMaxBytes = Number(input.getAttribute('data-max-kb') || (input.multiple ? 450 : 680)) * 1024;
+
+            if (statusEl) {
+                statusEl.textContent = `Optimizing ${files.length} photo${files.length > 1 ? 's' : ''} for upload...`;
+                statusEl.className = 'mt-1.5 text-[11px] font-medium text-gold-700';
+            }
+
+            const workPromise = (async () => {
+                const results = await Promise.all(
+                    files.map((f) => optimizeImageFile(f, { maxDimension: maxDim, targetMaxBytes }))
+                );
+                const finalFiles = results.map((r) => r.file);
+
+                if (typeof DataTransfer !== 'undefined') {
+                    const dt = new DataTransfer();
+                    finalFiles.forEach((f) => dt.items.add(f));
+                    input.files = dt.files;
+                }
+
+                if (finalFiles[0]) {
+                    applySinglePreview(finalFiles[0]);
+                }
+
+                if (galleryPreviewEl) {
+                    galleryPreviewEl.innerHTML = '';
+                    finalFiles.forEach((f) => {
+                        const card = document.createElement('div');
+                        card.className = 'rounded-xl overflow-hidden border border-beige-200 bg-white shadow-sm';
+                        const img = document.createElement('img');
+                        img.src = URL.createObjectURL(f);
+                        img.alt = f.name;
+                        img.className = 'w-full h-14 object-cover';
+                        const meta = document.createElement('div');
+                        meta.className = 'px-1.5 py-1 text-[10px] font-medium text-taupe-600 truncate text-center';
+                        meta.textContent = formatUploadBytes(f.size);
+                        card.appendChild(img);
+                        card.appendChild(meta);
+                        galleryPreviewEl.appendChild(card);
+                    });
+                    galleryPreviewEl.classList.remove('hidden');
+                }
+
+                const totalOrig = files.reduce((acc, f) => acc + (f.size || 0), 0);
+                const totalFinal = finalFiles.reduce((acc, f) => acc + (f.size || 0), 0);
+                const hasOversizedDecodeFailure = results.some((r) => r.decodeFailed && r.file.size > 1.9 * 1024 * 1024);
+                const hasOversizedFile = finalFiles.some((f) => f.size > 1.95 * 1024 * 1024);
+
+                if (statusEl) {
+                    if (hasOversizedDecodeFailure || hasOversizedFile) {
+                        statusEl.textContent = 'Photo format could not be compressed under 2 MB. Please convert to JPG or PNG (< 2 MB).';
+                        statusEl.className = 'mt-1.5 text-[11px] font-semibold text-danger-700';
+                        showToast('Photo exceeds 2 MB limit — please pick a JPG or PNG image.');
+                    } else {
+                        const savedNote = totalFinal < totalOrig
+                            ? ` (${formatUploadBytes(totalOrig)} → ${formatUploadBytes(totalFinal)})`
+                            : ` (${formatUploadBytes(totalFinal)})`;
+                        const trimNote = trimmedCount > 0 ? ` • First ${maxFiles} photos kept` : '';
+                        statusEl.textContent = `Ready for upload: ${finalFiles.length} photo${finalFiles.length > 1 ? 's' : ''}${savedNote}${trimNote}`;
+                        statusEl.className = 'mt-1.5 text-[11px] font-semibold text-success-700';
+                    }
+                }
+            })();
+
+            if (form) {
+                if (!form._qsOptPromises) {
+                    form._qsOptPromises = new Set();
+                }
+                form._qsOptPromises.add(workPromise);
+                workPromise.finally(() => {
+                    form._qsOptPromises.delete(workPromise);
+                });
+            }
+
+            await workPromise;
         });
     });
 
@@ -943,14 +1195,75 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 18. Form Submit Loading Feedback (non-destructive, prevents double-click)
+    // 18. Form Submit Loading Feedback (awaits pending image compression, enforces payload ceiling, preserves submitter button)
     document.querySelectorAll('form[method="POST"], form[method="post"]').forEach((form) => {
         if (form.hasAttribute('data-chat-form')) return;
-        form.addEventListener('submit', () => {
-            const btn = form.querySelector('button[type="submit"]:not([data-no-loading])');
-            if (!btn || btn.dataset.submitted === 'true') return;
-            btn.dataset.submitted = 'true';
-            btn.classList.add('opacity-80', 'cursor-wait');
+
+        form.addEventListener('invalid', (ev) => {
+            const firstInvalid = form.querySelector(':invalid');
+            if (firstInvalid === ev.target) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                showToast('Please complete all highlighted required fields before submitting.');
+            }
+            form.querySelectorAll('button[type="submit"]').forEach((b) => {
+                b.dataset.submitted = 'false';
+                b.classList.remove('opacity-80', 'cursor-wait');
+            });
+        }, true);
+
+        form.addEventListener('submit', async (ev) => {
+            if (form.dataset.qsBypassSubmitCheck === 'true') {
+                delete form.dataset.qsBypassSubmitCheck;
+                return;
+            }
+
+            const submitter = (ev.submitter && ev.submitter.closest('button[type="submit"]'))
+                || form.querySelector('button[type="submit"]:not([data-no-loading])');
+
+            if (form._qsOptPromises && form._qsOptPromises.size > 0) {
+                ev.preventDefault();
+                if (submitter && !submitter.dataset.origHtml) {
+                    submitter.dataset.origHtml = submitter.innerHTML;
+                    submitter.textContent = 'Optimizing photos...';
+                    submitter.classList.add('opacity-80', 'cursor-wait');
+                }
+                await Promise.allSettled(Array.from(form._qsOptPromises));
+                if (submitter && submitter.dataset.origHtml) {
+                    submitter.innerHTML = submitter.dataset.origHtml;
+                    delete submitter.dataset.origHtml;
+                    submitter.classList.remove('opacity-80', 'cursor-wait');
+                }
+                form.dataset.qsBypassSubmitCheck = 'true';
+                if (typeof form.requestSubmit === 'function' && submitter) {
+                    form.requestSubmit(submitter);
+                } else {
+                    form.submit();
+                }
+                return;
+            }
+
+            // Guard against exceeding Vercel's 4.5 MB serverless request payload ceiling
+            let totalUploadBytes = 0;
+            let largestSingleBytes = 0;
+            form.querySelectorAll('input[type="file"]').forEach((fi) => {
+                Array.from(fi.files || []).forEach((f) => {
+                    totalUploadBytes += f.size || 0;
+                    if ((f.size || 0) > largestSingleBytes) {
+                        largestSingleBytes = f.size || 0;
+                    }
+                });
+            });
+
+            if (largestSingleBytes > 2.0 * 1024 * 1024 || totalUploadBytes > 4.1 * 1024 * 1024) {
+                ev.preventDefault();
+                showToast('Selected photos are too large (> 4 MB total or > 2 MB per file). Please use smaller JPG/PNG images.');
+                return;
+            }
+
+            if (submitter && submitter.dataset.submitted !== 'true' && !submitter.hasAttribute('data-no-loading')) {
+                submitter.dataset.submitted = 'true';
+                submitter.classList.add('opacity-80', 'cursor-wait');
+            }
         });
     });
 

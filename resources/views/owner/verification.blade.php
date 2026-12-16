@@ -44,7 +44,7 @@
             </div>
             <div>
                 <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Upload Valid ID / Clearance (Image)</label>
-                <input type="file" name="document" accept="image/*" class="qs-input text-xs">
+                <input type="file" name="document" accept="image/*" data-image-optimize data-max-dimension="1600" data-max-kb="650" class="qs-input text-xs">
             </div>
         </div>
         <div>

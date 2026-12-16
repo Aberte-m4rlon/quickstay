@@ -127,14 +127,14 @@ class PropertyController extends Controller
             'due_day_of_month' => 'nullable|integer|min:1|max:28',
             'amenities' => 'nullable|array',
             'amenities.*' => 'string|max:80',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif|max:6144',
             'gallery' => 'nullable|array|max:6',
-            'gallery.*' => 'image|mimes:jpeg,png,jpg,webp|max:4096',
+            'gallery.*' => 'image|mimes:jpeg,png,jpg,webp,gif,avif|max:6144',
         ]);
 
-        $cityName = $validated['city'] ?? 'Calapan City';
+        $cityName = trim((string) ($validated['city'] ?? '')) ?: 'Calapan City';
         $muniInfo = Mindoro::findMunicipality($cityName);
-        $provinceName = $validated['province'] ?? ($muniInfo['province'] ?? 'Oriental Mindoro');
+        $provinceName = trim((string) ($validated['province'] ?? '')) ?: ($muniInfo['province'] ?? 'Oriental Mindoro');
         $muniFallback = $muniInfo ?: config("oriental_mindoro.municipalities.{$cityName}", ['lat' => 13.4149, 'lng' => 121.1788]);
 
         $lat = $validated['latitude'] ?? $muniFallback['lat'];
@@ -144,7 +144,7 @@ class PropertyController extends Controller
             [
                 'province' => $provinceName,
                 'municipality' => $cityName,
-                'barangay' => $validated['barangay'] ?? 'Poblacion',
+                'barangay' => trim((string) ($validated['barangay'] ?? '')) ?: 'Poblacion',
             ],
             [
                 'street_address' => $validated['address'],
@@ -155,7 +155,15 @@ class PropertyController extends Controller
 
         $imageUrl = '/images/properties/studio-bgc.jpg';
         if ($request->hasFile('image')) {
-            $imageUrl = $storage->upload($request->file('image'), 'properties', true);
+            try {
+                $imageUrl = $storage->upload($request->file('image'), 'properties', true);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return back()
+                    ->withInput()
+                    ->withErrors(['image' => 'Unable to process the cover photo. Please try a JPG or PNG image under 4 MB.']);
+            }
         }
 
         $amenities = $validated['amenities'] ?? [];
@@ -297,15 +305,31 @@ class PropertyController extends Controller
             'due_day_of_month' => 'nullable|integer|min:1|max:28',
             'amenities' => 'nullable|array',
             'amenities.*' => 'string|max:80',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:4096',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,webp,gif,avif|max:6144',
             'gallery' => 'nullable|array|max:6',
-            'gallery.*' => 'image|mimes:jpeg,png,jpg,webp|max:4096',
+            'gallery.*' => 'image|mimes:jpeg,png,jpg,webp,gif,avif|max:6144',
         ]);
 
         if ($request->hasFile('image')) {
             $oldUrl = $property->image_url;
-            $validated['image_url'] = $storage->upload($request->file('image'), 'properties', true);
-            $storage->deleteByUrl($oldUrl);
+            try {
+                $newCoverUrl = $storage->upload($request->file('image'), 'properties', true);
+                $validated['image_url'] = $newCoverUrl;
+                if ($oldUrl && $oldUrl !== $newCoverUrl) {
+                    $property->images()->where('path', $oldUrl)->delete();
+                    $storage->deleteByUrl($oldUrl);
+                }
+                PropertyImage::firstOrCreate([
+                    'property_id' => $property->id,
+                    'path' => $newCoverUrl,
+                ]);
+            } catch (\Throwable $e) {
+                report($e);
+
+                return back()
+                    ->withInput()
+                    ->withErrors(['image' => 'Unable to process the replacement cover photo. Please try a JPG or PNG image under 4 MB.']);
+            }
         }
 
         $cityName = $validated['city'] ?? ($property->city ?: 'Calapan City');
@@ -358,11 +382,15 @@ class PropertyController extends Controller
 
         if ($request->hasFile('gallery')) {
             foreach ($request->file('gallery') as $galleryFile) {
-                $galleryPath = $storage->upload($galleryFile, 'properties/gallery', true);
-                PropertyImage::create([
-                    'property_id' => $property->id,
-                    'path' => $galleryPath,
-                ]);
+                try {
+                    $galleryPath = $storage->upload($galleryFile, 'properties/gallery', true);
+                    PropertyImage::create([
+                        'property_id' => $property->id,
+                        'path' => $galleryPath,
+                    ]);
+                } catch (\Throwable $e) {
+                    report($e);
+                }
             }
         }
 
