@@ -57,41 +57,33 @@
 
     <div class="lg:col-span-5 space-y-5">
         @if($rem > 0 && $invoice->status !== 'cancelled')
-            <form method="POST" action="{{ route('tenant.invoices.pay', $invoice->id) }}" enctype="multipart/form-data" class="qs-card p-6 space-y-4">
-                @csrf
-                <h3 class="font-display text-lg font-extrabold text-charcoal-900">Submit Payment Proof</h3>
+            <div class="qs-card p-6 space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <h3 class="font-display text-lg font-extrabold text-charcoal-900">Pay This Statement</h3>
+                        <p class="text-xs text-taupe-500 mt-0.5">Remaining balance due: <strong class="font-mono text-charcoal-900">₱{{ number_format($rem, 2) }}</strong></p>
+                    </div>
+                </div>
                 @if(!empty($setting?->payment_instructions))
                     <div class="p-3.5 rounded-xl bg-cream-50 border border-gold-200 text-xs text-charcoal-800">
                         <strong class="block text-gold-700 uppercase text-[10px] mb-1">Owner Payment Instructions</strong>
                         {!! nl2br(e($setting->payment_instructions)) !!}
                     </div>
                 @endif
-                <div>
-                    <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Amount Paid (₱)</label>
-                    <input type="number" name="amount" step="0.01" min="1" max="{{ $rem }}" value="{{ $rem }}" required class="qs-input font-mono">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Method</label>
-                        <select name="method" class="qs-input text-xs">
-                            <option value="gcash">GCash</option>
-                            <option value="maya">Maya</option>
-                            <option value="bank_transfer">Bank Transfer</option>
-                            <option value="cash">Cash Deposit</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Reference #</label>
-                        <input type="text" name="reference_number" required placeholder="Ref No." class="qs-input text-xs">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Receipt Screenshot</label>
-                    <input type="file" name="proof" accept="image/*" data-image-optimize data-max-dimension="1400" data-max-kb="550" class="text-xs w-full text-taupe-600">
-                </div>
-                <input type="text" name="notes" placeholder="Optional note for landlord..." class="qs-input text-xs">
-                <button type="submit" class="qs-btn-gold w-full py-2.5 rounded-full text-xs font-bold">Submit Proof for Owner Verification</button>
-            </form>
+                <button type="button"
+                    data-open-dialog="tenantPayInvoiceModal"
+                    data-form-action="{{ route('tenant.invoices.pay', $invoice->id) }}"
+                    data-dialog-badge="{{ $invoice->invoice_number }}"
+                    data-dialog-title="Pay {{ $invoice->billing_period }}"
+                    data-dialog-subtitle="{{ $invoice->property?->title }} • Balance ₱{{ number_format($rem, 2) }}"
+                    data-dialog-notes="{{ $setting?->payment_instructions ?? '' }}"
+                    data-dialog-values="{{ json_encode(["amount" => number_format($rem, 2, ".", "")]) }}"
+                    data-dialog-max="{{ json_encode(["amount" => number_format($rem, 2, ".", "")]) }}"
+                    class="qs-shine qs-btn-gold w-full py-3 rounded-full text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm">
+                    <x-icon name="wallet" class="w-4 h-4" />
+                    <span>Pay / Submit Payment Proof</span>
+                </button>
+            </div>
         @endif
 
         <div class="qs-card p-5 space-y-3">
@@ -113,4 +105,6 @@
         </div>
     </div>
 </div>
+
+<x-tenant-pay-modal :default-action="route('tenant.invoices.pay', $invoice->id)" :default-instructions="$setting?->payment_instructions ?? ''" />
 @endsection

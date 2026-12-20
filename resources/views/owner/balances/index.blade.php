@@ -138,7 +138,20 @@
                         </td>
                         <td data-label="Actions" class="text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1.5">
-                                <a href="{{ route('owner.invoices.show', $row->invoice->id) }}" class="qs-btn-gold px-3 py-1.5 rounded-full text-xs">Collect / View</a>
+                                @if(($row->remaining_balance ?? 0) > 0)
+                                    <button type="button"
+                                        data-open-dialog="ownerCollectPaymentModal"
+                                        data-dialog-action="{{ route('owner.invoices.manual_payment', $row->invoice->id) }}"
+                                        data-dialog-badge="{{ $row->invoice->invoice_number ?? ('INV #' . $row->invoice->id) }}"
+                                        data-dialog-title="Record Payment · {{ $row->tenant_name ?? ($row->tenant->full_name ?? 'Tenant') }}"
+                                        data-dialog-subtitle="Remaining balance: ₱{{ number_format((float) $row->remaining_balance, 2) }}"
+                                        data-dialog-values="{{ json_encode(["amount" => round((float) $row->remaining_balance, 2)]) }}"
+                                        data-dialog-max="{{ json_encode(["amount" => round((float) $row->remaining_balance, 2)]) }}"
+                                        class="qs-btn-gold px-3 py-1.5 rounded-full text-xs">
+                                        Collect Pay
+                                    </button>
+                                @endif
+                                <a href="{{ route('owner.invoices.show', $row->invoice->id) }}" class="qs-btn-cream px-3 py-1.5 rounded-full text-xs">View</a>
                                 @if($row->tenant_record_id)
                                     <a href="{{ route('owner.tenants.show', ['id' => $row->tenant_record_id, 'tab' => 'billing']) }}" class="qs-btn-cream px-2.5 py-1.5 rounded-full text-xs">Profile</a>
                                 @endif
@@ -154,4 +167,6 @@
         </table>
     </div>
 </div>
+
+<x-owner-collect-payment-modal />
 @endsection

@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Declarative modal triggers (supports delete/confirm/inquiry/lightbox/ID/legal dialogs)
+    // Declarative modal triggers (supports delete/confirm/inquiry/lightbox/ID/pay/support/CRUD dialogs)
     document.querySelectorAll('[data-open-dialog]').forEach((trigger) => {
         trigger.addEventListener('click', () => {
             const targetId = trigger.getAttribute('data-open-dialog');
@@ -86,23 +86,103 @@ document.addEventListener('DOMContentLoaded', () => {
 
             dialog.removeAttribute('data-closing');
 
-            const action = trigger.getAttribute('data-form-action');
+            const action = trigger.getAttribute('data-form-action') || trigger.getAttribute('data-dialog-action');
+            const badge = trigger.getAttribute('data-dialog-badge');
             const title = trigger.getAttribute('data-dialog-title');
             const subtitle = trigger.getAttribute('data-dialog-subtitle');
+            const notes = trigger.getAttribute('data-dialog-notes');
             const imageSrc = trigger.getAttribute('data-dialog-image');
             const idDocUrl = trigger.getAttribute('data-id-doc-url');
+            const method = trigger.getAttribute('data-dialog-method');
+            const confirmLabel = trigger.getAttribute('data-dialog-confirm-label');
+            const confirmVariant = trigger.getAttribute('data-dialog-confirm-variant');
+            const valuesJson = trigger.getAttribute('data-dialog-values');
+            const maxJson = trigger.getAttribute('data-dialog-max');
 
-            if (action) {
-                const form = dialog.querySelector('form');
-                if (form) form.setAttribute('action', action);
+            const form = dialog.querySelector('form');
+            if (form) {
+                if (action) {
+                    form.setAttribute('action', action);
+                    let actionMirror = form.querySelector('input[name="_form_action"]');
+                    if (!actionMirror) {
+                        actionMirror = document.createElement('input');
+                        actionMirror.type = 'hidden';
+                        actionMirror.name = '_form_action';
+                        form.appendChild(actionMirror);
+                    }
+                    actionMirror.value = action;
+                }
+
+                const methodInput = form.querySelector('[data-dialog-method-input], input[name="_method"]');
+                if (methodInput) {
+                    const effectiveMethod = (method || methodInput.dataset.defaultMethod || 'DELETE').toUpperCase();
+                    if (effectiveMethod === 'POST') {
+                        methodInput.disabled = true;
+                        methodInput.value = 'POST';
+                    } else {
+                        methodInput.disabled = false;
+                        methodInput.value = effectiveMethod;
+                    }
+                }
+
+                if (valuesJson) {
+                    try {
+                        const vals = JSON.parse(valuesJson);
+                        Object.entries(vals).forEach(([fieldName, fieldVal]) => {
+                            const field = form.querySelector(`[name="${fieldName}"]`);
+                            if (!field) return;
+                            if (field.type === 'checkbox') {
+                                field.checked = fieldVal === true || fieldVal === '1' || fieldVal === 1;
+                            } else {
+                                field.value = fieldVal ?? '';
+                            }
+                        });
+                    } catch (_) {
+                        // Ignore malformed JSON attribute
+                    }
+                }
+
+                if (maxJson) {
+                    try {
+                        const maxes = JSON.parse(maxJson);
+                        Object.entries(maxes).forEach(([fieldName, maxVal]) => {
+                            const field = form.querySelector(`[name="${fieldName}"]`);
+                            if (field && maxVal !== null && maxVal !== undefined && maxVal !== '') {
+                                field.setAttribute('max', String(maxVal));
+                            }
+                        });
+                    } catch (_) {
+                        // Ignore malformed JSON attribute
+                    }
+                }
+            }
+
+            const badgeEl = dialog.querySelector('[data-dialog-badge-target]');
+            if (badgeEl) {
+                if (badge) {
+                    badgeEl.textContent = badge;
+                    badgeEl.classList.remove('hidden');
+                } else if (trigger.hasAttribute('data-dialog-badge')) {
+                    badgeEl.classList.add('hidden');
+                }
             }
             if (title) {
                 const titleEl = dialog.querySelector('[data-dialog-title-target]');
                 if (titleEl) titleEl.textContent = title;
             }
-            if (subtitle) {
+            if (subtitle !== null) {
                 const subEl = dialog.querySelector('[data-dialog-subtitle-target]');
                 if (subEl) subEl.textContent = subtitle;
+            }
+            const notesEl = dialog.querySelector('[data-dialog-notes-target]');
+            if (notesEl) {
+                if (notes) {
+                    notesEl.textContent = notes;
+                    notesEl.classList.remove('hidden');
+                } else {
+                    notesEl.textContent = '';
+                    notesEl.classList.add('hidden');
+                }
             }
             if (imageSrc) {
                 const imgEl = dialog.querySelector('[data-dialog-image-target]');
@@ -113,6 +193,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const openTab = dialog.querySelector('#idDocOpenTab');
                 if (frame) frame.setAttribute('src', idDocUrl);
                 if (openTab) openTab.setAttribute('href', idDocUrl);
+            }
+
+            const confirmBtn = dialog.querySelector('[data-dialog-confirm-btn]');
+            if (confirmBtn) {
+                confirmBtn.textContent = confirmLabel || confirmBtn.dataset.defaultLabel || 'Confirm Delete';
+                const variant = confirmVariant || confirmBtn.dataset.defaultVariant || 'danger';
+                confirmBtn.className = variant === 'gold'
+                    ? 'qs-shine qs-btn-gold px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm min-h-[42px]'
+                    : (variant === 'dark'
+                        ? 'qs-btn-dark px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm min-h-[42px]'
+                        : 'px-5 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 text-white text-sm font-semibold shadow-sm min-h-[42px]');
             }
 
             if (typeof dialog.showModal === 'function') {
@@ -129,6 +220,16 @@ document.addEventListener('DOMContentLoaded', () => {
             if (dialog) closeDialogSmoothly(dialog, 'cancel');
         });
     });
+
+    // Re-open any modal dialog that reported Laravel validation errors
+    const autoOpenModal = document.querySelector('dialog[data-auto-open-dialog="true"]');
+    if (autoOpenModal) {
+        if (typeof autoOpenModal.showModal === 'function') {
+            autoOpenModal.showModal();
+        } else {
+            autoOpenModal.setAttribute('open', 'open');
+        }
+    }
 
     // 2. Password reveal toggle buttons (swaps text label and/or eye/eye-off Lucide icons)
     document.querySelectorAll('[data-toggle-password]').forEach((btn) => {

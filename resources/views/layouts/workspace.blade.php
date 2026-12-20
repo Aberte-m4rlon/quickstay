@@ -238,20 +238,21 @@
         <div class="p-6">
             <div class="flex items-start gap-3">
                 <div class="w-10 h-10 rounded-xl bg-danger-50 border border-danger-200 text-danger-600 flex items-center justify-center shrink-0">
-                    <x-icon name="trash-2" class="w-5 h-5" />
+                    <x-icon name="alert-circle" class="w-5 h-5" />
                 </div>
-                <div>
+                <div class="min-w-0 flex-1">
+                    <span data-dialog-badge-target class="hidden inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200 mb-1"></span>
                     <h1 id="confirmActionTitle" data-dialog-title-target class="text-lg font-bold text-charcoal-900">Confirm action</h1>
                     <p data-dialog-subtitle-target class="text-sm text-taupe-600 mt-1">Are you sure you want to proceed?</p>
                 </div>
             </div>
             <form method="POST" action="" class="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-beige-100">
                 @csrf
-                @method('DELETE')
+                <input type="hidden" name="_method" value="DELETE" data-dialog-method-input data-default-method="DELETE">
                 <button type="button" data-close-dialog autofocus class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">
                     Cancel
                 </button>
-                <button type="submit" class="px-5 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 text-white text-sm font-semibold shadow-sm min-h-[42px]">
+                <button type="submit" data-dialog-confirm-btn data-default-label="Confirm Delete" data-default-variant="danger" class="px-5 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 text-white text-sm font-semibold shadow-sm min-h-[42px]">
                     Confirm Delete
                 </button>
             </form>

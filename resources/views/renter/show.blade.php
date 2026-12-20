@@ -512,35 +512,15 @@
                         @endforelse
                     </div>
 
-                    <div class="pt-6 border-t border-beige-200">
-                        <h3 class="font-display text-lg font-bold text-charcoal-900 mb-3">Leave Feedback</h3>
-                        <form action="{{ route('property.feedback.store', $property->id) }}" method="POST" class="space-y-4">
-                            @csrf
-                            <fieldset>
-                                <div class="flex items-center justify-between gap-2 mb-1.5">
-                                    <legend class="block text-sm font-semibold text-charcoal-900">Your Rating</legend>
-                                    <span data-rating-mood class="text-xs font-semibold text-gold-700"></span>
-                                </div>
-                                <div class="qs-stars-input">
-                                    @for($i = 5; $i >= 1; $i--)
-                                        <input type="radio" id="star-{{ $i }}" name="rating" value="{{ $i }}" required>
-                                        <label for="star-{{ $i }}" aria-label="{{ $i }} {{ Str::plural('star', $i) }}">
-                                            <x-icon name="star" class="w-6 h-6" />
-                                        </label>
-                                    @endfor
-                                </div>
-                            </fieldset>
-
-                            <div>
-                                <label for="feedback-comment" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Your Review</label>
-                                <textarea id="feedback-comment" name="comment" rows="3" required placeholder="Share what stood out about the space, Wi-Fi, and host..."
-                                    class="w-full rounded-xl border border-beige-200 bg-white px-4 py-3 text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"></textarea>
-                            </div>
-
-                            <button type="submit" class="qs-shine qs-btn-gold px-6 py-2.5 rounded-full text-sm shadow-sm min-h-[44px]">
-                                Submit Feedback
-                            </button>
-                        </form>
+                    <div class="pt-5 border-t border-beige-200 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display text-base sm:text-lg font-bold text-charcoal-900">Share your resident experience</h3>
+                            <p class="text-xs text-taupe-500">Rate Wi-Fi stability, cleanliness, water supply, and landlord responsiveness.</p>
+                        </div>
+                        <button type="button" data-open-dialog="leaveFeedbackModal" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold inline-flex items-center gap-1.5 shadow-sm min-h-[42px]">
+                            <x-icon name="star" class="w-4 h-4" />
+                            <span>Leave Feedback</span>
+                        </button>
                     </div>
                 @endif
             </section>
@@ -604,92 +584,32 @@
 
                 @auth
                     @if(auth()->user()->isTenant())
-                        <a href="{{ route('renter.messages.chat', $property->id) }}"
-                           class="qs-shine qs-btn-dark w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center gap-2 shadow-sm">
-                            <x-icon name="message-circle" class="w-4 h-4 text-gold-400" />
-                            <span>Message Owner Directly</span>
-                        </a>
+                        <div class="space-y-2.5">
+                            <a href="{{ route('renter.messages.chat', $property->id) }}"
+                               class="qs-shine qs-btn-dark w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center gap-2 shadow-sm">
+                                <x-icon name="message-circle" class="w-4 h-4 text-gold-400" />
+                                <span>Message Owner Directly</span>
+                            </a>
 
-                        {{-- Formal Rental Application for Selected Room / Bedspace --}}
-                        @if($property->rooms->isNotEmpty())
-                            <form id="apply-form-panel" action="{{ route('tenant.applications.store', $property->id) }}" method="POST" class="space-y-2.5 p-3.5 rounded-2xl bg-gold-50/70 border border-gold-200">
-                                @csrf
-                                <div class="text-xs font-bold uppercase tracking-wider text-gold-700 flex items-center gap-1.5">
-                                    <x-icon name="clipboard-check" class="w-3.5 h-3.5" />
+                            @if($property->rooms->isNotEmpty())
+                                <button type="button"
+                                    data-open-dialog="applyStayModal"
+                                    class="qs-shine qs-btn-gold w-full min-h-[46px] px-5 py-3 rounded-full text-sm font-bold flex items-center justify-center gap-2 shadow-sm">
+                                    <x-icon name="clipboard-check" class="w-4 h-4" />
                                     <span>Apply for Room / Bedspace</span>
-                                </div>
-                                <div>
-                                    <label for="apply-room-select" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Room</label>
-                                    <select id="apply-room-select" name="room_id" class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-2.5 py-1.5 text-xs text-charcoal-900">
-                                        <option value="">Any Available Room</option>
-                                        @foreach($property->rooms as $room)
-                                            <option value="{{ $room->id }}">{{ $room->room_number }} ({{ $room->roomTypeLabel() }}) — ₱{{ number_format((float) $room->monthly_rate, 0) }}/mo</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="apply-bed-select" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Bedspace Slot (Optional)</label>
-                                    <select id="apply-bed-select" name="bedspace_id" class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-2.5 py-1.5 text-xs text-charcoal-900">
-                                        <option value="">Any Open Bedspace</option>
-                                        @foreach($property->bedspaces->where('status', 'available')->whereNull('active_tenant_id') as $bed)
-                                            <option value="{{ $bed->id }}">{{ $bed->room?->room_number }} &bull; {{ $bed->bed_code }} (₱{{ number_format((float) $bed->monthly_rate, 0) }})</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label for="apply-movein" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Move-In</label>
-                                        <input id="apply-movein" type="date" name="requested_move_in" required min="{{ now()->toDateString() }}" value="{{ now()->addDays(7)->toDateString() }}" class="w-full min-h-[36px] rounded-xl border border-beige-200 bg-white px-2 py-1 text-xs">
-                                    </div>
-                                    <div>
-                                        <label for="apply-months" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Months</label>
-                                        <input id="apply-months" type="number" name="duration_months" required min="1" max="36" value="6" class="w-full min-h-[36px] rounded-xl border border-beige-200 bg-white px-2 py-1 text-xs">
-                                    </div>
-                                </div>
-                                <div>
-                                    <label for="apply-phone" class="block text-[11px] font-semibold text-charcoal-900 mb-1">Applicant Mobile</label>
-                                    <input id="apply-phone" type="tel" name="applicant_phone" required value="{{ auth()->user()?->phone ?? auth()->user()?->contact_number ?? '+63 917 000 0000' }}" class="w-full min-h-[36px] rounded-xl border border-beige-200 bg-white px-2.5 py-1 text-xs">
-                                </div>
-                                <div>
-                                    <label for="apply-msg" class="block text-[11px] font-semibold text-charcoal-900 mb-1">School / Work &amp; Notes</label>
-                                    <input id="apply-msg" type="text" name="occupation_or_school" placeholder="e.g. DWCC / OMSC Student" class="w-full min-h-[36px] rounded-xl border border-beige-200 bg-white px-2.5 py-1 text-xs">
-                                </div>
-                                <button type="submit" class="qs-btn-dark w-full min-h-[40px] px-4 py-2 rounded-full text-xs font-bold flex items-center justify-center gap-1.5">
-                                    <x-icon name="clipboard-check" class="w-3.5 h-3.5 text-gold-400" />
-                                    <span>Submit Rental Application</span>
                                 </button>
-                            </form>
-                        @endif
+                            @endif
 
-                        <form action="{{ route('renter.inquiries.store', $property->id) }}" method="POST" class="space-y-3 pt-3 border-t border-beige-100">
-                            @csrf
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div>
-                                    <label for="sidebar-move-in" class="block text-xs font-semibold text-charcoal-900 mb-1">Move-In Date</label>
-                                    <input id="sidebar-move-in" type="date" name="preferred_move_in" min="{{ now()->toDateString() }}"
-                                        class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-2.5 py-1.5 text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
-                                </div>
-                                <div>
-                                    <label for="sidebar-occupants" class="block text-xs font-semibold text-charcoal-900 mb-1">Boarders</label>
-                                    <input id="sidebar-occupants" type="number" name="occupants" min="1" max="20" value="1"
-                                        class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-2.5 py-1.5 text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
-                                </div>
-                            </div>
-                            <div>
-                                <label for="sidebar-phone" class="block text-xs font-semibold text-charcoal-900 mb-1">Contact Mobile (optional)</label>
-                                <input id="sidebar-phone" type="tel" name="contact_number" value="{{ auth()->user()?->phone ?? auth()->user()?->contact_number }}" placeholder="+63 9XX XXX XXXX"
-                                    class="w-full min-h-[38px] rounded-xl border border-beige-200 bg-white px-3 py-1.5 text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
-                            </div>
-                            <div>
-                                <label for="sidebar-inquiry" class="block text-sm font-semibold text-charcoal-900 mb-1">Send Viewing Inquiry</label>
-                                <textarea id="sidebar-inquiry" name="message" rows="3" required placeholder="Share your ocular visit schedule or questions..."
-                                    class="w-full rounded-xl border border-beige-200 bg-white px-3.5 py-2.5 text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"></textarea>
-                            </div>
-                            <button type="submit" class="qs-shine qs-btn-gold w-full min-h-[44px] px-4 py-2.5 rounded-full text-sm flex items-center justify-center gap-2">
-                                <x-icon name="send" class="w-4 h-4" />
+                            <button type="button"
+                                data-open-dialog="inquireModal"
+                                data-form-action="{{ route('renter.inquiries.store', $property->id) }}"
+                                data-dialog-title="Inquire: {{ $property->title }}"
+                                data-dialog-subtitle="{{ $locationLabel }} • ₱{{ number_format($property->price, 0) }}/mo"
+                                class="qs-btn-cream w-full min-h-[44px] px-5 py-2.5 rounded-full text-sm font-semibold flex items-center justify-center gap-2">
+                                <x-icon name="calendar" class="w-4 h-4 text-gold-600" />
                                 <span>Send Booking Inquiry</span>
                             </button>
-                        </form>
+                        </div>
                     @elseif(auth()->user()->role === 'owner' && auth()->id() === $property->owner_id)
                         <div class="space-y-2.5 pt-2">
                             <a href="{{ route('owner.properties.edit', $property->id) }}" class="qs-shine qs-btn-gold w-full min-h-[46px] px-5 py-3 rounded-full text-sm flex items-center justify-center gap-2 shadow-sm">
@@ -733,6 +653,123 @@
 
 @if($isGuest)
     <x-guest-auth-modal />
+@elseif(auth()->check() && auth()->user()->isTenant())
+    <x-inquire-modal />
+
+    @if($property->rooms->isNotEmpty())
+        <dialog id="applyStayModal" class="qs-dialog" closedby="any" aria-labelledby="applyStayModalTitle" @if(old('_modal') === 'applyStayModal' && $errors->any()) data-auto-open-dialog="true" @endif>
+            <div class="p-6 sm:p-7 space-y-5">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-xl bg-gold-50 border border-gold-200 text-gold-600 flex items-center justify-center shrink-0">
+                            <x-icon name="clipboard-check" class="w-5 h-5" />
+                        </div>
+                        <div class="min-w-0">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">Formal Rental Application</span>
+                            <h2 id="applyStayModalTitle" class="font-display text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1 truncate">{{ $property->title }}</h2>
+                            <p class="text-xs text-taupe-500 mt-0.5">Select your preferred room/bedspace slot and move-in date.</p>
+                        </div>
+                    </div>
+                    <button type="button" data-close-dialog aria-label="Close application modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                        <x-icon name="x" class="w-4 h-4" />
+                    </button>
+                </div>
+
+                @if(old('_modal') === 'applyStayModal' && $errors->any())
+                    <div role="alert" class="p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-800 text-xs">{{ $errors->first() }}</div>
+                @endif
+
+                <form id="apply-form-panel" action="{{ route('tenant.applications.store', $property->id) }}" method="POST" class="space-y-3.5">
+                    @csrf
+                    <input type="hidden" name="_modal" value="applyStayModal">
+                    <div>
+                        <label for="apply-room-select" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Room</label>
+                        <select id="apply-room-select" name="room_id" class="qs-input text-xs">
+                            <option value="">Any Available Room</option>
+                            @foreach($property->rooms as $room)
+                                <option value="{{ $room->id }}">{{ $room->room_number }} ({{ $room->roomTypeLabel() }}) — ₱{{ number_format((float) $room->monthly_rate, 0) }}/mo</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label for="apply-bed-select" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Bedspace Slot (Optional)</label>
+                        <select id="apply-bed-select" name="bedspace_id" class="qs-input text-xs">
+                            <option value="">Any Open Bedspace</option>
+                            @foreach($property->bedspaces->where('status', 'available')->whereNull('active_tenant_id') as $bed)
+                                <option value="{{ $bed->id }}">{{ $bed->room?->room_number }} &bull; {{ $bed->bed_code }} (₱{{ number_format((float) $bed->monthly_rate, 0) }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="apply-movein" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Move-In Date</label>
+                            <input id="apply-movein" type="date" name="requested_move_in" required min="{{ now()->toDateString() }}" value="{{ old('requested_move_in', now()->addDays(7)->toDateString()) }}" class="qs-input text-xs">
+                        </div>
+                        <div>
+                            <label for="apply-months" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Stay Duration (Mos)</label>
+                            <input id="apply-months" type="number" name="duration_months" required min="1" max="36" value="{{ old('duration_months', 6) }}" class="qs-input text-xs">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="apply-phone" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Applicant Mobile</label>
+                        <input id="apply-phone" type="tel" name="applicant_phone" required value="{{ old('applicant_phone', auth()->user()?->phone ?? auth()->user()?->contact_number ?? '+63 917 000 0000') }}" class="qs-input text-xs">
+                    </div>
+                    <div>
+                        <label for="apply-msg" class="block text-xs font-bold uppercase text-taupe-500 mb-1">School / Work &amp; Notes</label>
+                        <input id="apply-msg" type="text" name="occupation_or_school" value="{{ old('occupation_or_school') }}" placeholder="e.g. DWCC / OMSC Student" class="qs-input text-xs">
+                    </div>
+                    <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                        <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
+                        <button type="submit" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[42px]">Submit Rental Application</button>
+                    </div>
+                </form>
+            </div>
+        </dialog>
+    @endif
+
+    <dialog id="leaveFeedbackModal" class="qs-dialog" closedby="any" aria-labelledby="leaveFeedbackTitle" @if(old('_modal') === 'leaveFeedbackModal' && $errors->any()) data-auto-open-dialog="true" @endif>
+        <div class="p-6 sm:p-7 space-y-5">
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">Verified Boarder Review</span>
+                    <h2 id="leaveFeedbackTitle" class="font-display text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1">Rate {{ $property->title }}</h2>
+                </div>
+                <button type="button" data-close-dialog aria-label="Close review modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                    <x-icon name="x" class="w-4 h-4" />
+                </button>
+            </div>
+
+            <form action="{{ route('property.feedback.store', $property->id) }}" method="POST" class="space-y-4">
+                @csrf
+                <input type="hidden" name="_modal" value="leaveFeedbackModal">
+                <fieldset>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <legend class="block text-sm font-semibold text-charcoal-900">Your Rating</legend>
+                        <span data-rating-mood class="text-xs font-semibold text-gold-700"></span>
+                    </div>
+                    <div class="qs-stars-input">
+                        @for($i = 5; $i >= 1; $i--)
+                            <input type="radio" id="star-{{ $i }}" name="rating" value="{{ $i }}" required>
+                            <label for="star-{{ $i }}" aria-label="{{ $i }} {{ Str::plural('star', $i) }}">
+                                <x-icon name="star" class="w-6 h-6" />
+                            </label>
+                        @endfor
+                    </div>
+                </fieldset>
+
+                <div>
+                    <label for="feedback-comment" class="block text-sm font-semibold text-charcoal-900 mb-1.5">Your Review</label>
+                    <textarea id="feedback-comment" name="comment" rows="3" required placeholder="Share what stood out about the space, Wi-Fi, and host..."
+                        class="w-full rounded-xl border border-beige-200 bg-white px-4 py-3 text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">{{ old('comment') }}</textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                    <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
+                    <button type="submit" class="qs-shine qs-btn-gold px-6 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[42px]">Submit Feedback</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
 @endif
 <x-image-preview-modal />
 @endsection
@@ -764,6 +801,22 @@
             <a href="{{ route('owner.properties.edit', $property->id) }}" class="qs-shine qs-btn-gold min-h-[40px] px-4 py-2 rounded-full text-xs flex items-center justify-center whitespace-nowrap">
                 Edit Listing
             </a>
+        @elseif(auth()->check() && auth()->user()->isTenant())
+            <button type="button"
+                data-open-dialog="inquireModal"
+                data-form-action="{{ route('renter.inquiries.store', $property->id) }}"
+                data-dialog-title="Inquire: {{ $property->title }}"
+                data-dialog-subtitle="{{ $locationLabel }} • ₱{{ number_format($property->price, 0) }}/mo"
+                class="px-3 py-2 rounded-full qs-btn-dark text-xs whitespace-nowrap">
+                Inquire
+            </button>
+            @if($property->rooms->isNotEmpty())
+                <button type="button"
+                    data-open-dialog="applyStayModal"
+                    class="qs-shine qs-btn-gold min-h-[40px] px-3.5 py-2 rounded-full text-xs flex items-center justify-center whitespace-nowrap">
+                    Apply Now
+                </button>
+            @endif
         @else
             <a href="{{ route('dashboard') }}" class="qs-shine qs-btn-gold min-h-[40px] px-4 py-2 rounded-full text-xs flex items-center justify-center whitespace-nowrap">
                 My Dashboard

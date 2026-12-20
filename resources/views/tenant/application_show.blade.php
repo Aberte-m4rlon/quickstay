@@ -62,12 +62,18 @@
                 <span>Message Owner</span>
             </a>
             @if(in_array($application->status, ['pending', 'approved'], true))
-                <form method="POST" action="{{ route('tenant.applications.withdraw', $application->id) }}">
-                    @csrf
-                    <button type="submit" class="px-5 py-2.5 rounded-full border border-danger-200 bg-danger-50 text-danger-700 text-xs font-semibold">
-                        Withdraw Application
-                    </button>
-                </form>
+                <button type="button"
+                    data-open-dialog="confirmActionModal"
+                    data-form-action="{{ route('tenant.applications.withdraw', $application->id) }}"
+                    data-dialog-method="POST"
+                    data-dialog-badge="{{ $application->application_number }}"
+                    data-dialog-title="Withdraw this rental application?"
+                    data-dialog-subtitle="This cancels your request for {{ $application->property?->title }}."
+                    data-dialog-confirm-label="Yes, Withdraw"
+                    data-dialog-confirm-variant="danger"
+                    class="px-5 py-2.5 rounded-full border border-danger-200 bg-danger-50 hover:bg-danger-100 text-danger-700 text-xs font-semibold">
+                    Withdraw Application
+                </button>
             @endif
         </div>
     </div>

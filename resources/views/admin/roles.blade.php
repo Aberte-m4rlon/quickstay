@@ -3,35 +3,26 @@
 @section('title', 'Admin Management & Permissions — QuickStay Super Admin')
 @section('page-title', 'Admins & Permissions')
 
+@section('topbar-actions')
+    <button type="button" data-open-dialog="createAdminModal" class="qs-btn-gold px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
+        <x-icon name="user-plus" class="w-3.5 h-3.5" />
+        <span>Provision Admin</span>
+    </button>
+@endsection
+
 @section('content')
 <div class="space-y-6">
-    {{-- Create Administrator / Super Admin --}}
-    <form method="POST" action="{{ route('admin.admins.store') }}" class="qs-card p-5 sm:p-6 space-y-4">
-        @csrf
-        <h2 class="font-display text-lg font-bold text-charcoal-900">Provision Administrator Account</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <div>
-                <label for="admin-create-name" class="visually-hidden">Administrator Full Name</label>
-                <input id="admin-create-name" type="text" name="name" required autocomplete="name" placeholder="Full Name" class="qs-input text-xs">
-            </div>
-            <div>
-                <label for="admin-create-email" class="visually-hidden">Administrator Email</label>
-                <input id="admin-create-email" type="email" name="email" required autocomplete="email" spellcheck="false" placeholder="admin.staff@quickstay.ph" class="qs-input text-xs">
-            </div>
-            <div>
-                <label for="admin-create-password" class="visually-hidden">Temporary Password (minimum 8 characters)</label>
-                <input id="admin-create-password" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Temporary Password" class="qs-input text-xs">
-            </div>
-            <div>
-                <label for="admin-create-role" class="visually-hidden">Administrator Role</label>
-                <select id="admin-create-role" name="role" class="qs-input text-xs">
-                    <option value="admin">System Administrator</option>
-                    <option value="super_admin">Super Administrator</option>
-                </select>
-            </div>
-            <button type="submit" class="qs-btn-gold py-2.5 rounded-xl text-xs font-bold">Create Admin</button>
+    {{-- Admin Provisioning Summary Card --}}
+    <section class="qs-card p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 border-gold-200 bg-cream-50/70">
+        <div class="min-w-0">
+            <h2 class="font-display text-lg font-extrabold text-charcoal-900">Administrator Access &amp; Role Permissions</h2>
+            <p class="text-xs text-taupe-500 mt-0.5">Provision new System or Super Administrators and configure role-based access scopes below.</p>
         </div>
-    </form>
+        <button type="button" data-open-dialog="createAdminModal" class="qs-btn-gold px-4 py-2.5 rounded-full text-xs font-bold shrink-0 inline-flex items-center gap-1.5">
+            <x-icon name="user-plus" class="w-4 h-4" />
+            <span>+ Provision Admin</span>
+        </button>
+    </section>
 
     {{-- Current Admin Directory --}}
     <section class="qs-card p-5 sm:p-6 space-y-3">
@@ -89,4 +80,58 @@
         @endforeach
     </div>
 </div>
+
+<dialog id="createAdminModal" class="qs-dialog" closedby="any" aria-labelledby="createAdminModalTitle" @if(old('_modal') === 'createAdminModal' && $errors->any()) data-auto-open-dialog="true" @endif>
+    <div class="p-6 sm:p-7 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gold-50 border border-gold-200 text-gold-600 flex items-center justify-center shrink-0">
+                    <x-icon name="shield-alert" class="w-5 h-5" />
+                </div>
+                <div class="min-w-0">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">Super Admin</span>
+                    <h2 id="createAdminModalTitle" class="font-display text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1">Provision Administrator Account</h2>
+                    <p class="text-xs text-taupe-500 mt-0.5">Grant platform governance permissions to an authorized team member.</p>
+                </div>
+            </div>
+            <button type="button" data-close-dialog aria-label="Close provision admin modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                <x-icon name="x" class="w-4 h-4" />
+            </button>
+        </div>
+
+        @if(old('_modal') === 'createAdminModal' && $errors->any())
+            <div role="alert" class="p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-800 text-xs">{{ $errors->first() }}</div>
+        @endif
+
+        <form method="POST" action="{{ route('admin.admins.store') }}" class="space-y-4">
+            @csrf
+            <input type="hidden" name="_modal" value="createAdminModal">
+            <div>
+                <label for="admin-create-name" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Full Name</label>
+                <input id="admin-create-name" type="text" name="name" value="{{ old('name') }}" required autocomplete="name" placeholder="Staff Full Name" class="qs-input">
+            </div>
+            <div>
+                <label for="admin-create-email" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Email Address</label>
+                <input id="admin-create-email" type="email" name="email" value="{{ old('email') }}" required autocomplete="email" spellcheck="false" placeholder="admin.staff@quickstay.ph" class="qs-input">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="admin-create-password" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Temporary Password</label>
+                    <input id="admin-create-password" type="password" name="password" required minlength="8" autocomplete="new-password" placeholder="Min. 8 characters" class="qs-input">
+                </div>
+                <div>
+                    <label for="admin-create-role" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Role Level</label>
+                    <select id="admin-create-role" name="role" class="qs-input">
+                        <option value="admin" @selected(old('role') === 'admin')>System Administrator</option>
+                        <option value="super_admin" @selected(old('role') === 'super_admin')>Super Administrator</option>
+                    </select>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
+                <button type="submit" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[42px]">Create Admin</button>
+            </div>
+        </form>
+    </div>
+</dialog>
 @endsection

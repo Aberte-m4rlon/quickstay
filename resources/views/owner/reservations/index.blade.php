@@ -23,17 +23,33 @@
 
             <div class="flex flex-wrap items-center gap-2 shrink-0">
                 @if($res->status === 'pending_payment')
-                    <form method="POST" action="{{ route('owner.reservations.confirm', $res->id) }}">
-                        @csrf
-                        <button type="submit" class="qs-btn-gold px-4 py-2 rounded-full text-xs">Confirm Reservation</button>
-                    </form>
+                    <button type="button"
+                        data-open-dialog="confirmActionModal"
+                        data-dialog-action="{{ route('owner.reservations.confirm', $res->id) }}"
+                        data-dialog-method="POST"
+                        data-dialog-badge="Confirm Reservation"
+                        data-dialog-title="Confirm slot reservation {{ $res->reservation_code ?? ('#' . $res->id) }}?"
+                        data-dialog-subtitle="Confirming locks the reserved room/bedspace for this tenant so contract activation can proceed."
+                        data-dialog-confirm-label="Confirm Reservation"
+                        data-dialog-confirm-variant="gold"
+                        class="qs-btn-gold px-4 py-2 rounded-full text-xs">
+                        Confirm Reservation
+                    </button>
                 @endif
                 @if(in_array($res->status, ['pending_payment', 'confirmed'], true))
                     <a href="{{ route('owner.tenants.index') }}" class="qs-btn-dark px-4 py-2 rounded-full text-xs">Assign Tenant</a>
-                    <form method="POST" action="{{ route('owner.reservations.cancel', $res->id) }}">
-                        @csrf
-                        <button type="submit" class="px-4 py-2 rounded-full border border-danger-200 bg-danger-50 text-danger-700 text-xs font-semibold">Cancel</button>
-                    </form>
+                    <button type="button"
+                        data-open-dialog="confirmActionModal"
+                        data-dialog-action="{{ route('owner.reservations.cancel', $res->id) }}"
+                        data-dialog-method="POST"
+                        data-dialog-badge="Cancel Reservation"
+                        data-dialog-title="Cancel reservation {{ $res->reservation_code ?? ('#' . $res->id) }}?"
+                        data-dialog-subtitle="This cancels the reservation hold and restores room/bedspace availability."
+                        data-dialog-confirm-label="Cancel Reservation"
+                        data-dialog-confirm-variant="danger"
+                        class="px-4 py-2 rounded-full border border-danger-200 bg-danger-50 hover:bg-danger-100 text-danger-700 text-xs font-semibold">
+                        Cancel
+                    </button>
                 @endif
             </div>
         </article>

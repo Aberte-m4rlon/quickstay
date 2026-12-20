@@ -183,27 +183,16 @@
     @elseif($activeTab === 'billing')
         <div class="space-y-4">
             @if($activeContract && in_array($activeContract->status, ['active', 'pending_renewal'], true))
-                <form method="POST" action="{{ route('owner.invoices.store') }}" class="qs-card p-5 grid grid-cols-1 sm:grid-cols-6 gap-3 items-end">
-                    @csrf
-                    <input type="hidden" name="contract_id" value="{{ $activeContract->id }}">
-                    <div class="sm:col-span-2">
-                        <label class="block text-[11px] font-bold uppercase text-taupe-500 mb-1">Issue Custom / Extra Statement</label>
-                        <input type="text" name="billing_period" required placeholder="e.g. January 2027 Rent" class="qs-input text-xs">
+                <div class="qs-card p-5 flex flex-wrap items-center justify-between gap-4 border-gold-200 bg-cream-50/70">
+                    <div class="min-w-0">
+                        <h4 class="font-display text-base font-extrabold text-charcoal-900">Issue Custom / Extra Statement</h4>
+                        <p class="text-xs text-taupe-500 mt-0.5">Generate an itemized rent or utility invoice for active contract <span class="font-mono font-semibold text-charcoal-800">{{ $activeContract->contract_number }}</span>.</p>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-taupe-500 mb-1">Due Date</label>
-                        <input type="date" name="due_date" value="{{ now()->addDays(5)->toDateString() }}" required class="qs-input text-xs">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-taupe-500 mb-1">Rent (₱)</label>
-                        <input type="number" name="rent_amount" step="0.01" value="{{ $monthlyRentVal }}" required class="qs-input text-xs font-mono">
-                    </div>
-                    <div>
-                        <label class="block text-[11px] font-bold uppercase text-taupe-500 mb-1">Electric + Water (₱)</label>
-                        <input type="number" name="utilities_amount" step="0.01" value="0" class="qs-input text-xs font-mono">
-                    </div>
-                    <button type="submit" class="qs-btn-gold py-2.5 rounded-xl text-xs font-bold">Issue Invoice</button>
-                </form>
+                    <button type="button" data-open-dialog="tenantCustomInvoiceModal" class="qs-btn-gold px-4 py-2.5 rounded-full text-xs font-bold shrink-0 inline-flex items-center gap-1.5">
+                        <x-icon name="file-plus" class="w-3.5 h-3.5" />
+                        <span>Issue Invoice</span>
+                    </button>
+                </div>
             @endif
 
             <div class="qs-table-wrap shadow-soft">
@@ -240,7 +229,20 @@
                                 </td>
                                 <td data-label="Actions" class="text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
-                                        <a href="{{ route('owner.invoices.show', $inv->id) }}" class="qs-btn-cream px-3 py-1 rounded-full text-xs">Details / Pay</a>
+                                        @if($inv->remainingBalance() > 0 && $inv->status !== 'cancelled')
+                                            <button type="button"
+                                                data-open-dialog="ownerCollectPaymentModal"
+                                                data-dialog-action="{{ route('owner.invoices.manual_payment', $inv->id) }}"
+                                                data-dialog-badge="{{ $inv->invoice_number }}"
+                                                data-dialog-title="Record Payment · {{ $record->user?->name ?? 'Tenant' }}"
+                                                data-dialog-subtitle="Remaining balance: ₱{{ number_format($inv->remainingBalance(), 2) }}"
+                                                data-dialog-values="{{ json_encode(["amount" => round((float) $inv->remainingBalance(), 2)]) }}"
+                                                data-dialog-max="{{ json_encode(["amount" => round((float) $inv->remainingBalance(), 2)]) }}"
+                                                class="qs-btn-gold px-3 py-1 rounded-full text-xs">
+                                                Collect Pay
+                                            </button>
+                                        @endif
+                                        <a href="{{ route('owner.invoices.show', $inv->id) }}" class="qs-btn-cream px-3 py-1 rounded-full text-xs">Details</a>
                                         <a href="{{ route('owner.invoices.print', $inv->id) }}" target="_blank" class="px-2.5 py-1 rounded-full border border-beige-200 bg-white text-xs font-semibold">PDF</a>
                                     </div>
                                 </td>
@@ -314,62 +316,35 @@
                     @endif
 
                     @if(in_array($ctr->status, ['active', 'pending_renewal'], true))
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 pt-2">
-                            {{-- Renew Contract --}}
-                            <form method="POST" action="{{ route('owner.contracts.renew', $ctr->id) }}" class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-3">
-                                @csrf
-                                <h4 class="font-bold text-sm text-charcoal-900">Renew Contract</h4>
-                                <div class="grid grid-cols-2 gap-2.5 text-xs">
-                                    <div>
-                                        <label class="block font-semibold text-taupe-500 mb-1">New Start Date</label>
-                                        <input type="date" name="start_date" value="{{ $ctr->end_date?->copy()->addDay()->toDateString() ?? now()->toDateString() }}" required class="qs-input text-xs">
-                                    </div>
-                                    <div>
-                                        <label class="block font-semibold text-taupe-500 mb-1">New End Date</label>
-                                        <input type="date" name="end_date" value="{{ ($ctr->end_date ?? now())->copy()->addMonths(6)->toDateString() }}" required class="qs-input text-xs">
-                                    </div>
-                                    <div>
-                                        <label class="block font-semibold text-taupe-500 mb-1">Monthly Rent (₱)</label>
-                                        <input type="number" name="monthly_rent" step="0.01" value="{{ $ctr->monthly_rent }}" required class="qs-input text-xs font-mono">
-                                    </div>
-                                    <div>
-                                        <label class="block font-semibold text-taupe-500 mb-1">Due Day</label>
-                                        <input type="number" name="due_day" min="1" max="28" value="{{ $ctr->due_day }}" required class="qs-input text-xs font-mono">
-                                    </div>
-                                </div>
-                                <button type="submit" class="qs-btn-dark px-4 py-2 rounded-full text-xs font-bold">Issue Renewed Contract</button>
-                            </form>
-
-                            {{-- Move-Out Settlement --}}
-                            <form method="POST" action="{{ route('owner.contracts.settle_move_out', $ctr->id) }}" class="p-4 rounded-2xl bg-danger-50/40 border border-danger-200 space-y-3">
-                                @csrf
-                                <h4 class="font-bold text-sm text-charcoal-900">Process Move-Out &amp; Deposit Settlement</h4>
-                                <p class="text-[11px] text-taupe-600">Held Deposit: <strong class="font-mono">₱{{ number_format((float) $ctr->security_deposit, 2) }}</strong> &bull; Open Balance: <strong class="font-mono">₱{{ number_format($totalRemaining, 2) }}</strong>. Bedspace releases only upon submission.</p>
-                                <div class="grid grid-cols-2 gap-2.5 text-xs">
-                                    <div>
-                                        <label class="block font-semibold text-taupe-500 mb-1">Move-Out Date</label>
-                                        <input type="date" name="move_out_date" value="{{ now()->toDateString() }}" required class="qs-input text-xs">
-                                    </div>
-                                    <div>
-                                        <label class="block font-semibold text-taupe-500 mb-1">Final Utility / Extra Charge (₱)</label>
-                                        <input type="number" name="final_charges" step="0.01" min="0" value="0" class="qs-input text-xs font-mono">
-                                    </div>
-                                    <div>
-                                        <label class="block font-semibold text-taupe-500 mb-1">Deposit Deduction (₱)</label>
-                                        <input type="number" name="deposit_deductions" step="0.01" min="0" value="0" class="qs-input text-xs font-mono">
-                                    </div>
-                                    <div>
-                                        <label class="block font-semibold text-taupe-500 mb-1">Deduction Reason</label>
-                                        <input type="text" name="deduction_reason" placeholder="Room keys / final utility share" class="qs-input text-xs">
-                                    </div>
-                                </div>
-                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-charcoal-800">
-                                    <input type="checkbox" name="record_refund" value="1" checked class="rounded text-gold-600">
-                                    <span>Log remaining security deposit refund entry in ledger</span>
-                                </label>
-                                <input type="text" name="notes" placeholder="Inspection & move-out settlement remarks..." class="qs-input text-xs">
-                                <button type="submit" class="px-5 py-2 rounded-full bg-danger-600 hover:bg-danger-700 text-white text-xs font-bold">Finalize Move-Out &amp; Release Bedspace</button>
-                            </form>
+                        <div class="pt-3 border-t border-beige-200 flex flex-wrap items-center justify-between gap-3">
+                            <p class="text-xs text-taupe-600">
+                                Held Deposit: <strong class="font-mono text-charcoal-900">₱{{ number_format((float) $ctr->security_deposit, 2) }}</strong> &bull;
+                                Open Balance: <strong class="font-mono text-charcoal-900">₱{{ number_format($totalRemaining, 2) }}</strong>
+                            </p>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="button"
+                                    data-open-dialog="renewContractModal"
+                                    data-dialog-action="{{ route('owner.contracts.renew', $ctr->id) }}"
+                                    data-dialog-badge="{{ $ctr->contract_number ?? ('CTR #' . $ctr->id) }}"
+                                    data-dialog-title="Renew Rental Contract"
+                                    data-dialog-subtitle="Tenant: {{ $record->user?->name ?? 'Tenant' }} · Current rent ₱{{ number_format((float) $ctr->monthly_rent, 2) }}/mo"
+                                    data-dialog-values="{{ json_encode(["start_date" => $ctr->end_date?->copy()->addDay()->toDateString() ?? now()->toDateString(), "end_date" => ($ctr->end_date ?? now())->copy()->addMonths(6)->toDateString(), "monthly_rent" => round((float) $ctr->monthly_rent, 2), "due_day" => (int) $ctr->due_day]) }}"
+                                    class="qs-btn-dark px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+                                    <x-icon name="refresh-cw" class="w-3.5 h-3.5 text-gold-400" />
+                                    <span>Renew Contract</span>
+                                </button>
+                                <button type="button"
+                                    data-open-dialog="moveOutSettlementModal"
+                                    data-dialog-action="{{ route('owner.contracts.settle_move_out', $ctr->id) }}"
+                                    data-dialog-badge="Deposit ₱{{ number_format((float) $ctr->security_deposit, 2) }} · Bal ₱{{ number_format($totalRemaining, 2) }}"
+                                    data-dialog-title="Process Move-Out &amp; Deposit Settlement"
+                                    data-dialog-subtitle="Contract {{ $ctr->contract_number ?? ('#' . $ctr->id) }} · Bedspace availability releases upon settlement"
+                                    data-dialog-values="{{ json_encode(["move_out_date" => now()->toDateString(), "final_charges" => 0, "deposit_deductions" => 0]) }}"
+                                    class="px-4 py-2 rounded-full bg-danger-600 hover:bg-danger-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
+                                    <x-icon name="log-out" class="w-3.5 h-3.5" />
+                                    <span>Process Move-Out</span>
+                                </button>
+                            </div>
                         </div>
                     @endif
                 </section>
@@ -379,36 +354,27 @@
     {{-- TAB 6: ADDITIONAL CHARGES & ADJUSTMENTS --}}
     @elseif($activeTab === 'charges')
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-5 qs-card p-6 space-y-4">
-                <h3 class="font-display text-lg font-extrabold text-charcoal-900">Add One-Time Charge or Discount</h3>
-                @php $latestOpen = $invoices->firstWhere('status', '!=', 'cancelled'); @endphp
+            <div class="lg:col-span-5 qs-card p-6 space-y-4 flex flex-col justify-between">
+                <div class="space-y-2">
+                    <h3 class="font-display text-lg font-extrabold text-charcoal-900">One-Time Charges &amp; Discounts</h3>
+                    @php $latestOpen = $invoices->firstWhere('status', '!=', 'cancelled'); @endphp
+                    @if($latestOpen)
+                        <p class="text-xs text-taupe-500">Add electricity sub-meter, water, Wi-Fi, maintenance fees, or discounts to statement <strong class="font-mono text-charcoal-900">{{ $latestOpen->invoice_number }}</strong> and automatically recalculate balance.</p>
+                    @else
+                        <p class="text-xs text-taupe-500">Create an invoice under Tab 3 before appending charges.</p>
+                    @endif
+                </div>
                 @if($latestOpen)
-                    <form method="POST" action="{{ route('owner.invoices.items.store', $latestOpen->id) }}" class="space-y-3">
-                        @csrf
-                        <div class="text-xs text-taupe-500">Applies to Invoice <strong class="font-mono text-charcoal-900">{{ $latestOpen->invoice_number }}</strong></div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Category</label>
-                            <select name="category" class="qs-input text-xs">
-                                <option value="electricity">Electricity Sub-Meter</option>
-                                <option value="water">Water Share</option>
-                                <option value="wifi">Internet / Wi-Fi</option>
-                                <option value="maintenance">Maintenance / Repair</option>
-                                <option value="other">Other Charge</option>
-                                <option value="discount">Discount (Reduces Total)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Description</label>
-                            <input type="text" name="description" required placeholder="e.g. Electric sub-meter reading (42 kWh)" class="qs-input text-xs">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase text-taupe-500 mb-1">Amount (₱)</label>
-                            <input type="number" name="unit_price" step="0.01" min="0.01" required class="qs-input text-xs font-mono">
-                        </div>
-                        <button type="submit" class="qs-btn-gold w-full py-2.5 rounded-full text-xs font-bold">Add to Invoice &amp; Recalculate</button>
-                    </form>
-                @else
-                    <p class="text-xs text-taupe-500">Create an invoice under Tab 3 before appending charges.</p>
+                    <button type="button"
+                        data-open-dialog="addInvoiceItemModal"
+                        data-dialog-action="{{ route('owner.invoices.items.store', $latestOpen->id) }}"
+                        data-dialog-badge="{{ $latestOpen->invoice_number }}"
+                        data-dialog-title="Add Charge or Discount"
+                        data-dialog-subtitle="Tenant: {{ $record->user?->name ?? 'Tenant' }} · Immediately recalculates balance"
+                        class="qs-btn-gold w-full py-2.5 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                        <x-icon name="plus-circle" class="w-4 h-4" />
+                        <span>Add Utility / Charge / Discount</span>
+                    </button>
                 @endif
             </div>
 
@@ -448,10 +414,232 @@
                         <span class="text-taupe-400 whitespace-nowrap">{{ $notif->created_at?->diffForHumans() }}</span>
                     </div>
                 @empty
-                    <p class="text-xs text-taupe-500">No billing or contract notifications sent yet.</p>
+            <p class="text-xs text-taupe-500">No billing or contract notifications sent yet.</p>
                 @endforelse
             </div>
         </div>
     @endif
 </div>
+
+<x-owner-collect-payment-modal />
+
+@if($activeContract)
+<dialog id="tenantCustomInvoiceModal" class="qs-dialog" closedby="any" aria-labelledby="tenantCustomInvTitle" @if(old('_modal') === 'tenantCustomInvoiceModal' && $errors->any()) data-auto-open-dialog="true" @endif>
+    <div class="p-6 sm:p-7 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gold-50 border border-gold-200 text-gold-600 flex items-center justify-center shrink-0">
+                    <x-icon name="file-plus" class="w-5 h-5" />
+                </div>
+                <div class="min-w-0">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">{{ $activeContract->contract_number }}</span>
+                    <h2 id="tenantCustomInvTitle" class="font-display text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1">Issue Custom / Extra Statement</h2>
+                    <p class="text-xs text-taupe-500 mt-0.5">Bill monthly rent or additional electric/water charges to {{ $record->user?->name ?? 'tenant' }}.</p>
+                </div>
+            </div>
+            <button type="button" data-close-dialog aria-label="Close statement modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                <x-icon name="x" class="w-4 h-4" />
+            </button>
+        </div>
+
+        @if(old('_modal') === 'tenantCustomInvoiceModal' && $errors->any())
+            <div role="alert" class="p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-800 text-xs">{{ $errors->first() }}</div>
+        @endif
+
+        <form method="POST" action="{{ route('owner.invoices.store') }}" class="space-y-4">
+            @csrf
+            <input type="hidden" name="_modal" value="tenantCustomInvoiceModal">
+            <input type="hidden" name="contract_id" value="{{ $activeContract->id }}">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="tci-period" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Billing Period Label</label>
+                    <input id="tci-period" type="text" name="billing_period" value="{{ old('billing_period', now()->format('F Y')) }}" required placeholder="e.g. January 2027 Rent" class="qs-input">
+                </div>
+                <div>
+                    <label for="tci-due" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Due Date</label>
+                    <input id="tci-due" type="date" name="due_date" value="{{ old('due_date', now()->addDays(5)->toDateString()) }}" required class="qs-input">
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="tci-rent" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Monthly Rent (₱)</label>
+                    <input id="tci-rent" type="number" name="rent_amount" step="0.01" min="0" value="{{ old('rent_amount', $monthlyRentVal) }}" required class="qs-input font-mono">
+                </div>
+                <div>
+                    <label for="tci-util" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Electric + Water (₱)</label>
+                    <input id="tci-util" type="number" name="utilities_amount" step="0.01" min="0" value="{{ old('utilities_amount', 0) }}" class="qs-input font-mono">
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
+                <button type="submit" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[42px]">Issue Invoice</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+@endif
+
+<dialog id="renewContractModal" class="qs-dialog" closedby="any" aria-labelledby="renewContractTitle" @if(old('_modal') === 'renewContractModal' && $errors->any()) data-auto-open-dialog="true" @endif>
+    <div class="p-6 sm:p-7 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-charcoal-900 text-gold-400 flex items-center justify-center shrink-0">
+                    <x-icon name="refresh-cw" class="w-5 h-5" />
+                </div>
+                <div class="min-w-0">
+                    <span data-dialog-badge-target class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">Contract Renewal</span>
+                    <h2 id="renewContractTitle" data-dialog-title-target class="font-display text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1">Renew Rental Contract</h2>
+                    <p data-dialog-subtitle-target class="text-xs text-taupe-500 mt-0.5">Issue a fresh contract term retaining room and bedspace assignment.</p>
+                </div>
+            </div>
+            <button type="button" data-close-dialog aria-label="Close renew contract modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                <x-icon name="x" class="w-4 h-4" />
+            </button>
+        </div>
+
+        @if(old('_modal') === 'renewContractModal' && $errors->any())
+            <div role="alert" class="p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-800 text-xs">{{ $errors->first() }}</div>
+        @endif
+
+        <form method="POST" action="{{ old('_form_action') }}" class="space-y-4">
+            @csrf
+            <input type="hidden" name="_modal" value="renewContractModal">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="rc-start" class="block text-xs font-bold uppercase text-taupe-500 mb-1">New Start Date</label>
+                    <input id="rc-start" type="date" name="start_date" value="{{ old('start_date', now()->toDateString()) }}" required class="qs-input">
+                </div>
+                <div>
+                    <label for="rc-end" class="block text-xs font-bold uppercase text-taupe-500 mb-1">New End Date</label>
+                    <input id="rc-end" type="date" name="end_date" value="{{ old('end_date', now()->addMonths(6)->toDateString()) }}" required class="qs-input">
+                </div>
+                <div>
+                    <label for="rc-rent" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Monthly Rent (₱)</label>
+                    <input id="rc-rent" type="number" name="monthly_rent" step="0.01" min="0" value="{{ old('monthly_rent', $monthlyRentVal) }}" required class="qs-input font-mono">
+                </div>
+                <div>
+                    <label for="rc-due" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Due Day of Month</label>
+                    <input id="rc-due" type="number" name="due_day" min="1" max="28" value="{{ old('due_day', 5) }}" required class="qs-input font-mono">
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
+                <button type="submit" class="qs-btn-dark px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[42px]">Issue Renewed Contract</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<dialog id="moveOutSettlementModal" class="qs-dialog qs-dialog-lg" closedby="any" aria-labelledby="moveOutModalTitle" @if(old('_modal') === 'moveOutSettlementModal' && $errors->any()) data-auto-open-dialog="true" @endif>
+    <div class="p-6 sm:p-7 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-danger-50 border border-danger-200 text-danger-700 flex items-center justify-center shrink-0">
+                    <x-icon name="log-out" class="w-5 h-5" />
+                </div>
+                <div class="min-w-0">
+                    <span data-dialog-badge-target class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-danger-50 text-danger-700 border border-danger-200">Move-Out Settlement</span>
+                    <h2 id="moveOutModalTitle" data-dialog-title-target class="font-display text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1">Process Move-Out &amp; Deposit Settlement</h2>
+                    <p data-dialog-subtitle-target class="text-xs text-taupe-500 mt-0.5">Finalizes outstanding charges, reconciles deposit deductions, and releases bedspace.</p>
+                </div>
+            </div>
+            <button type="button" data-close-dialog aria-label="Close move-out settlement modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                <x-icon name="x" class="w-4 h-4" />
+            </button>
+        </div>
+
+        @if(old('_modal') === 'moveOutSettlementModal' && $errors->any())
+            <div role="alert" class="p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-800 text-xs">{{ $errors->first() }}</div>
+        @endif
+
+        <form method="POST" action="{{ old('_form_action') }}" class="space-y-4">
+            @csrf
+            <input type="hidden" name="_modal" value="moveOutSettlementModal">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="mo-date" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Move-Out Date</label>
+                    <input id="mo-date" type="date" name="move_out_date" value="{{ old('move_out_date', now()->toDateString()) }}" required class="qs-input">
+                </div>
+                <div>
+                    <label for="mo-charges" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Final Utility / Extra Charge (₱)</label>
+                    <input id="mo-charges" type="number" name="final_charges" step="0.01" min="0" value="{{ old('final_charges', 0) }}" class="qs-input font-mono">
+                </div>
+                <div>
+                    <label for="mo-deduct" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Deposit Deduction (₱)</label>
+                    <input id="mo-deduct" type="number" name="deposit_deductions" step="0.01" min="0" value="{{ old('deposit_deductions', 0) }}" class="qs-input font-mono">
+                </div>
+                <div>
+                    <label for="mo-reason" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Deduction Reason</label>
+                    <input id="mo-reason" type="text" name="deduction_reason" value="{{ old('deduction_reason') }}" placeholder="Room keys / final utility share" class="qs-input text-xs">
+                </div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs font-semibold text-charcoal-800">
+                <input type="checkbox" name="record_refund" value="1" checked class="rounded text-gold-600">
+                <span>Log remaining security deposit refund entry in ledger</span>
+            </label>
+            <div>
+                <label for="mo-notes" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Inspection &amp; Settlement Remarks</label>
+                <input id="mo-notes" type="text" name="notes" value="{{ old('notes') }}" placeholder="Room inspection and key turnover notes..." class="qs-input text-xs">
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
+                <button type="submit" class="px-5 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 text-white text-sm font-bold shadow-sm min-h-[42px]">Finalize Move-Out &amp; Release Bedspace</button>
+            </div>
+        </form>
+    </div>
+</dialog>
+
+<dialog id="addInvoiceItemModal" class="qs-dialog" closedby="any" aria-labelledby="addItemModalTitle" @if(old('_modal') === 'addInvoiceItemModal' && $errors->any()) data-auto-open-dialog="true" @endif>
+    <div class="p-6 sm:p-7 space-y-5">
+        <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gold-50 border border-gold-200 text-gold-600 flex items-center justify-center shrink-0">
+                    <x-icon name="plus-circle" class="w-5 h-5" />
+                </div>
+                <div class="min-w-0">
+                    <span data-dialog-badge-target class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">Invoice Item</span>
+                    <h2 id="addItemModalTitle" data-dialog-title-target class="font-display text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1">Add One-Time Charge or Discount</h2>
+                    <p data-dialog-subtitle-target class="text-xs text-taupe-500 mt-0.5">Immediately adds the item and recalculates remaining balance.</p>
+                </div>
+            </div>
+            <button type="button" data-close-dialog aria-label="Close invoice item modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                <x-icon name="x" class="w-4 h-4" />
+            </button>
+        </div>
+
+        @if(old('_modal') === 'addInvoiceItemModal' && $errors->any())
+            <div role="alert" class="p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-800 text-xs">{{ $errors->first() }}</div>
+        @endif
+
+        <form method="POST" action="{{ old('_form_action') }}" class="space-y-4">
+            @csrf
+            <input type="hidden" name="_modal" value="addInvoiceItemModal">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="aii-cat" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Category</label>
+                    <select id="aii-cat" name="category" class="qs-input">
+                        <option value="electricity">Electricity Sub-Meter</option>
+                        <option value="water">Water Share</option>
+                        <option value="wifi">Internet / Wi-Fi</option>
+                        <option value="maintenance">Maintenance / Repair</option>
+                        <option value="other">Other Charge</option>
+                        <option value="discount">Discount (Reduces Total)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="aii-amt" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Amount (₱)</label>
+                    <input id="aii-amt" type="number" name="unit_price" step="0.01" min="0.01" value="{{ old('unit_price') }}" placeholder="0.00" required class="qs-input font-mono">
+                </div>
+            </div>
+            <div>
+                <label for="aii-desc" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Description</label>
+                <input id="aii-desc" type="text" name="description" value="{{ old('description') }}" required placeholder="e.g. Electric sub-meter reading (42 kWh)" class="qs-input">
+            </div>
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
+                <button type="submit" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[42px]">Add to Invoice &amp; Recalculate</button>
+            </div>
+        </form>
+    </div>
+</dialog>
 @endsection

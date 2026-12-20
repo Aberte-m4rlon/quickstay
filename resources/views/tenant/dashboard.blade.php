@@ -87,10 +87,26 @@
                         <x-icon name="file-text" class="w-3.5 h-3.5 text-gold-400" />
                         <span>View Contract</span>
                     </a>
-                    <a href="{{ route('tenant.payments') }}" class="qs-btn-gold px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
-                        <x-icon name="wallet" class="w-3.5 h-3.5" />
-                        <span>Pay Rent</span>
-                    </a>
+                    @if($nextInvoice && $nextInvoice->remainingBalance() > 0)
+                        @php $nextRem = $nextInvoice->remainingBalance(); @endphp
+                        <button type="button"
+                            data-open-dialog="tenantPayInvoiceModal"
+                            data-form-action="{{ route('tenant.invoices.pay', $nextInvoice->id) }}"
+                            data-dialog-badge="{{ $nextInvoice->invoice_number }}"
+                            data-dialog-title="Pay {{ $nextInvoice->billing_period }}"
+                            data-dialog-subtitle="Remaining Balance: ₱{{ number_format($nextRem, 2) }}"
+                            data-dialog-values="{{ json_encode(["amount" => number_format($nextRem, 2, ".", "")]) }}"
+                            data-dialog-max="{{ json_encode(["amount" => number_format($nextRem, 2, ".", "")]) }}"
+                            class="qs-shine qs-btn-gold px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5 shadow-sm">
+                            <x-icon name="wallet" class="w-3.5 h-3.5" />
+                            <span>Pay Rent (₱{{ number_format($nextRem, 0) }})</span>
+                        </button>
+                    @else
+                        <a href="{{ route('tenant.payments') }}" class="qs-btn-gold px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
+                            <x-icon name="wallet" class="w-3.5 h-3.5" />
+                            <span>Pay Rent</span>
+                        </a>
+                    @endif
                     @if($activeContract->property_id)
                         <a href="{{ route('renter.messages.chat', $activeContract->property_id) }}" class="qs-btn-cream px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
                             <x-icon name="message-circle" class="w-3.5 h-3.5 text-gold-600" />
@@ -159,4 +175,6 @@
         </section>
     </div>
 </div>
+
+<x-tenant-pay-modal />
 @endsection

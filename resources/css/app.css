@@ -699,7 +699,10 @@ dialog.qs-dialog {
     border-radius: 1.5rem;
     padding: 0;
     max-width: min(34rem, calc(100dvw - 2rem));
+    max-height: min(88dvh, 46rem);
     width: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: #FFFFFF;
     color: var(--qs-ink);
     box-shadow: 0 24px 60px -12px rgba(36, 35, 33, 0.26);
@@ -717,6 +720,7 @@ dialog.qs-dialog.qs-dialog-lg {
 @media (max-width: 639.98px) {
     dialog.qs-dialog {
         max-width: 100dvw;
+        max-height: 90dvh;
         margin-top: auto;
         margin-bottom: 0;
         border-radius: 1.5rem 1.5rem 0 0;

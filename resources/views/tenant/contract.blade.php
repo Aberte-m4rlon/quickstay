@@ -70,30 +70,70 @@
                     @endif
 
                     @if($activeContract->status === 'active')
-                        <form method="POST" action="{{ route('tenant.contract.renewal', $activeContract->id) }}">
-                            @csrf
-                            <button type="submit" class="qs-btn-gold px-4 py-2 rounded-full text-xs">Request Renewal</button>
-                        </form>
+                        <button type="button"
+                            data-open-dialog="confirmActionModal"
+                            data-form-action="{{ route('tenant.contract.renewal', $activeContract->id) }}"
+                            data-dialog-method="POST"
+                            data-dialog-badge="{{ $activeContract->contract_number }}"
+                            data-dialog-title="Request lease contract renewal?"
+                            data-dialog-subtitle="Your landlord will be notified to issue an updated boarding contract term."
+                            data-dialog-confirm-label="Yes, Request Renewal"
+                            data-dialog-confirm-variant="gold"
+                            class="qs-btn-gold px-4 py-2 rounded-full text-xs">
+                            Request Renewal
+                        </button>
+                    @endif
+
+                    @if(!$activeContract->move_out_notice_at)
+                        <button type="button"
+                            data-open-dialog="tenantMoveOutModal"
+                            class="qs-btn-cream px-4 py-2 rounded-full text-xs inline-flex items-center gap-1.5">
+                            <x-icon name="log-out" class="w-3.5 h-3.5 text-danger-600" />
+                            <span>Submit Move-Out Notice</span>
+                        </button>
                     @endif
                 </div>
             </div>
 
-            {{-- Move-Out Notice Form --}}
-            @if(!$activeContract->move_out_notice_at)
-                <form method="POST" action="{{ route('tenant.contract.move_out_notice', $activeContract->id) }}" class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-3">
-                    @csrf
-                    <div class="font-bold text-sm text-charcoal-900">Planning to Move Out?</div>
-                    <div class="flex flex-col sm:flex-row gap-2.5">
-                        <input type="text" name="move_out_reason" required maxlength="500" placeholder="Enter target move-out date & reason..." class="qs-input flex-1">
-                        <button type="submit" class="qs-btn-cream px-5 py-2.5 rounded-full text-xs font-bold shrink-0">Submit Move-Out Notice</button>
-                    </div>
-                </form>
-            @else
+            @if($activeContract->move_out_notice_at)
                 <div class="p-4 rounded-2xl bg-gold-50 border border-gold-200 text-xs text-charcoal-800">
                     <strong>Move-Out Notice Submitted ({{ $activeContract->move_out_notice_at->format('M j, Y') }}):</strong> {{ $activeContract->move_out_reason }}
                 </div>
             @endif
         </section>
+
+        @if(!$activeContract->move_out_notice_at)
+            <dialog id="tenantMoveOutModal" class="qs-dialog" closedby="any" aria-labelledby="tenantMoveOutModalTitle">
+                <div class="p-6 sm:p-7 space-y-5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <div class="w-10 h-10 rounded-xl bg-danger-50 border border-danger-200 text-danger-600 flex items-center justify-center shrink-0">
+                                <x-icon name="log-out" class="w-5 h-5" />
+                            </div>
+                            <div>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">{{ $activeContract->contract_number }}</span>
+                                <h2 id="tenantMoveOutModalTitle" class="font-display text-lg font-extrabold text-charcoal-900 mt-1">Planning to Move Out?</h2>
+                                <p class="text-xs text-taupe-500 mt-0.5">Notify your boarding house owner of your target departure date so deposit settlement can be scheduled.</p>
+                            </div>
+                        </div>
+                        <button type="button" data-close-dialog aria-label="Close move-out modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                            <x-icon name="x" class="w-4 h-4" />
+                        </button>
+                    </div>
+                    <form method="POST" action="{{ route('tenant.contract.move_out_notice', $activeContract->id) }}" class="space-y-4">
+                        @csrf
+                        <div>
+                            <label for="move-out-reason" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Target Move-Out Date &amp; Reason</label>
+                            <textarea id="move-out-reason" name="move_out_reason" rows="3" required maxlength="500" placeholder="e.g. Moving out on June 30, 2026 after semester finals..." class="qs-input"></textarea>
+                        </div>
+                        <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                            <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
+                            <button type="submit" class="px-5 py-2.5 rounded-xl bg-danger-600 hover:bg-danger-700 text-white text-sm font-bold shadow-sm min-h-[42px]">Send Move-Out Notice</button>
+                        </div>
+                    </form>
+                </div>
+            </dialog>
+        @endif
     @else
         <div class="qs-card p-10 text-center space-y-3">
             <x-icon name="file-text" class="w-8 h-8 text-taupe-400 mx-auto" />

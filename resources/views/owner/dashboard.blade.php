@@ -353,36 +353,18 @@
 
                             <p class="text-sm text-charcoal-800 bg-ivory-100 rounded-xl p-3 border border-beige-200">{{ $inq->message }}</p>
 
-                            <form action="{{ route('owner.inquiries.status', $inq->id) }}" method="POST" class="space-y-2.5 pt-2 border-t border-beige-100">
-                                @csrf
-                                <div class="grid grid-cols-2 gap-2">
-                                    <div>
-                                        <label for="inq-status-{{ $inq->id }}" class="block text-[11px] font-semibold text-taupe-500 mb-1">Inquiry Status</label>
-                                        <select id="inq-status-{{ $inq->id }}" name="status" class="w-full text-xs rounded-xl border-beige-200 py-1.5 px-2.5 bg-white text-charcoal-900">
-                                            <option value="new" @selected($inq->status === 'new')>New</option>
-                                            <option value="read" @selected($inq->status === 'read')>Viewed</option>
-                                            <option value="responded" @selected($inq->status === 'responded')>Responded</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label for="inq-decision-{{ $inq->id }}" class="block text-[11px] font-semibold text-taupe-500 mb-1">Host Decision</label>
-                                        <select id="inq-decision-{{ $inq->id }}" name="decision" class="w-full text-xs rounded-xl border-beige-200 py-1.5 px-2.5 bg-white text-charcoal-900">
-                                            <option value="pending" @selected(($inq->decision ?? 'pending') === 'pending')>Pending</option>
-                                            <option value="approved" @selected(($inq->decision ?? 'pending') === 'approved')>Approve Visit</option>
-                                            <option value="declined" @selected(($inq->decision ?? 'pending') === 'declined')>Decline / Full</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="flex items-center gap-2">
-                                    <label for="inq-notes-{{ $inq->id }}" class="visually-hidden">Host note for renter</label>
-                                    <input id="inq-notes-{{ $inq->id }}" type="text" name="host_notes" value="{{ $inq->host_notes }}" placeholder="Add schedule confirmation or room note..."
-                                        class="min-w-0 flex-1 text-xs rounded-xl border border-beige-200 bg-white px-3 py-1.5 text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
-                                    <button type="submit" class="qs-btn-gold px-3.5 py-1.5 rounded-full text-xs shrink-0">Save</button>
-                                </div>
-                            </form>
-
-                            <div class="flex justify-end">
+                            <div class="pt-2 border-t border-beige-100 flex flex-wrap items-center justify-between gap-2.5">
+                                <button type="button"
+                                    data-open-dialog="ownerInquiryModal"
+                                    data-dialog-action="{{ route('owner.inquiries.status', $inq->id) }}"
+                                    data-dialog-badge="Inquiry #{{ $inq->id }}"
+                                    data-dialog-title="Update Inquiry · {{ $inq->user?->name ?? 'Renter' }}"
+                                    data-dialog-subtitle="{{ $inq->property?->title ?? 'Boarding House' }} · Requested viewing or bedspace update"
+                                    data-dialog-values="{{ json_encode(["status" => $inq->status, "decision" => $inq->decision ?? "pending", "host_notes" => $inq->host_notes ?? ""]) }}"
+                                    class="qs-btn-gold px-4 py-1.5 rounded-full text-xs inline-flex items-center gap-1.5">
+                                    <x-icon name="sliders-horizontal" class="w-3.5 h-3.5" />
+                                    <span>Update / Respond</span>
+                                </button>
                                 <a href="{{ route('owner.messages.index', ['user' => $inq->user_id]) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-gold-700 hover:underline">
                                     <span>Reply in Chat</span>
                                     <x-icon name="arrow-right" class="w-3.5 h-3.5" />
@@ -396,4 +378,54 @@
             @endif
         </section>
     </div>
+
+    <dialog id="ownerInquiryModal" class="qs-dialog" closedby="any" aria-labelledby="ownerInquiryModalTitle">
+        <div class="p-6 sm:p-7 space-y-5">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-start gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-gold-50 border border-gold-200 text-gold-600 flex items-center justify-center shrink-0">
+                        <x-icon name="sliders-horizontal" class="w-5 h-5" />
+                    </div>
+                    <div class="min-w-0">
+                        <span data-dialog-badge-target class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">Inquiry Update</span>
+                        <h2 id="ownerInquiryModalTitle" data-dialog-title-target class="font-display text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1">Update Renter Inquiry</h2>
+                        <p data-dialog-subtitle-target class="text-xs text-taupe-500 mt-0.5">Changes immediately sync back to the room seeker.</p>
+                    </div>
+                </div>
+                <button type="button" data-close-dialog aria-label="Close inquiry modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                    <x-icon name="x" class="w-4 h-4" />
+                </button>
+            </div>
+
+            <form method="POST" action="{{ old('_form_action') }}" class="space-y-4">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="oim-status" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Inquiry Status</label>
+                        <select id="oim-status" name="status" class="qs-input">
+                            <option value="new">New</option>
+                            <option value="read">Viewed</option>
+                            <option value="responded">Responded</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="oim-decision" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Host Decision</label>
+                        <select id="oim-decision" name="decision" class="qs-input">
+                            <option value="pending">Pending</option>
+                            <option value="approved">Approve Visit</option>
+                            <option value="declined">Decline / Full</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label for="oim-notes" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Host Note for Renter</label>
+                    <textarea id="oim-notes" name="host_notes" rows="3" placeholder="Add viewing schedule confirmation, room number, or guidance..." class="qs-input text-sm"></textarea>
+                </div>
+                <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                    <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
+                    <button type="submit" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[42px]">Save &amp; Notify Renter</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
 @endsection

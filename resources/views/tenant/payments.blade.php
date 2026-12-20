@@ -76,31 +76,21 @@
                     </div>
 
                     @if($rem > 0 && !$inv->carried_into_invoice_id && $inv->status !== 'cancelled')
-                        <form method="POST" action="{{ route('tenant.invoices.pay', $inv->id) }}" enctype="multipart/form-data" class="pt-3 border-t border-beige-100 grid grid-cols-1 sm:grid-cols-5 gap-2.5 items-end">
-                            @csrf
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-taupe-500 mb-1">Amount (₱)</label>
-                                <input type="number" name="amount" step="0.01" min="1" max="{{ $rem }}" value="{{ $rem }}" required class="qs-input text-xs font-mono">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-taupe-500 mb-1">Method</label>
-                                <select name="method" class="qs-input text-xs">
-                                    <option value="gcash">GCash</option>
-                                    <option value="maya">Maya</option>
-                                    <option value="bank_transfer">Bank Transfer</option>
-                                    <option value="cash">Cash</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-taupe-500 mb-1">Reference #</label>
-                                <input type="text" name="reference_number" required placeholder="GCash / Ref No." class="qs-input text-xs">
-                            </div>
-                            <div>
-                                <label class="block text-[10px] font-bold uppercase text-taupe-500 mb-1">Proof Image</label>
-                                <input type="file" name="proof" accept="image/*" data-image-optimize data-max-dimension="1400" data-max-kb="550" class="text-[11px] w-full text-taupe-600">
-                            </div>
-                            <button type="submit" class="qs-btn-gold py-2.5 rounded-xl text-xs font-bold">Submit Proof</button>
-                        </form>
+                        <div class="pt-3 border-t border-beige-100 flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-xs text-taupe-500">Ready to settle? Submit GCash, Maya, Bank Transfer, or Cash proof for landlord verification.</span>
+                            <button type="button"
+                                data-open-dialog="tenantPayInvoiceModal"
+                                data-form-action="{{ route('tenant.invoices.pay', $inv->id) }}"
+                                data-dialog-badge="{{ $inv->invoice_number }}"
+                                data-dialog-title="Pay {{ $inv->billing_period }}"
+                                data-dialog-subtitle="{{ $inv->property?->title }} • Remaining Balance: ₱{{ number_format($rem, 2) }}"
+                                data-dialog-values="{{ json_encode(["amount" => number_format($rem, 2, ".", "")]) }}"
+                                data-dialog-max="{{ json_encode(["amount" => number_format($rem, 2, ".", "")]) }}"
+                                class="qs-shine qs-btn-gold px-5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
+                                <x-icon name="wallet" class="w-3.5 h-3.5" />
+                                <span>Pay Rent / Submit Proof</span>
+                            </button>
+                        </div>
                     @endif
                 </article>
             @empty
@@ -136,4 +126,6 @@
         </div>
     </section>
 </div>
+
+<x-tenant-pay-modal />
 @endsection

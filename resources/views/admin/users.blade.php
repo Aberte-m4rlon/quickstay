@@ -118,10 +118,18 @@
                                             <button type="submit" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-success-200 bg-success-50 text-success-700">Restore</button>
                                         </form>
                                     @elseif($user->role !== 'super_admin')
-                                        <form action="{{ route('admin.users.suspend', $user->id) }}" method="POST" class="inline">
-                                            @csrf
-                                            <button type="submit" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-danger-200 bg-danger-50 text-danger-700">Suspend</button>
-                                        </form>
+                                        <button type="button"
+                                            data-open-dialog="confirmActionModal"
+                                            data-dialog-action="{{ route('admin.users.suspend', $user->id) }}"
+                                            data-dialog-method="POST"
+                                            data-dialog-badge="Suspend Account"
+                                            data-dialog-title="Suspend {{ $user->name }}?"
+                                            data-dialog-subtitle="Account {{ $user->email }} will immediately lose sign-in access until restored by an administrator."
+                                            data-dialog-confirm-label="Suspend Account"
+                                            data-dialog-confirm-variant="danger"
+                                            class="px-3 py-1.5 rounded-full text-xs font-semibold border border-danger-200 bg-danger-50 hover:bg-danger-100 text-danger-700">
+                                            Suspend
+                                        </button>
                                     @endif
                                 @endif
                             </td>
