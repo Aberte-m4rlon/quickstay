@@ -133,14 +133,19 @@
                     <tbody>
                         @forelse($properties as $property)
                             @php
-                                $feedbacks = $property->feedbacks ?? collect();
-                                $avgRating = round((float) ($feedbacks->avg('rating') ?? 0), 1);
-                                $totalFb = $feedbacks->count();
+                                $attrs = $property->getAttributes();
+                                $feedbacks = $property->relationLoaded('feedbacks') ? $property->feedbacks : collect();
+                                $avgRating = array_key_exists('feedbacks_avg_rating', $attrs)
+                                    ? round((float) ($attrs['feedbacks_avg_rating'] ?? 0), 1)
+                                    : round((float) ($feedbacks->avg('rating') ?? 0), 1);
+                                $totalFb = array_key_exists('feedbacks_count', $attrs)
+                                    ? (int) ($attrs['feedbacks_count'] ?? 0)
+                                    : $feedbacks->count();
                             @endphp
                             <tr>
                                 <th scope="row" class="font-normal text-left">
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ $property->display_image }}" alt="{{ $property->title }}" class="w-12 h-9 rounded-lg object-cover border border-beige-200 shrink-0">
+                                        <img src="{{ $property->display_image }}" alt="{{ $property->title }}" loading="lazy" decoding="async" class="w-12 h-9 rounded-lg object-cover border border-beige-200 shrink-0">
                                         <div class="min-w-0 max-w-[14rem]">
                                             <div class="font-bold text-charcoal-900 leading-snug truncate">{{ $property->title }}</div>
                                             <div class="text-xs text-taupe-500 truncate">{{ $property->address }}</div>

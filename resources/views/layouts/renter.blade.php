@@ -2,10 +2,8 @@
 
 @php
     $navUser = auth()->user();
-    $renterUnreadCount = \App\Models\Message::where('receiver_id', $navUser->id)
-        ->where('is_read', false)
-        ->count();
-    $savedTotalCount = count($navUser->favoriteIds());
+    $renterUnreadCount = $navUser ? $navUser->unreadMessagesCount() : 0;
+    $savedTotalCount = $navUser ? count($navUser->favoriteIds()) : 0;
     $linkCls = fn(bool $active) => $active
         ? 'flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl bg-gold-500 text-charcoal-900 font-bold text-sm shadow-sm transition'
         : 'flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl text-charcoal-800 hover:bg-white hover:shadow-sm font-medium text-sm transition';

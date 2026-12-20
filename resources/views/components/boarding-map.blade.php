@@ -35,7 +35,9 @@
             'lng' => $lng,
             'image' => $p->display_image,
             'url' => $detailUrl,
-            'rating' => $p->relationLoaded('feedbacks') ? round((float) ($p->feedbacks->avg('rating') ?? 0), 1) : 0,
+            'rating' => array_key_exists('feedbacks_avg_rating', $p->getAttributes())
+                ? round((float) ($p->getAttribute('feedbacks_avg_rating') ?? 0), 1)
+                : ($p->relationLoaded('feedbacks') ? round((float) ($p->feedbacks->avg('rating') ?? 0), 1) : 0),
             'is_guest' => $isGuest,
         ];
     })->values();

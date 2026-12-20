@@ -112,6 +112,9 @@ trait HasQuickStayRbac
         };
     }
 
+    protected ?int $cachedUnreadNotificationsCount = null;
+    protected ?int $cachedUnreadMessagesCount = null;
+
     public function appNotifications()
     {
         return $this->hasMany(AppNotification::class, 'user_id')->latest();
@@ -119,10 +122,29 @@ trait HasQuickStayRbac
 
     public function unreadNotificationsCount(): int
     {
+        if ($this->cachedUnreadNotificationsCount !== null) {
+            return $this->cachedUnreadNotificationsCount;
+        }
+
         try {
-            return $this->appNotifications()->where('is_read', false)->count();
+            return $this->cachedUnreadNotificationsCount = $this->appNotifications()->where('is_read', false)->count();
         } catch (\Throwable) {
-            return 0;
+            return $this->cachedUnreadNotificationsCount = 0;
+        }
+    }
+
+    public function unreadMessagesCount(): int
+    {
+        if ($this->cachedUnreadMessagesCount !== null) {
+            return $this->cachedUnreadMessagesCount;
+        }
+
+        try {
+            return $this->cachedUnreadMessagesCount = \App\Models\Message::where('receiver_id', $this->id)
+                ->where('is_read', false)
+                ->count();
+        } catch (\Throwable) {
+            return $this->cachedUnreadMessagesCount = 0;
         }
     }
 

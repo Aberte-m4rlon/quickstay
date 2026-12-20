@@ -7,8 +7,13 @@
     $detailUrl = $detailRoute ?? (auth()->check() && auth()->user()->isTenant()
         ? route('renter.properties.show', $property->id)
         : route('stays.show', $property->id));
-    $avg = round((float) ($property->feedbacks->avg('rating') ?? 0), 1);
-    $reviewCount = $property->feedbacks->count();
+    $attrs = $property->getAttributes();
+    $avg = array_key_exists('feedbacks_avg_rating', $attrs)
+        ? round((float) ($attrs['feedbacks_avg_rating'] ?? 0), 1)
+        : ($property->relationLoaded('feedbacks') ? round((float) ($property->feedbacks->avg('rating') ?? 0), 1) : 0.0);
+    $reviewCount = array_key_exists('feedbacks_count', $attrs)
+        ? (int) ($attrs['feedbacks_count'] ?? 0)
+        : ($property->relationLoaded('feedbacks') ? $property->feedbacks->count() : 0);
     $allAmenities = is_array($property->amenities) ? $property->amenities : [];
     $amenityLimit = $isGuest ? 2 : 3;
     $amenities = array_slice($allAmenities, 0, $amenityLimit);
@@ -25,6 +30,7 @@
             alt="{{ $property->title }}"
             width="640"
             height="400"
+            loading="lazy"
             decoding="async"
             draggable="false"
             class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

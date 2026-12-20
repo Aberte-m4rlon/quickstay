@@ -1,4 +1,9 @@
 {
+  "_leaflet-src-7ah4FPQk.js": {
+    "file": "assets/leaflet-src-7ah4FPQk.js",
+    "name": "leaflet-src",
+    "isDynamicEntry": true
+  },
   "node_modules/leaflet/dist/images/layers-2x.png": {
     "file": "assets/layers-2x-Bpkbi35X.png",
     "src": "node_modules/leaflet/dist/images/layers-2x.png"
@@ -11,8 +16,12 @@
     "file": "assets/marker-icon-hN30_KVU.png",
     "src": "node_modules/leaflet/dist/images/marker-icon.png"
   },
+  "node_modules/leaflet/dist/leaflet.css": {
+    "file": "assets/leaflet-CG6DamIu.css",
+    "src": "node_modules/leaflet/dist/leaflet.css"
+  },
   "resources/css/app.css": {
-    "file": "assets/app-D8ISkTXd.css",
+    "file": "assets/app-BOn26Sip.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "names": [
@@ -20,17 +29,12 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-CYMPUbOK.js",
+    "file": "assets/app-DZsPK7Ln.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
-    "css": [
-      "assets/app-CG6DamIu.css"
-    ],
-    "assets": [
-      "assets/layers-BWBAp2CZ.png",
-      "assets/layers-2x-Bpkbi35X.png",
-      "assets/marker-icon-hN30_KVU.png"
+    "dynamicImports": [
+      "_leaflet-src-7ah4FPQk.js"
     ]
   }
 }

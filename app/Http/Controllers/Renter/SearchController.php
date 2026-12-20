@@ -13,7 +13,9 @@ class SearchController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Property::with(['owner', 'feedbacks'])
+        $query = Property::with(['owner:id,name,is_verified'])
+            ->withCount('feedbacks')
+            ->withAvg('feedbacks', 'rating')
             ->where('is_verified', true);
 
         if ($search = trim((string) $request->input('search', ''))) {
@@ -77,28 +79,49 @@ class SearchController extends Controller
 
         $properties = $query->get();
 
-        $featuredProperties = Property::with(['owner', 'feedbacks'])
-            ->where('is_verified', true)
-            ->orderByDesc('is_featured')
-            ->latest()
-            ->take(5)
-            ->get();
+        $hasActiveFilter = (bool) (
+            trim((string) $request->input('search', '')) ||
+            ($request->filled('province') && $request->input('province') !== 'all') ||
+            $request->filled('status') ||
+            ($request->filled('type') && $request->input('type') !== 'all') ||
+            $request->boolean('wifi') ||
+            $request->boolean('ac') ||
+            $request->boolean('furnished') ||
+            $request->filled('max_price') ||
+            $request->boolean('saved')
+        );
 
-        $propertyTypes = Property::where('is_verified', true)
-            ->distinct()
-            ->pluck('property_type')
-            ->filter()
-            ->values();
+        if (!$hasActiveFilter) {
+            $featuredProperties = $properties
+                ->sortByDesc(fn ($p) => ($p->is_featured ? 1 : 0) * 10000000000 + ($p->created_at?->timestamp ?? 0))
+                ->take(5)
+                ->values();
 
-        $myInquiries = Inquiry::with('property.owner')
+            $propertyTypes = $properties->pluck('property_type')->filter()->unique()->values();
+        } else {
+            $featuredProperties = Property::with(['owner:id,name,is_verified'])
+                ->withCount('feedbacks')
+                ->withAvg('feedbacks', 'rating')
+                ->where('is_verified', true)
+                ->orderByDesc('is_featured')
+                ->latest()
+                ->take(5)
+                ->get();
+
+            $propertyTypes = Property::where('is_verified', true)
+                ->distinct()
+                ->pluck('property_type')
+                ->filter()
+                ->values();
+        }
+
+        $myInquiries = Inquiry::with(['property:id,owner_id,title', 'property.owner:id,name,is_verified'])
             ->where('user_id', auth()->id())
             ->latest()
             ->take(10)
             ->get();
 
-        $unreadMessagesCount = Message::where('receiver_id', auth()->id())
-            ->where('is_read', false)
-            ->count();
+        $unreadMessagesCount = auth()->user()->unreadMessagesCount();
 
         $respondedInquiriesCount = Inquiry::where('user_id', auth()->id())
             ->where(function ($q) {

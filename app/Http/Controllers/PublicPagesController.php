@@ -29,12 +29,9 @@ class PublicPagesController extends Controller
         $sort = $request->string('sort', 'recommended')->toString();
 
         $query = Property::published()
-            ->with([
-                'owner:id,name,is_verified,phone,contact_number',
-                'images',
-                'feedbacks',
-                'rooms.bedspaces',
-            ]);
+            ->with(['owner:id,name,is_verified'])
+            ->withCount('feedbacks')
+            ->withAvg('feedbacks', 'rating');
 
         if ($province !== '' && $province !== 'All Mindoro') {
             $query->where('province', $province);
@@ -130,12 +127,27 @@ class PublicPagesController extends Controller
 
     public function about()
     {
-        $stats = [
-            'verifiedHouses' => Property::published()->count(),
-            'verifiedOwners' => User::where('role', 'owner')->where('is_verified', true)->count(),
-            'municipalitiesCovered' => Property::published()->distinct('city')->count('city'),
-            'totalBedspaces' => \App\Models\Bedspace::count(),
-        ];
+        $compute = static function (): array {
+            $t = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'sqlite' ? '1' : 'true';
+            $row = \Illuminate\Support\Facades\DB::selectOne("
+                SELECT
+                    (SELECT COUNT(*) FROM properties WHERE is_verified = {$t} AND (publication_status = 'published' OR publication_status IS NULL)) AS verified_houses,
+                    (SELECT COUNT(*) FROM users WHERE role = 'owner' AND is_verified = {$t}) AS verified_owners,
+                    (SELECT COUNT(DISTINCT city) FROM properties WHERE is_verified = {$t} AND (publication_status = 'published' OR publication_status IS NULL) AND city IS NOT NULL) AS municipalities_covered,
+                    (SELECT COUNT(*) FROM bedspaces) AS total_bedspaces
+            ");
+
+            return [
+                'verifiedHouses' => (int) ($row->verified_houses ?? 0),
+                'verifiedOwners' => (int) ($row->verified_owners ?? 0),
+                'municipalitiesCovered' => (int) ($row->municipalities_covered ?? 0),
+                'totalBedspaces' => (int) ($row->total_bedspaces ?? 0),
+            ];
+        };
+
+        $stats = app()->runningUnitTests()
+            ? $compute()
+            : \Illuminate\Support\Facades\Cache::remember('qs_about_stats_v1', 45, $compute);
 
         return view('public.about', compact('stats'));
     }

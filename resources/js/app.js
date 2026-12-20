@@ -1,10 +1,7 @@
 import './bootstrap';
 import Alpine from 'alpinejs';
-import L from 'leaflet';
-import 'leaflet/dist/leaflet.css';
 
 window.Alpine = Alpine;
-window.L = L;
 Alpine.start();
 
 // Feature-detect discrete `display` transition for top-layer <dialog> exit fallback
@@ -1375,7 +1372,23 @@ document.addEventListener('DOMContentLoaded', () => {
     initLiveChat(csrfToken, showToast);
 });
 
-function createMapTileLayer() {
+let leafletLoaderPromise = null;
+function loadLeafletLibrary() {
+    if (window.L) return Promise.resolve(window.L);
+    if (!leafletLoaderPromise) {
+        leafletLoaderPromise = Promise.all([
+            import('leaflet'),
+            import('leaflet/dist/leaflet.css'),
+        ]).then(([mod]) => {
+            const lib = mod.default || mod;
+            window.L = lib;
+            return lib;
+        });
+    }
+    return leafletLoaderPromise;
+}
+
+function createMapTileLayer(L) {
     const tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19,
@@ -1456,14 +1469,52 @@ function statusDotColor(status) {
 }
 
 function initMindoroMaps(prefersMotion) {
-    const mapHosts = document.querySelectorAll('[data-mindoro-map]');
-    if (!mapHosts.length || typeof L === 'undefined') return;
+    const mapHosts = Array.from(document.querySelectorAll('[data-mindoro-map]'));
+    if (!mapHosts.length) return;
+
+    const activateCanvas = (canvas) => {
+        if (canvas.dataset.mapBooting) return;
+        canvas.dataset.mapBooting = 'true';
+        loadLeafletLibrary()
+            .then((L) => mountSingleMindoroMap(canvas, L, prefersMotion))
+            .catch(() => {
+                delete canvas.dataset.mapBooting;
+            });
+    };
+
+    if (!('IntersectionObserver' in window)) {
+        mapHosts.forEach(activateCanvas);
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    observer.unobserve(entry.target);
+                    activateCanvas(entry.target);
+                }
+            });
+        },
+        { rootMargin: '450px 0px' }
+    );
 
     mapHosts.forEach((canvas) => {
         const mode = canvas.getAttribute('data-mindoro-map') || 'explore';
-        const wrap = canvas.closest('[data-mindoro-map-wrap]') || canvas.parentElement;
+        const rect = canvas.getBoundingClientRect();
+        if (mode === 'picker' || rect.top < window.innerHeight + 450) {
+            activateCanvas(canvas);
+        } else {
+            observer.observe(canvas);
+        }
+    });
+}
 
-        if (mode === 'explore') {
+function mountSingleMindoroMap(canvas, L, prefersMotion) {
+    const mode = canvas.getAttribute('data-mindoro-map') || 'explore';
+    const wrap = canvas.closest('[data-mindoro-map-wrap]') || canvas.parentElement;
+
+    if (mode === 'explore') {
             const payloadId = canvas.getAttribute('data-map-source');
             const payloadEl = payloadId ? document.getElementById(payloadId) : null;
             let items = [];
@@ -1481,7 +1532,7 @@ function initMindoroMaps(prefersMotion) {
                 maxZoom: 18,
                 scrollWheelZoom: false,
             });
-            createMapTileLayer().addTo(map);
+            createMapTileLayer(L).addTo(map);
 
             const markers = [];
             const boundsList = [];
@@ -1676,7 +1727,7 @@ function initMindoroMaps(prefersMotion) {
                 maxZoom: 18,
                 scrollWheelZoom: false,
             });
-            createMapTileLayer().addTo(map);
+            createMapTileLayer(L).addTo(map);
 
             if (isGuest) {
                 L.circle([lat, lng], {
@@ -1757,7 +1808,7 @@ function initMindoroMaps(prefersMotion) {
                 minZoom: 8,
                 maxZoom: 18,
             });
-            createMapTileLayer().addTo(map);
+            createMapTileLayer(L).addTo(map);
 
             const pinEl = document.createElement('div');
             pinEl.className = 'qs-map-pin is-active';
@@ -1823,11 +1874,10 @@ function initMindoroMaps(prefersMotion) {
                 );
             });
 
-            if ('ResizeObserver' in window) {
-                new ResizeObserver(() => map.invalidateSize()).observe(canvas);
-            }
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(() => map.invalidateSize()).observe(canvas);
         }
-    });
+    }
 }
 
 function initLiveChat(csrfToken, showToast) {

@@ -25,22 +25,43 @@ class AdminController extends Controller
 {
     public function dashboard(Request $request)
     {
-        $verified = Property::where('is_verified', true)->count();
-        $pending = Property::where('is_verified', false)->count();
-        $owners = User::where('role', 'owner')->count();
-        $renters = User::whereIn('role', ['renter', 'tenant'])->count();
-        $pendingOwners = User::where('role', 'owner')->where('is_verified', false)->count();
-        $averageRating = round((float) (PropertyFeedback::avg('rating') ?? 0), 1);
-        $totalFeedbacks = PropertyFeedback::count();
-        $totalInquiries = Inquiry::count();
-        $activeContracts = RentalContract::where('status', 'active')->count();
-        $openTickets = SupportTicket::whereIn('status', ['open', 'investigating'])->count();
-        $collectedPayments = Payment::where('status', 'verified')->sum('amount');
+        $isSqlite = DB::connection()->getDriverName() === 'sqlite';
+        $t = $isSqlite ? '1' : 'true';
+        $f = $isSqlite ? '0' : 'false';
 
-        $query = Property::with(['owner', 'feedbacks', 'rooms', 'bedspaces']);
+        $kpi = DB::selectOne("
+            SELECT
+                (SELECT COUNT(*) FROM properties WHERE is_verified = {$t}) AS verified_count,
+                (SELECT COUNT(*) FROM properties WHERE is_verified = {$f}) AS pending_count,
+                (SELECT COUNT(*) FROM users WHERE role = 'owner') AS owners_count,
+                (SELECT COUNT(*) FROM users WHERE role IN ('renter', 'tenant')) AS renters_count,
+                (SELECT COUNT(*) FROM users WHERE role = 'owner' AND is_verified = {$f}) AS pending_owners,
+                (SELECT AVG(rating) FROM property_feedback) AS avg_rating,
+                (SELECT COUNT(*) FROM property_feedback) AS total_feedbacks,
+                (SELECT COUNT(*) FROM inquiries) AS total_inquiries,
+                (SELECT COUNT(*) FROM rental_contracts WHERE status = 'active') AS active_contracts,
+                (SELECT COUNT(*) FROM support_tickets WHERE status IN ('open', 'investigating')) AS open_tickets,
+                (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = 'verified') AS collected_payments
+        ");
+
+        $verified = (int) ($kpi->verified_count ?? 0);
+        $pending = (int) ($kpi->pending_count ?? 0);
+        $owners = (int) ($kpi->owners_count ?? 0);
+        $renters = (int) ($kpi->renters_count ?? 0);
+        $pendingOwners = (int) ($kpi->pending_owners ?? 0);
+        $averageRating = round((float) ($kpi->avg_rating ?? 0), 1);
+        $totalFeedbacks = (int) ($kpi->total_feedbacks ?? 0);
+        $totalInquiries = (int) ($kpi->total_inquiries ?? 0);
+        $activeContracts = (int) ($kpi->active_contracts ?? 0);
+        $openTickets = (int) ($kpi->open_tickets ?? 0);
+        $collectedPayments = (float) ($kpi->collected_payments ?? 0);
+
+        $query = Property::with(['owner:id,name,is_verified'])
+            ->withCount('feedbacks')
+            ->withAvg('feedbacks', 'rating');
 
         if ($search = trim((string) $request->input('search', ''))) {
-            $op = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $op = $isSqlite ? 'like' : 'ilike';
             $query->where(function ($q) use ($search, $op) {
                 $q->where('title', $op, "%{$search}%")
                   ->orWhere('address', $op, "%{$search}%")

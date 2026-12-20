@@ -1,5 +1,5 @@
-<link rel="expect" href="#qs-site-header" blocking="render">
-<script blocking="render">
+<link rel="expect" href="#qs-site-header">
+<script>
 window.addEventListener('pagereveal', async (event) => {
     if (!event.viewTransition) return;
     if (window.navigation?.activation?.navigationType === 'traverse') {

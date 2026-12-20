@@ -695,8 +695,10 @@
                         <label for="apply-bed-select" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Bedspace Slot (Optional)</label>
                         <select id="apply-bed-select" name="bedspace_id" class="qs-input text-xs">
                             <option value="">Any Open Bedspace</option>
-                            @foreach($property->bedspaces->where('status', 'available')->whereNull('active_tenant_id') as $bed)
-                                <option value="{{ $bed->id }}">{{ $bed->room?->room_number }} &bull; {{ $bed->bed_code }} (₱{{ number_format((float) $bed->monthly_rate, 0) }})</option>
+                            @foreach($property->rooms as $applyRoom)
+                                @foreach($applyRoom->bedspaces->where('status', 'available')->whereNull('active_tenant_id') as $bed)
+                                    <option value="{{ $bed->id }}">{{ $applyRoom->room_number }} &bull; {{ $bed->bed_code }} (₱{{ number_format((float) $bed->monthly_rate, 0) }})</option>
+                                @endforeach
                             @endforeach
                         </select>
                     </div>

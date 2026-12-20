@@ -99,16 +99,37 @@ trait HasBoardingHouseWorkflows
             });
     }
 
+    protected ?int $cachedAvailableBedspacesCount = null;
+
     public function availableBedspacesCount(): int
     {
-        if ($this->relationLoaded('bedspaces')) {
-            return $this->bedspaces->where('status', 'available')->whereNull('active_tenant_id')->count();
+        if ($this->cachedAvailableBedspacesCount !== null) {
+            return $this->cachedAvailableBedspacesCount;
         }
+
+        if ($this->relationLoaded('bedspaces')) {
+            return $this->cachedAvailableBedspacesCount = $this->bedspaces
+                ->where('status', 'available')
+                ->whereNull('active_tenant_id')
+                ->count();
+        }
+
+        if ($this->relationLoaded('rooms') && $this->rooms->every(fn ($room) => $room->relationLoaded('bedspaces'))) {
+            $roomBeds = $this->rooms->flatMap->bedspaces;
+            if ($roomBeds->isNotEmpty()) {
+                return $this->cachedAvailableBedspacesCount = $roomBeds
+                    ->where('status', 'available')
+                    ->whereNull('active_tenant_id')
+                    ->count();
+            }
+            return $this->cachedAvailableBedspacesCount = (int) ($this->available_rooms ?? 0);
+        }
+
         $count = $this->bedspaces()->where('status', 'available')->whereNull('active_tenant_id')->count();
         if ($count > 0 || $this->bedspaces()->count() > 0) {
-            return $count;
+            return $this->cachedAvailableBedspacesCount = $count;
         }
-        return (int) ($this->available_rooms ?? 0);
+        return $this->cachedAvailableBedspacesCount = (int) ($this->available_rooms ?? 0);
     }
 
     public function syncAvailabilityFromBedspaces(): void

@@ -34,7 +34,7 @@ if (getenv('VERCEL')) {
     $setEnv('APP_KEY', 'base64:' . base64_encode(hash('sha256', 'quickstay-vercel-app-key', true)));
     $setEnv('LOG_CHANNEL', 'stderr');
     $setEnv('SESSION_DRIVER', 'cookie');
-    $setEnv('CACHE_STORE', 'array');
+    $setEnv('CACHE_STORE', 'file');
     $setEnv('QUEUE_CONNECTION', 'sync');
     $setEnv('VIEW_COMPILED_PATH', $storagePath . '/framework/views');
     $setEnv('APP_SERVICES_CACHE', '/tmp/quickstay/bootstrap/cache/services.php');
@@ -42,6 +42,14 @@ if (getenv('VERCEL')) {
     $setEnv('APP_CONFIG_CACHE', '/tmp/quickstay/bootstrap/cache/config.php');
     $setEnv('APP_ROUTES_CACHE', '/tmp/quickstay/bootstrap/cache/routes-v7.php');
     $setEnv('APP_EVENTS_CACHE', '/tmp/quickstay/bootstrap/cache/events.php');
+
+    foreach (['packages.php', 'services.php'] as $manifest) {
+        $src = __DIR__ . '/../bootstrap/cache/' . $manifest;
+        $dst = '/tmp/quickstay/bootstrap/cache/' . $manifest;
+        if (is_file($src) && !is_file($dst)) {
+            @copy($src, $dst);
+        }
+    }
 
     // Prefer Supabase / PostgreSQL whenever any valid Postgres connection env var is present
     $postgresUrl = null;
@@ -87,8 +95,8 @@ if (getenv('VERCEL')) {
     $app->useStoragePath('/tmp/quickstay/storage');
 
     $dbConnection = getenv('DB_CONNECTION');
-    $bootMarker = '/tmp/quickstay/.db_bootstrapped_quickstay_v5';
-    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_quickstay_v5';
+    $bootMarker = '/tmp/quickstay/.db_bootstrapped_quickstay_v7';
+    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_quickstay_v7';
 
     if ($dbConnection === 'sqlite') {
         $dbFile = getenv('DB_DATABASE') ?: '/tmp/quickstay/database.sqlite';
@@ -150,22 +158,33 @@ if (getenv('VERCEL')) {
             $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
             $kernel->bootstrap();
             $db = $app->make('db')->connection('pgsql');
-            $schema = $db->getSchemaBuilder();
-            $alreadyReady = $schema->hasTable('migrations')
-                && $schema->hasTable('roles')
-                && $schema->hasTable('bedspaces')
-                && $schema->hasTable('billing_settings')
-                && $schema->hasTable('automation_job_logs')
-                && $db->table('users')->exists()
-                && $db->table('properties')->exists()
-                && $db->table('roles')->exists()
-                && $db->table('bedspaces')->exists()
-                && $db->table('migrations')
-                    ->where('migration', '2026_12_16_000001_upgrade_property_image_columns_and_sequences')
-                    ->exists();
 
-            if (!$alreadyReady) {
+            $needsMigrate = false;
+            $needsSeed = false;
+
+            try {
+                $status = $db->selectOne("
+                    SELECT
+                        (SELECT 1 FROM migrations WHERE migration = '2026_12_20_000001_add_performance_indexes' LIMIT 1) AS has_mig,
+                        (SELECT 1 FROM users LIMIT 1) AS has_user,
+                        (SELECT 1 FROM properties LIMIT 1) AS has_prop,
+                        (SELECT 1 FROM roles LIMIT 1) AS has_role,
+                        (SELECT 1 FROM bedspaces LIMIT 1) AS has_bed,
+                        (SELECT 1 FROM billing_settings LIMIT 1) AS has_billing_tbl,
+                        (SELECT 1 FROM automation_job_logs LIMIT 1) AS has_jobs_tbl
+                ");
+                $needsMigrate = empty($status?->has_mig);
+                $needsSeed = empty($status?->has_user)
+                    || empty($status?->has_prop)
+                    || empty($status?->has_role)
+                    || empty($status?->has_bed);
+            } catch (\Throwable) {
+                $needsMigrate = true;
+            }
+
+            if ($needsMigrate) {
                 $kernel->call('migrate', ['--force' => true]);
+                $schema = $db->getSchemaBuilder();
                 $needsSeed = !$schema->hasTable('users')
                     || !$schema->hasTable('properties')
                     || !$schema->hasTable('roles')
@@ -174,9 +193,10 @@ if (getenv('VERCEL')) {
                     || !$db->table('properties')->exists()
                     || !$db->table('roles')->exists()
                     || !$db->table('bedspaces')->exists();
-                if ($needsSeed) {
-                    $kernel->call('db:seed', ['--force' => true]);
-                }
+            }
+
+            if ($needsSeed) {
+                $kernel->call('db:seed', ['--force' => true]);
             }
             @touch($bootMarker);
         } catch (\Throwable $e) {

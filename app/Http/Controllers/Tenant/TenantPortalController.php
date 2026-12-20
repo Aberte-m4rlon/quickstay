@@ -34,7 +34,12 @@ class TenantPortalController extends Controller
 
         $activeContract = RentalContract::where('tenant_user_id', $user->id)
             ->whereIn('status', ['active', 'pending_renewal'])
-            ->with(['property.owner', 'room', 'bedspace'])
+            ->with([
+                'property:id,owner_id,title,city,barangay,address,image_url',
+                'property.owner:id,name,phone,contact_number',
+                'room:id,room_number,room_type',
+                'bedspace:id,bed_code',
+            ])
             ->latest()
             ->first();
 
@@ -45,7 +50,7 @@ class TenantPortalController extends Controller
         $openInvoices = RentInvoice::where('tenant_user_id', $user->id)
             ->whereNull('carried_into_invoice_id')
             ->whereIn('status', ['unpaid', 'partially_paid', 'pending', 'overdue'])
-            ->with(['property', 'room', 'bedspace'])
+            ->with(['property:id,title', 'room:id,room_number', 'bedspace:id,bed_code'])
             ->orderBy('due_date')
             ->get();
 
@@ -53,13 +58,13 @@ class TenantPortalController extends Controller
         $nextInvoice = $openInvoices->first();
 
         $recentApplications = RentalApplication::where('tenant_id', $user->id)
-            ->with(['property', 'room', 'bedspace'])
+            ->with(['property:id,title,city', 'room:id,room_number', 'bedspace:id,bed_code'])
             ->latest()
             ->take(4)
             ->get();
 
         $recentPayments = Payment::where('tenant_user_id', $user->id)
-            ->with(['invoice', 'property'])
+            ->with(['invoice:id,invoice_number,total_amount,status', 'property:id,title'])
             ->latest()
             ->take(4)
             ->get();

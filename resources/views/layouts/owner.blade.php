@@ -2,16 +2,15 @@
 
 @php
     $ownerUser = auth()->user();
-    $ownerUnreadCount = \App\Models\Message::where('receiver_id', $ownerUser->id)
-        ->where('is_read', false)
-        ->count();
-    $pendingAppsBadge = \App\Models\RentalApplication::whereHas('property', fn ($q) => $q->where('owner_id', $ownerUser->id))
-        ->where('status', 'pending')
-        ->count();
-    $pendingPaymentsBadge = \App\Models\Payment::where('owner_id', $ownerUser->id)
-        ->where('status', 'pending')
-        ->count();
-    $ownerUnreadNotifs = $ownerUser->unreadNotificationsCount();
+    $ownerUnreadCount = $ownerUser ? $ownerUser->unreadMessagesCount() : 0;
+    $ownerUnreadNotifs = $ownerUser ? $ownerUser->unreadNotificationsCount() : 0;
+    $ownerBadgeRow = $ownerUser ? \Illuminate\Support\Facades\DB::selectOne("
+        SELECT
+            (SELECT COUNT(*) FROM rental_applications ra INNER JOIN properties p ON p.id = ra.property_id WHERE p.owner_id = ? AND ra.status = 'pending') AS pending_apps,
+            (SELECT COUNT(*) FROM payments WHERE owner_id = ? AND status = 'pending') AS pending_payments
+    ", [$ownerUser->id, $ownerUser->id]) : null;
+    $pendingAppsBadge = (int) ($ownerBadgeRow->pending_apps ?? 0);
+    $pendingPaymentsBadge = (int) ($ownerBadgeRow->pending_payments ?? 0);
 
     $linkCls = fn(bool $active) => $active
         ? 'flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-xl bg-gold-500 text-charcoal-900 font-bold text-[13px] shadow-sm transition'

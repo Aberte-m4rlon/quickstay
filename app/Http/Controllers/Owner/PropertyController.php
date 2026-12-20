@@ -47,7 +47,7 @@ class PropertyController extends Controller
             ->where('is_read', false)
             ->count();
 
-        $inquiries = Inquiry::with(['user', 'property'])
+        $inquiries = Inquiry::with(['user:id,name,email,phone,contact_number', 'property:id,title'])
             ->whereIn('property_id', $propertyIds)
             ->latest()
             ->take(20)
@@ -62,13 +62,19 @@ class PropertyController extends Controller
 
         $pendingApplications = RentalApplication::whereIn('property_id', $propertyIds)
             ->where('status', 'pending')
-            ->with(['tenant', 'property', 'room', 'bedspace'])
+            ->with(['tenant:id,name,email,phone', 'property:id,title', 'room:id,room_number', 'bedspace:id,bed_code'])
             ->latest()
             ->take(6)
             ->get();
-        $pendingApplicationsCount = RentalApplication::whereIn('property_id', $propertyIds)->where('status', 'pending')->count();
+        $pendingApplicationsCount = $pendingApplications->count() < 6
+            ? $pendingApplications->count()
+            : RentalApplication::whereIn('property_id', $propertyIds)->where('status', 'pending')->count();
         $monthlyCollected = $analyticsBundle['stats']['collected_payments'];
-        $recentPayments = Payment::where('owner_id', $user->id)->with(['tenant', 'invoice', 'property'])->latest()->take(6)->get();
+        $recentPayments = Payment::where('owner_id', $user->id)
+            ->with(['tenant:id,name,email', 'invoice:id,invoice_number,total_amount,status', 'property:id,title'])
+            ->latest()
+            ->take(6)
+            ->get();
         $overdueInvoicesCount = $analyticsBundle['stats']['overdue_count'];
 
         return view('owner.dashboard', compact(
