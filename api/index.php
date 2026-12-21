@@ -95,8 +95,8 @@ if (getenv('VERCEL')) {
     $app->useStoragePath('/tmp/quickstay/storage');
 
     $dbConnection = getenv('DB_CONNECTION');
-    $bootMarker = '/tmp/quickstay/.db_bootstrapped_quickstay_v7';
-    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_quickstay_v7';
+    $bootMarker = '/tmp/quickstay/.db_bootstrapped_quickstay_v8';
+    $sqliteBootMarker = '/tmp/quickstay/.sqlite_bootstrapped_quickstay_v8';
 
     if ($dbConnection === 'sqlite') {
         $dbFile = getenv('DB_DATABASE') ?: '/tmp/quickstay/database.sqlite';
@@ -165,7 +165,7 @@ if (getenv('VERCEL')) {
             try {
                 $status = $db->selectOne("
                     SELECT
-                        (SELECT 1 FROM migrations WHERE migration = '2026_12_20_000001_add_performance_indexes' LIMIT 1) AS has_mig,
+                        (SELECT 1 FROM migrations WHERE migration = '2026_12_20_000003_sync_live_boarding_availability' LIMIT 1) AS has_mig,
                         (SELECT 1 FROM users LIMIT 1) AS has_user,
                         (SELECT 1 FROM properties LIMIT 1) AS has_prop,
                         (SELECT 1 FROM roles LIMIT 1) AS has_role,

@@ -281,6 +281,7 @@ class OwnerAnalyticsService
                 return (object) [
                     'invoice' => $inv,
                     'tenant' => $inv->tenant,
+                    'tenant_name' => $inv->tenant?->name ?? 'Tenant',
                     'tenant_record_id' => $inv->tenant_record_id,
                     'property' => $inv->property,
                     'room' => $inv->room,

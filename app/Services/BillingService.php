@@ -378,8 +378,11 @@ class BillingService
 
         return DB::transaction(function () use ($invoice, $actor, $data) {
             $invoice = RentInvoice::where('id', $invoice->id)->lockForUpdate()->firstOrFail();
-            if ($invoice->status === 'cancelled') {
-                throw ValidationException::withMessages(['invoice' => 'Cannot add line items to a cancelled invoice.']);
+            if ($invoice->carried_into_invoice_id) {
+                throw ValidationException::withMessages(['invoice' => 'Cannot modify an invoice whose balance was carried forward into a newer statement.']);
+            }
+            if (in_array($invoice->status, ['cancelled', 'refunded'], true)) {
+                throw ValidationException::withMessages(['invoice' => 'Cannot add line items to a cancelled or refunded invoice.']);
             }
 
             $qty = max(1, (float) ($data['quantity'] ?? 1));
@@ -458,8 +461,11 @@ class BillingService
         return DB::transaction(function () use ($invoice, $tenant, $data, $amount) {
             $invoice = RentInvoice::where('id', $invoice->id)->lockForUpdate()->firstOrFail();
 
-            if ($invoice->remainingBalance() <= 0 || $invoice->status === 'paid') {
-                throw ValidationException::withMessages(['amount' => 'This invoice has already been fully settled.']);
+            if ($invoice->carried_into_invoice_id) {
+                throw ValidationException::withMessages(['amount' => 'This balance was carried forward into a newer monthly statement. Please submit payment on your latest active invoice.']);
+            }
+            if (in_array($invoice->status, ['paid', 'cancelled', 'refunded'], true) || $invoice->remainingBalance() <= 0) {
+                throw ValidationException::withMessages(['amount' => 'This invoice has already been settled or closed.']);
             }
             if ($amount > ($invoice->remainingBalance() + 0.01)) {
                 throw ValidationException::withMessages([
@@ -508,10 +514,8 @@ class BillingService
                 'created_at' => now(),
             ]);
 
-            // Preserve pending notice state cleanly when no partial balance is confirmed yet
-            if ((float) $invoice->paid_amount <= 0 && $invoice->status !== 'paid') {
-                $invoice->update(['status' => 'pending']);
-            }
+            $setting = BillingSetting::resolveForOwner($invoice->owner_id, $invoice->property_id);
+            $this->recalculateInvoice($invoice, (int) $setting->grace_period_days);
 
             NotificationService::notify(
                 $invoice->owner_id,
@@ -592,6 +596,24 @@ class BillingService
                 return $payment;
             }
 
+            if ($invoice) {
+                if ($invoice->carried_into_invoice_id) {
+                    throw ValidationException::withMessages([
+                        'status' => 'This invoice balance was carried forward into a newer statement. Reject this proof and record payment on the latest invoice.',
+                    ]);
+                }
+                if (in_array($invoice->status, ['paid', 'cancelled', 'refunded'], true) || $invoice->remainingBalance() <= 0) {
+                    throw ValidationException::withMessages([
+                        'status' => 'This invoice has already been settled or closed; approving another payment would over-credit the balance.',
+                    ]);
+                }
+                if ((float) $payment->amount > ($invoice->remainingBalance() + 0.01)) {
+                    throw ValidationException::withMessages([
+                        'status' => 'Payment amount (P' . number_format((float) $payment->amount, 2) . ') exceeds the remaining balance of P' . number_format($invoice->remainingBalance(), 2) . '. Reject this duplicate proof instead.',
+                    ]);
+                }
+            }
+
             $payment->update([
                 'status' => 'verified',
                 'allocated_amount' => $payment->amount,
@@ -660,8 +682,11 @@ class BillingService
         return DB::transaction(function () use ($invoice, $owner, $data, $amount) {
             $invoice = RentInvoice::where('id', $invoice->id)->lockForUpdate()->firstOrFail();
 
-            if ($invoice->remainingBalance() <= 0 || $invoice->status === 'paid') {
-                throw ValidationException::withMessages(['amount' => 'This invoice is already fully paid.']);
+            if ($invoice->carried_into_invoice_id) {
+                throw ValidationException::withMessages(['amount' => 'This invoice balance was carried forward into a newer statement. Please record payment on the active invoice.']);
+            }
+            if ($invoice->remainingBalance() <= 0 || in_array($invoice->status, ['paid', 'cancelled', 'refunded'], true)) {
+                throw ValidationException::withMessages(['amount' => 'This invoice has already been settled or closed.']);
             }
             if ($amount > ($invoice->remainingBalance() + 0.01)) {
                 throw ValidationException::withMessages([
@@ -871,10 +896,10 @@ class BillingService
 
         if ($remaining <= 0) {
             $status = 'paid';
-        } elseif ($hasPendingProof && $confirmedPaid <= 0) {
-            $status = 'pending';
         } elseif ($isPastDue) {
             $status = 'overdue';
+        } elseif ($hasPendingProof && $confirmedPaid <= 0) {
+            $status = 'pending';
         } elseif ($confirmedPaid > 0) {
             $status = 'partially_paid';
         } else {

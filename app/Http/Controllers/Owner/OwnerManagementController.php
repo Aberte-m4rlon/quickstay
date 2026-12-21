@@ -115,7 +115,31 @@ class OwnerManagementController extends Controller
             'floor_label' => ['nullable', 'string', 'max:60'],
         ]);
 
+        $existingBedsCount = $room->bedspaces()->count();
+        if ($data['capacity'] < $existingBedsCount) {
+            return back()->withErrors([
+                'capacity' => 'Capacity cannot be lower than existing bedspaces (' . $existingBedsCount . '). Remove unoccupied bedspaces first.',
+            ])->withInput();
+        }
+
+        $prevStatus = $room->status;
         $room->update($data);
+
+        if ($data['status'] === 'maintenance') {
+            $room->bedspaces()
+                ->where('status', 'available')
+                ->whereNull('active_tenant_id')
+                ->update(['status' => 'maintenance']);
+        } elseif ($prevStatus === 'maintenance' && $data['status'] === 'available') {
+            $room->bedspaces()
+                ->where('status', 'maintenance')
+                ->whereNull('active_tenant_id')
+                ->update(['status' => 'available']);
+            $room->recalculateStatus();
+        } else {
+            $room->recalculateStatus();
+        }
+
         $room->property->syncAvailabilityFromBedspaces();
         AuditLogService::record(auth()->user(), 'room.updated', 'Room', $room->id);
 
@@ -125,13 +149,19 @@ class OwnerManagementController extends Controller
     public function destroyRoom($roomId)
     {
         $room = Room::whereHas('property', fn ($q) => $q->where('owner_id', auth()->id()))->findOrFail($roomId);
-        if ($room->bedspaces()->where('status', 'occupied')->exists()) {
+        if ($room->bedspaces()->where(fn ($q) => $q->where('status', 'occupied')->orWhereNotNull('active_tenant_id'))->exists()) {
             return back()->withErrors(['room' => 'Cannot remove a room with active occupied tenants. Complete move-out first.']);
         }
 
         $property = $room->property;
         $room->delete();
-        $property->syncAvailabilityFromBedspaces();
+        if ($property->bedspaces()->exists()) {
+            $property->syncAvailabilityFromBedspaces();
+        } else {
+            $property->update(['available_rooms' => 0, 'status' => 'full']);
+            \Illuminate\Support\Facades\Cache::forget('qs_home_public_v2');
+            \Illuminate\Support\Facades\Cache::forget('qs_about_stats_v1');
+        }
 
         return back()->with('success', 'Room deleted.');
     }

@@ -134,32 +134,41 @@ trait HasBoardingHouseWorkflows
 
     public function syncAvailabilityFromBedspaces(): void
     {
+        $this->cachedAvailableBedspacesCount = null;
+
         $beds = $this->bedspaces()->get();
         if ($beds->isEmpty()) {
             return;
         }
 
+        $total = $beds->count();
         $availCount = $beds->where('status', 'available')->whereNull('active_tenant_id')->count();
         $reservedCount = $beds->where('status', 'reserved')->count();
-        $occupiedCount = $beds->where('status', 'occupied')->count();
+        $occupiedCount = $beds->filter(fn ($b) => $b->status === 'occupied' || $b->active_tenant_id !== null)->count();
         $maintCount = $beds->where('status', 'maintenance')->count();
 
-        if ($availCount > 0) {
+        if ($availCount === $total) {
             $nextStatus = 'available';
-        } elseif ($reservedCount > 0) {
-            $nextStatus = 'reserved';
-        } elseif ($maintCount === $beds->count()) {
+        } elseif ($availCount > 0) {
+            $nextStatus = 'partial';
+        } elseif ($maintCount === $total) {
             $nextStatus = 'maintenance';
-        } elseif ($occupiedCount > 0) {
-            $nextStatus = 'full';
+        } elseif ($reservedCount > 0 && $occupiedCount === 0) {
+            $nextStatus = 'reserved';
         } else {
-            $nextStatus = $this->status ?: 'available';
+            $nextStatus = 'full';
         }
 
         $this->update([
             'available_rooms' => $availCount,
+            'capacity' => $total,
             'status' => $nextStatus,
         ]);
+
+        $this->cachedAvailableBedspacesCount = $availCount;
+
+        \Illuminate\Support\Facades\Cache::forget('qs_home_public_v2');
+        \Illuminate\Support\Facades\Cache::forget('qs_about_stats_v1');
     }
 
     public function availabilityLabel(): string

@@ -177,9 +177,9 @@ class RentalWorkflowService
             $bedspace = null;
             if ($application->bedspace_id) {
                 $bedspace = Bedspace::where('id', $application->bedspace_id)->lockForUpdate()->first();
-                if ($bedspace && $bedspace->status === 'occupied') {
+                if ($bedspace && ($bedspace->status === 'occupied' || $bedspace->active_tenant_id !== null || $bedspace->status === 'maintenance')) {
                     throw ValidationException::withMessages([
-                        'bedspace_id' => 'Cannot approve into an already occupied bedspace.',
+                        'bedspace_id' => 'Cannot approve into an already occupied or under-maintenance bedspace.',
                     ]);
                 }
                 if ($bedspace && $bedspace->status === 'reserved') {
@@ -193,9 +193,39 @@ class RentalWorkflowService
                         ]);
                     }
                 }
+            } elseif ($application->room_id) {
+                $bedspace = Bedspace::where('room_id', $application->room_id)
+                    ->where('status', 'available')
+                    ->whereNull('active_tenant_id')
+                    ->lockForUpdate()
+                    ->orderBy('id')
+                    ->first();
+
+                if (!$bedspace) {
+                    throw ValidationException::withMessages([
+                        'bedspace_id' => 'Selected room currently has no open bedspaces available to approve this application.',
+                    ]);
+                }
+            } elseif ($application->property->rooms()->exists()) {
+                $bedspace = Bedspace::where('property_id', $application->property_id)
+                    ->where('status', 'available')
+                    ->whereNull('active_tenant_id')
+                    ->lockForUpdate()
+                    ->orderBy('id')
+                    ->first();
+
+                if (!$bedspace) {
+                    throw ValidationException::withMessages([
+                        'bedspace_id' => 'This boarding house currently has no open bedspaces available to approve.',
+                    ]);
+                }
             }
 
+            $roomIdForRes = $application->room_id ?: $bedspace?->room_id;
+
             $application->update([
+                'room_id' => $roomIdForRes,
+                'bedspace_id' => $bedspace?->id ?? $application->bedspace_id,
                 'status' => 'approved',
                 'decision_reason' => $reason ?: 'Approved for onboarding and reservation hold.',
                 'reviewed_by' => $owner->id,
@@ -212,14 +242,14 @@ class RentalWorkflowService
             }
 
             // Create reservation hold if requested and a room exists
-            if ($createReservation && $application->room_id) {
+            if ($createReservation && $roomIdForRes) {
                 $existingRes = Reservation::where('application_id', $application->id)->first();
                 if (!$existingRes) {
                     $resCode = 'RES-' . now()->format('Ym') . '-' . str_pad((string) (Reservation::max('id') + 1), 4, '0', STR_PAD_LEFT);
                     Reservation::create([
                         'reservation_code' => $resCode,
                         'property_id' => $application->property_id,
-                        'room_id' => $application->room_id,
+                        'room_id' => $roomIdForRes,
                         'bedspace_id' => $bedspace?->id,
                         'tenant_id' => $application->tenant_id,
                         'application_id' => $application->id,

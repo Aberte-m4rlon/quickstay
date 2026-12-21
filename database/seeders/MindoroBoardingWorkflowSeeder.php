@@ -339,8 +339,8 @@ class MindoroBoardingWorkflowSeeder extends Seeder
 
         // 4. Seed Live Active Rental Lifecycle (only if no contracts exist yet)
         if (RentalContract::count() === 0) {
-            $firstHouse = Property::where('owner_id', $marco->id)->where('is_verified', true)->first();
-            $secondHouse = Property::where('owner_id', $claire?->id)->where('is_verified', true)->first() ?? $firstHouse;
+            $firstHouse = Property::where('owner_id', $marco->id)->where('is_verified', true)->orderBy('id')->first();
+            $secondHouse = Property::where('owner_id', $claire?->id)->where('is_verified', true)->orderBy('id')->first() ?? $firstHouse;
 
             if ($firstHouse) {
                 $room2 = $firstHouse->rooms()->where('room_number', 'Room 102')->first() ?? $firstHouse->rooms()->first();
@@ -743,8 +743,33 @@ class MindoroBoardingWorkflowSeeder extends Seeder
             }
         }
 
-        // Sync available counts accurately from bedspaces across all properties
-        foreach (Property::all() as $prop) {
+        // Sync realistic partial / full bedspace occupancy for houses seeded as partial or full
+        $masipit = Property::where('title', 'Masipit Campus View Ladies Boarding House')->first();
+        if ($masipit && $masipit->bedspaces()->where('status', '!=', 'available')->count() === 0) {
+            $masipit->bedspaces()->orderBy('id')->take(2)->update(['status' => 'occupied', 'notes' => 'Assigned resident boarder']);
+        }
+
+        $pinamalayan = Property::where('title', 'Pinamalayan Garden Shared Boarding')->first();
+        if ($pinamalayan && $pinamalayan->bedspaces()->where('status', '!=', 'available')->count() === 0) {
+            $pinamalayanBeds = $pinamalayan->bedspaces()->orderBy('id')->get();
+            foreach ($pinamalayanBeds->take(2) as $pBed) {
+                $pBed->update(['status' => 'occupied', 'notes' => 'Assigned resident boarder']);
+            }
+            if ($third = $pinamalayanBeds->skip(2)->first()) {
+                $third->update(['status' => 'reserved', 'notes' => 'Reserved for incoming boarder']);
+            }
+        }
+
+        $naujan = Property::where('title', 'Naujan Town Commons Boarding House')->first();
+        if ($naujan && $naujan->bedspaces()->where('status', '!=', 'available')->count() === 0) {
+            $naujan->bedspaces()->update(['status' => 'occupied', 'notes' => 'Full long-term occupancy']);
+        }
+
+        // Sync available counts accurately from bedspaces across all rooms and properties
+        foreach (Property::with('rooms')->get() as $prop) {
+            foreach ($prop->rooms as $rm) {
+                $rm->recalculateStatus();
+            }
             $prop->syncAvailabilityFromBedspaces();
         }
     }

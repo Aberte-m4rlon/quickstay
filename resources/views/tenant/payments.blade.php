@@ -75,18 +75,23 @@
                         </div>
                     </div>
 
-                    @if($rem > 0 && !$inv->carried_into_invoice_id && $inv->status !== 'cancelled')
+                    @if($rem > 0 && !$inv->carried_into_invoice_id && !in_array($inv->status, ['cancelled', 'refunded'], true))
+                        @php
+                            $payInstr = ($paymentInstructionsMap ?? [])[(int) $inv->owner_id . ':' . (int) $inv->property_id] ?? '';
+                        @endphp
                         <div class="pt-3 border-t border-beige-100 flex flex-wrap items-center justify-between gap-3">
-                            <span class="text-xs text-taupe-500">Ready to settle? Submit GCash, Maya, Bank Transfer, or Cash proof for landlord verification.</span>
+                            <span class="text-xs text-taupe-500 max-w-xl">
+                                {{ $payInstr !== '' ? $payInstr : 'Ready to settle? Submit GCash, Maya, Bank Transfer, or Cash proof for landlord verification.' }}
+                            </span>
                             <button type="button"
                                 data-open-dialog="tenantPayInvoiceModal"
                                 data-form-action="{{ route('tenant.invoices.pay', $inv->id) }}"
                                 data-dialog-badge="{{ $inv->invoice_number }}"
                                 data-dialog-title="Pay {{ $inv->billing_period }}"
-                                data-dialog-subtitle="{{ $inv->property?->title }} • Remaining Balance: ₱{{ number_format($rem, 2) }}"
+                                data-dialog-subtitle="{{ $inv->property?->title }} • Remaining: ₱{{ number_format($rem, 2) }}{{ $payInstr !== '' ? ' • ' . \Illuminate\Support\Str::limit($payInstr, 90) : '' }}"
                                 data-dialog-values="{{ json_encode(["amount" => number_format($rem, 2, ".", "")]) }}"
                                 data-dialog-max="{{ json_encode(["amount" => number_format($rem, 2, ".", "")]) }}"
-                                class="qs-shine qs-btn-gold px-5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
+                                class="qs-shine qs-btn-gold px-5 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shadow-sm shrink-0">
                                 <x-icon name="wallet" class="w-3.5 h-3.5" />
                                 <span>Pay Rent / Submit Proof</span>
                             </button>

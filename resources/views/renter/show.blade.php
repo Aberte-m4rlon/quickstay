@@ -174,9 +174,12 @@
                         <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Monthly Rate</dt>
                         <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">₱{{ number_format($property->price, 0) }}</dd>
                     </div>
+                    @php
+                        $summaryCapacity = $property->bedspaces->count() ?: ($property->capacity ?? 1);
+                    @endphp
                     <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
                         <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Room Capacity</dt>
-                        <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">{{ $property->capacity ?? 1 }} {{ Str::plural('boarder', $property->capacity ?? 1) }}</dd>
+                        <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">{{ $summaryCapacity }} {{ Str::plural('boarder', $summaryCapacity) }}</dd>
                     </div>
                     <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
                         <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Open Slots</dt>
@@ -185,7 +188,7 @@
                                 <x-icon name="lock" class="w-3.5 h-3.5 text-gold-600" />
                                 <span>Members</span>
                             @else
-                                <span>{{ ($property->available_rooms ?? 0) . ' open' }}</span>
+                                <span>{{ ($property->availableBedspacesCount()) . ' open' }}</span>
                             @endif
                         </dd>
                     </div>
@@ -276,6 +279,9 @@
                             @foreach($property->rooms as $room)
                                 @php
                                     $availBedsInRoom = $room->bedspaces->where('status', 'available')->whereNull('active_tenant_id')->count();
+                                    $roomDisplayStatus = ($room->status === 'available' && $availBedsInRoom > 0 && $availBedsInRoom < $room->bedspaces->count())
+                                        ? 'partial'
+                                        : $room->status;
                                 @endphp
                                 <div class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-3">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -283,7 +289,7 @@
                                             <div class="flex items-center gap-2 flex-wrap">
                                                 <span class="font-bold text-sm text-charcoal-900">{{ $room->room_number }}</span>
                                                 <span class="px-2 py-0.5 rounded-full bg-white border border-beige-200 text-[11px] font-semibold text-taupe-600">{{ $room->roomTypeLabel() }}</span>
-                                                <x-status-badge :type="$room->status" />
+                                                <x-status-badge :type="$roomDisplayStatus" />
                                             </div>
                                             <p class="text-xs text-taupe-500 mt-0.5">
                                                 Capacity: {{ $room->capacity }} &bull; {{ $availBedsInRoom }} of {{ $room->bedspaces->count() }} available
@@ -310,7 +316,7 @@
                                                         <x-status-badge :type="$bed->status" />
                                                         @if($bedAvail && auth()->check() && auth()->user()->isTenant())
                                                             <button type="button"
-                                                                onclick="document.getElementById('apply-room-select').value='{{ $room->id }}'; document.getElementById('apply-bed-select').value='{{ $bed->id }}'; document.getElementById('apply-form-panel').scrollIntoView({behavior:'smooth', block:'center'});"
+                                                                onclick="window.qsSelectStayUnit && window.qsSelectStayUnit('{{ $room->id }}', '{{ $bed->id }}')"
                                                                 class="px-2.5 py-1 rounded-full qs-btn-gold text-[11px] font-bold">
                                                                 Select
                                                             </button>
@@ -679,6 +685,15 @@
                     <div role="alert" class="p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-800 text-xs">{{ $errors->first() }}</div>
                 @endif
 
+                @php
+                    $openBedCountModal = $property->availableBedspacesCount();
+                @endphp
+                @if($openBedCountModal === 0)
+                    <div class="p-3.5 rounded-xl bg-gold-50 border border-gold-200 text-xs text-charcoal-900">
+                        <strong>Waitlist Notice:</strong> All rooms and bedspaces at this boarding house are currently occupied or reserved. You can still send a <button type="button" data-close-dialog data-open-dialog="inquireModal" data-form-action="{{ route('renter.inquiries.store', $property->id) }}" class="font-bold text-gold-700 underline">booking inquiry</button> to join the waitlist.
+                    </div>
+                @endif
+
                 <form id="apply-form-panel" action="{{ route('tenant.applications.store', $property->id) }}" method="POST" class="space-y-3.5">
                     @csrf
                     <input type="hidden" name="_modal" value="applyStayModal">
@@ -687,7 +702,10 @@
                         <select id="apply-room-select" name="room_id" class="qs-input text-xs">
                             <option value="">Any Available Room</option>
                             @foreach($property->rooms as $room)
-                                <option value="{{ $room->id }}">{{ $room->room_number }} ({{ $room->roomTypeLabel() }}) — ₱{{ number_format((float) $room->monthly_rate, 0) }}/mo</option>
+                                @php
+                                    $rmOpen = $room->bedspaces->where('status', 'available')->whereNull('active_tenant_id')->count();
+                                @endphp
+                                <option value="{{ $room->id }}" @disabled($rmOpen === 0 || $room->status === 'maintenance')>{{ $room->room_number }} ({{ $room->roomTypeLabel() }}) &mdash; ₱{{ number_format((float) $room->monthly_rate, 0) }}/mo {{ $rmOpen === 0 ? '[Full]' : '(' . $rmOpen . ' open)' }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -697,7 +715,7 @@
                             <option value="">Any Open Bedspace</option>
                             @foreach($property->rooms as $applyRoom)
                                 @foreach($applyRoom->bedspaces->where('status', 'available')->whereNull('active_tenant_id') as $bed)
-                                    <option value="{{ $bed->id }}">{{ $applyRoom->room_number }} &bull; {{ $bed->bed_code }} (₱{{ number_format((float) $bed->monthly_rate, 0) }})</option>
+                                    <option value="{{ $bed->id }}" data-room-id="{{ $applyRoom->id }}">{{ $applyRoom->room_number }} &bull; {{ $bed->bed_code }} (₱{{ number_format((float) $bed->monthly_rate, 0) }})</option>
                                 @endforeach
                             @endforeach
                         </select>
@@ -722,7 +740,7 @@
                     </div>
                     <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
                         <button type="button" data-close-dialog class="px-4 py-2.5 rounded-xl border border-beige-200 bg-white text-sm font-semibold text-charcoal-800 hover:bg-cream-100 min-h-[42px]">Cancel</button>
-                        <button type="submit" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[42px]">Submit Rental Application</button>
+                        <button type="submit" @disabled($openBedCountModal === 0) class="qs-shine qs-btn-gold px-5 py-2.5 rounded-xl text-sm font-bold shadow-sm min-h-[42px] disabled:opacity-50 disabled:cursor-not-allowed">{{ $openBedCountModal === 0 ? 'No Open Beds' : 'Submit Rental Application' }}</button>
                     </div>
                 </form>
             </div>
@@ -827,3 +845,49 @@
     </nav>
 @endsection
 @endif
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const roomSel = document.getElementById('apply-room-select');
+    const bedSel = document.getElementById('apply-bed-select');
+    const applyModal = document.getElementById('applyStayModal');
+
+    function filterBedsByRoom() {
+        if (!roomSel || !bedSel) return;
+        const chosenRoom = roomSel.value;
+        Array.from(bedSel.options).forEach((opt) => {
+            if (!opt.value) {
+                opt.hidden = false;
+                return;
+            }
+            const optRoom = opt.getAttribute('data-room-id') || '';
+            const matches = !chosenRoom || optRoom === String(chosenRoom);
+            opt.hidden = !matches;
+            opt.disabled = !matches;
+        });
+        const selectedOpt = bedSel.options[bedSel.selectedIndex];
+        if (selectedOpt && selectedOpt.value && selectedOpt.disabled) {
+            bedSel.value = '';
+        }
+    }
+
+    roomSel?.addEventListener('change', filterBedsByRoom);
+
+    window.qsSelectStayUnit = function (roomId, bedId) {
+        if (roomSel) {
+            roomSel.value = String(roomId || '');
+            filterBedsByRoom();
+        }
+        if (bedSel) {
+            bedSel.value = String(bedId || '');
+        }
+        if (applyModal && typeof applyModal.showModal === 'function') {
+            if (!applyModal.open) {
+                applyModal.showModal();
+            }
+        }
+    };
+});
+</script>
+@endpush

@@ -79,7 +79,7 @@ class PublicPagesController extends Controller
             $query->where('furnished', true);
         }
         if ($request->boolean('available_only')) {
-            $query->where('status', '!=', 'full')->where('available_rooms', '>', 0);
+            $query->whereIn('status', ['available', 'partial'])->where('available_rooms', '>', 0);
         }
         if ($curfew === 'flexible') {
             $query->where(function ($q) {

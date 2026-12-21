@@ -95,7 +95,13 @@
                     </span>
                 </div>
 
-                @if($rem > 0 && $invoice->status !== 'cancelled')
+                @if($invoice->carried_into_invoice_id)
+                    <div class="p-3 rounded-xl bg-cream-100 border border-beige-200 text-xs text-taupe-600">
+                        This balance was rolled forward into <a href="{{ route('owner.invoices.show', $invoice->carried_into_invoice_id) }}" class="font-bold text-gold-700 underline">the newer statement</a>. Collect or adjust payments there.
+                    </div>
+                @endif
+
+                @if($rem > 0 && !$invoice->carried_into_invoice_id && !in_array($invoice->status, ['cancelled', 'refunded'], true))
                     <button type="button"
                         data-open-dialog="ownerCollectPaymentModal"
                         data-dialog-action="{{ route('owner.invoices.manual_payment', $invoice->id) }}"
@@ -110,7 +116,7 @@
                     </button>
                 @endif
 
-                @if($invoice->status !== 'cancelled')
+                @if(!$invoice->carried_into_invoice_id && !in_array($invoice->status, ['cancelled', 'refunded'], true))
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         <button type="button" data-open-dialog="ownerAddItemModal" class="qs-btn-dark py-2.5 px-3.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5">
                             <x-icon name="plus-circle" class="w-3.5 h-3.5 text-gold-400" />

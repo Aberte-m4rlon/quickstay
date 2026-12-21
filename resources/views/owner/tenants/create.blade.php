@@ -15,6 +15,10 @@
     $roomOptions = [];
     foreach ($properties as $p) {
         foreach ($p->rooms as $r) {
+            $openBeds = $r->bedspaces->filter(fn ($b) => in_array($b->status, ['available', 'reserved'], true) && $b->active_tenant_id === null);
+            if ($openBeds->isEmpty()) {
+                continue;
+            }
             $roomOptions[] = [
                 'id' => $r->id,
                 'property_id' => $p->id,
@@ -23,7 +27,11 @@
                 'deposit' => (float) ($r->deposit_amount ?: $r->monthly_rate),
                 'advance' => (float) ($r->advance_amount ?: $r->monthly_rate),
                 'due_day' => (int) ($p->due_day_of_month ?? 5),
-                'beds' => $r->bedspaces->map(fn ($b) => ['id' => $b->id, 'label' => $b->bed_code . ' (₱' . number_format($b->monthly_rate, 0) . ')', 'rate' => (float) $b->monthly_rate])->values()->all(),
+                'beds' => $openBeds->map(fn ($b) => [
+                    'id' => $b->id,
+                    'label' => $b->bed_code . ($b->status === 'reserved' ? ' [Reserved]' : '') . ' (₱' . number_format($b->monthly_rate, 0) . ')',
+                    'rate' => (float) $b->monthly_rate,
+                ])->values()->all(),
             ];
         }
     }

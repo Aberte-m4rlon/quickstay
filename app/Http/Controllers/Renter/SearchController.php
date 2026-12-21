@@ -13,10 +13,10 @@ class SearchController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Property::with(['owner:id,name,is_verified'])
+        $query = Property::published()
+            ->with(['owner:id,name,is_verified'])
             ->withCount('feedbacks')
-            ->withAvg('feedbacks', 'rating')
-            ->where('is_verified', true);
+            ->withAvg('feedbacks', 'rating');
 
         if ($search = trim((string) $request->input('search', ''))) {
             $op = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
@@ -99,16 +99,16 @@ class SearchController extends Controller
 
             $propertyTypes = $properties->pluck('property_type')->filter()->unique()->values();
         } else {
-            $featuredProperties = Property::with(['owner:id,name,is_verified'])
+            $featuredProperties = Property::published()
+                ->with(['owner:id,name,is_verified'])
                 ->withCount('feedbacks')
                 ->withAvg('feedbacks', 'rating')
-                ->where('is_verified', true)
                 ->orderByDesc('is_featured')
                 ->latest()
                 ->take(5)
                 ->get();
 
-            $propertyTypes = Property::where('is_verified', true)
+            $propertyTypes = Property::published()
                 ->distinct()
                 ->pluck('property_type')
                 ->filter()
@@ -142,8 +142,15 @@ class SearchController extends Controller
 
     public function show($id)
     {
-        $property = Property::with(['owner', 'feedbacks.user', 'images', 'roommates'])
-            ->findOrFail($id);
+        $property = Property::with([
+            'owner:id,name,is_verified,phone,contact_number,avatar,profile_photo',
+            'feedbacks.user:id,name,avatar,profile_photo',
+            'images',
+            'roommates',
+            'rooms.bedspaces',
+            'houseRulesList',
+            'houseAmenities',
+        ])->findOrFail($id);
 
         abort_unless($property->is_verified, 404);
 

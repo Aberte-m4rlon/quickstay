@@ -229,7 +229,7 @@
                                 </td>
                                 <td data-label="Actions" class="text-right whitespace-nowrap">
                                     <div class="inline-flex items-center gap-1.5">
-                                        @if($inv->remainingBalance() > 0 && $inv->status !== 'cancelled')
+                                        @if($inv->remainingBalance() > 0 && !$inv->carried_into_invoice_id && !in_array($inv->status, ['cancelled', 'refunded'], true))
                                             <button type="button"
                                                 data-open-dialog="ownerCollectPaymentModal"
                                                 data-dialog-action="{{ route('owner.invoices.manual_payment', $inv->id) }}"

@@ -180,10 +180,13 @@
                             <td data-label="Remaining" class="font-mono font-extrabold {{ $rem > 0 ? 'text-danger-600' : 'text-success-700' }}">₱{{ number_format($rem, 2) }}</td>
                             <td data-label="Status">
                                 <x-status-badge :type="$inv->status" />
+                                @if($inv->carried_into_invoice_id)
+                                    <span class="block text-[10px] text-taupe-500 mt-0.5">Rolled forward</span>
+                                @endif
                             </td>
                             <td data-label="Actions" class="text-right">
                                 <div class="flex flex-wrap items-center justify-end gap-1.5">
-                                    @if($rem > 0 && $inv->status !== 'cancelled')
+                                    @if($rem > 0 && !$inv->carried_into_invoice_id && !in_array($inv->status, ['cancelled', 'refunded'], true))
                                         <button type="button"
                                             data-open-dialog="ownerCollectPaymentModal"
                                             data-dialog-action="{{ route('owner.invoices.manual_payment', $inv->id) }}"

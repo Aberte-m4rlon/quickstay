@@ -298,7 +298,23 @@ class TenantPortalController extends Controller
         $overdueAmount = $openNonCarried->where('status', 'overdue')->sum(fn (RentInvoice $inv) => $inv->remainingBalance());
         $nextDueInvoice = $openNonCarried->sortBy('due_date')->first();
 
-        return view('tenant.payments', compact('invoices', 'payments', 'outstandingBalance', 'overdueAmount', 'nextDueInvoice', 'user'));
+        $paymentInstructionsMap = [];
+        foreach ($invoices as $inv) {
+            $k = (int) $inv->owner_id . ':' . (int) $inv->property_id;
+            if (!isset($paymentInstructionsMap[$k])) {
+                $setting = \App\Models\BillingSetting::resolveForOwner($inv->owner_id, $inv->property_id);
+                $parts = [];
+                if (!empty($setting->gcash_number)) {
+                    $parts[] = 'GCash: ' . $setting->gcash_number . ($setting->gcash_name ? ' (' . $setting->gcash_name . ')' : '');
+                }
+                if (!empty($setting->payment_instructions)) {
+                    $parts[] = $setting->payment_instructions;
+                }
+                $paymentInstructionsMap[$k] = implode(' — ', $parts);
+            }
+        }
+
+        return view('tenant.payments', compact('invoices', 'payments', 'outstandingBalance', 'overdueAmount', 'nextDueInvoice', 'user', 'paymentInstructionsMap'));
     }
 
     public function payInvoice(Request $request, $invoiceId, SupabaseStorageService $storage)
@@ -308,10 +324,14 @@ class TenantPortalController extends Controller
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'min:1'],
             'method' => ['required', 'in:gcash,maya,bank_transfer,cash,card'],
-            'reference_number' => ['required', 'string', 'max:100'],
+            'reference_number' => ['nullable', 'required_unless:method,cash', 'string', 'max:100'],
             'notes' => ['nullable', 'string', 'max:500'],
             'proof' => ['nullable', 'image', 'max:4096'],
         ]);
+
+        if (empty($data['reference_number'])) {
+            $data['reference_number'] = 'CASH-' . now('Asia/Manila')->format('YmdHis');
+        }
 
         if ($request->hasFile('proof')) {
             $data['proof_url'] = $storage->upload($request->file('proof'), 'payment-proofs');

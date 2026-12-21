@@ -81,9 +81,9 @@
 
             <div>
                 <label for="f-gender" class="block text-[11px] font-bold uppercase tracking-wider text-taupe-500 mb-1">Gender Policy</label>
-                <select id="f-gender" name="gender_policy" class="qs-input">
+                    <select id="f-gender" name="gender_policy" class="qs-input">
                     <option value="">Any Policy</option>
-                    @foreach(['Co-ed / Mixed', 'Ladies Only', 'Mens Only'] as $gp)
+                    @foreach(array_keys(\App\Support\Mindoro::genderPolicies()) as $gp)
                         <option value="{{ $gp }}" @selected($gender === $gp)>{{ $gp }}</option>
                     @endforeach
                 </select>
@@ -143,13 +143,13 @@
                 </label>
             </div>
 
-            <div class="flex items-center gap-2.5 shrink-0">
-                <a href="{{ route('boarding-houses.index') }}" class="qs-btn-cream px-4 py-2.5 rounded-full text-xs sm:text-sm inline-flex items-center gap-1.5">
-                    <x-icon name="rotate-ccw" class="w-3.5 h-3.5" />
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <a href="{{ route('boarding-houses.index') }}" class="qs-btn-cream shrink-0 whitespace-nowrap px-4 py-2.5 rounded-full text-xs sm:text-sm inline-flex items-center gap-1.5">
+                    <x-icon name="rotate-ccw" class="w-3.5 h-3.5 shrink-0" />
                     <span>Reset</span>
                 </a>
-                <button type="submit" class="qs-shine qs-btn-gold px-5 py-2.5 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm">
-                    <x-icon name="search" class="w-4 h-4" />
+                <button type="submit" class="qs-shine qs-btn-gold shrink-0 whitespace-nowrap px-5 py-2.5 rounded-full text-xs sm:text-sm inline-flex items-center gap-2 shadow-sm">
+                    <x-icon name="search" class="w-4 h-4 shrink-0" />
                     <span>Search Boarding Houses</span>
                 </button>
             </div>

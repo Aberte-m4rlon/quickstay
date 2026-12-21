@@ -32,7 +32,7 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ old('_form_action', $defaultAction) }}" enctype="multipart/form-data" class="space-y-4">
+        <form method="POST" action="{{ old('_form_action', $defaultAction) }}" enctype="multipart/form-data" class="space-y-4" x-data="{ method: '{{ old('method', 'gcash') }}' }">
             @csrf
             <input type="hidden" name="_modal" value="tenantPayInvoiceModal">
 
@@ -43,18 +43,21 @@
                 </div>
                 <div>
                     <label for="modal-pay-method" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Payment Method</label>
-                    <select id="modal-pay-method" name="method" class="qs-input">
+                    <select id="modal-pay-method" name="method" x-model="method" class="qs-input">
                         <option value="gcash" @selected(old('method') === 'gcash')>GCash</option>
                         <option value="maya" @selected(old('method') === 'maya')>Maya</option>
                         <option value="bank_transfer" @selected(old('method') === 'bank_transfer')>Bank Transfer</option>
-                        <option value="cash" @selected(old('method') === 'cash')>Cash Deposit</option>
+                        <option value="cash" @selected(old('method') === 'cash')>Cash Deposit / Caretaker Desk</option>
                     </select>
                 </div>
             </div>
 
             <div>
-                <label for="modal-pay-ref" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Reference / Transaction Number</label>
-                <input id="modal-pay-ref" type="text" name="reference_number" value="{{ old('reference_number') }}" required placeholder="e.g. GCash Ref # 8029104832" class="qs-input">
+                <label for="modal-pay-ref" class="block text-xs font-bold uppercase text-taupe-500 mb-1">
+                    Reference / Transaction Number
+                    <span x-show="method === 'cash'" class="text-taupe-400 font-normal normal-case">(Optional for Cash)</span>
+                </label>
+                <input id="modal-pay-ref" type="text" name="reference_number" value="{{ old('reference_number') }}" :required="method !== 'cash'" placeholder="e.g. GCash Ref # 8029104832 or Cash receipt note" class="qs-input">
             </div>
 
             <div>

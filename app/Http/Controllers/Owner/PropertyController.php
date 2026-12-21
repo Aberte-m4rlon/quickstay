@@ -460,17 +460,21 @@ class PropertyController extends Controller
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
-            'status' => 'required|in:available,partial,full',
+            'status' => 'required|in:available,partial,full,reserved,maintenance',
         ]);
 
         $property = Property::where('owner_id', auth()->id())->findOrFail($id);
         $property->status = $request->status;
-        if ($request->status === 'full') {
+        if (in_array($request->status, ['full', 'reserved', 'maintenance'], true)) {
             $property->available_rooms = 0;
         } elseif ((int) $property->available_rooms === 0) {
-            $property->available_rooms = 1;
+            $openBeds = $property->bedspaces()->where('status', 'available')->whereNull('active_tenant_id')->count();
+            $property->available_rooms = $openBeds > 0 ? $openBeds : 1;
         }
         $property->save();
+
+        \Illuminate\Support\Facades\Cache::forget('qs_home_public_v2');
+        \Illuminate\Support\Facades\Cache::forget('qs_about_stats_v1');
 
         return redirect()->route('owner.dashboard')->with('success', 'Availability status updated.');
     }

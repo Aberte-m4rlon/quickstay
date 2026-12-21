@@ -61,7 +61,7 @@ class HomeController extends Controller
             $stats = $buildCatalogStats($cities->count());
 
             return [
-                'properties' => $allVerified,
+                'properties' => $published->values(),
                 'featuredProperties' => $published->where('is_featured', true)->take(6)->values(),
                 'recentProperties' => $published->sortByDesc('created_at')->take(4)->values(),
                 'propertyTypes' => $propertyTypes,
@@ -83,10 +83,10 @@ class HomeController extends Controller
             $cities = $bundle['cities'];
             $stats = $bundle['stats'];
         } else {
-            $query = Property::with(['owner:id,name,is_verified'])
+            $query = Property::published()
+                ->with(['owner:id,name,is_verified'])
                 ->withCount('feedbacks')
-                ->withAvg('feedbacks', 'rating')
-                ->where('is_verified', true);
+                ->withAvg('feedbacks', 'rating');
 
             if ($search = trim((string) $request->input('search', ''))) {
                 $op = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
@@ -113,7 +113,7 @@ class HomeController extends Controller
             }
 
             if ($status = $request->input('status')) {
-                if (in_array($status, ['available', 'partial', 'full'], true)) {
+                if (in_array($status, ['available', 'partial', 'full', 'reserved', 'maintenance'], true)) {
                     $query->where('status', $status);
                 }
             }

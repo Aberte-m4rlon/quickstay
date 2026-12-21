@@ -76,7 +76,24 @@
                                 </p>
                             </div>
 
-                            <div class="flex items-center gap-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button"
+                                    data-open-dialog="editRoomModal"
+                                    data-form-action="{{ route('owner.rooms.update', $room->id) }}"
+                                    data-dialog-badge="{{ $room->room_number }}"
+                                    data-dialog-title="Edit {{ $room->room_number }}"
+                                    data-dialog-subtitle="Update room capacity, monthly rate, floor label, or availability status."
+                                    data-dialog-values="{{ json_encode([
+                                        'room_number' => $room->room_number,
+                                        'room_type' => $room->room_type,
+                                        'capacity' => (int) $room->capacity,
+                                        'monthly_rate' => round((float) $room->monthly_rate, 2),
+                                        'status' => $room->status,
+                                        'floor_label' => $room->floor_label ?? '',
+                                    ]) }}"
+                                    class="qs-btn-cream px-3 py-1.5 rounded-full text-xs font-semibold">
+                                    Edit
+                                </button>
                                 @if($room->bedspaces->count() < $room->capacity)
                                     <button type="button"
                                         data-open-dialog="addBedspaceModal"
@@ -120,15 +137,28 @@
                                             <a href="{{ route('owner.tenants.index') }}" class="text-gold-700 font-bold shrink-0">View</a>
                                         </div>
                                     @else
-                                        <form method="POST" action="{{ route('owner.bedspaces.status', $bed->id) }}" class="flex items-center gap-1.5">
-                                            @csrf
-                                            <select name="status" class="qs-input py-1 text-xs flex-1">
-                                                <option value="available" @selected($bed->status === 'available')>Available</option>
-                                                <option value="reserved" @selected($bed->status === 'reserved')>Reserved</option>
-                                                <option value="maintenance" @selected($bed->status === 'maintenance')>Maintenance</option>
-                                            </select>
-                                            <button type="submit" class="qs-btn-cream px-3 py-1.5 rounded-xl text-xs">Save</button>
-                                        </form>
+                                        <div class="flex items-center gap-1.5">
+                                            <form method="POST" action="{{ route('owner.bedspaces.status', $bed->id) }}" class="flex items-center gap-1.5 flex-1 min-w-0">
+                                                @csrf
+                                                <select name="status" class="qs-input py-1 text-xs flex-1 min-w-0">
+                                                    <option value="available" @selected($bed->status === 'available')>Available</option>
+                                                    <option value="reserved" @selected($bed->status === 'reserved')>Reserved</option>
+                                                    <option value="maintenance" @selected($bed->status === 'maintenance')>Maintenance</option>
+                                                </select>
+                                                <button type="submit" class="qs-btn-cream px-3 py-1.5 rounded-xl text-xs shrink-0">Save</button>
+                                            </form>
+                                            <button type="button"
+                                                data-open-dialog="confirmActionModal"
+                                                data-form-action="{{ route('owner.bedspaces.destroy', $bed->id) }}"
+                                                data-dialog-method="DELETE"
+                                                data-dialog-badge="{{ $bed->bed_code }}"
+                                                data-dialog-title="Remove {{ $bed->bed_code }}?"
+                                                data-dialog-subtitle="Removes this unoccupied bedspace slot from {{ $room->room_number }}."
+                                                aria-label="Remove {{ $bed->bed_code }}"
+                                                class="px-2.5 py-1.5 rounded-xl border border-danger-200 text-danger-700 hover:bg-danger-50 text-xs font-semibold shrink-0">
+                                                <x-icon name="trash-2" class="w-3.5 h-3.5" />
+                                            </button>
+                                        </div>
                                     @endif
                                 </div>
                             @endforeach
@@ -238,6 +268,70 @@
                         <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
                             <button type="button" data-close-dialog class="px-4 py-2 rounded-xl border border-beige-200 bg-white text-xs font-semibold text-charcoal-800">Cancel</button>
                             <button type="submit" class="qs-shine qs-btn-gold px-5 py-2 rounded-xl text-xs font-bold">Add Bedspace</button>
+                        </div>
+                    </form>
+                </div>
+            </dialog>
+
+            {{-- Edit Room Modal --}}
+            <dialog id="editRoomModal" class="qs-dialog" closedby="any" aria-labelledby="editRoomModalTitle" @if(old('_modal') === 'editRoomModal' && $errors->any()) data-auto-open-dialog="true" @endif>
+                <div class="p-6 space-y-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span data-dialog-badge-target class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200"></span>
+                            <h2 id="editRoomModalTitle" data-dialog-title-target class="font-display text-lg font-extrabold text-charcoal-900 mt-1">Edit Room</h2>
+                            <p data-dialog-subtitle-target class="text-xs text-taupe-500 mt-0.5"></p>
+                        </div>
+                        <button type="button" data-close-dialog aria-label="Close edit room modal" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                            <x-icon name="x" class="w-4 h-4" />
+                        </button>
+                    </div>
+                    @if(old('_modal') === 'editRoomModal' && $errors->any())
+                        <div role="alert" class="p-3 rounded-xl bg-danger-50 border border-danger-200 text-danger-800 text-xs">{{ $errors->first() }}</div>
+                    @endif
+                    <form method="POST" action="{{ old('_form_action', '') }}" class="space-y-3.5">
+                        @csrf
+                        @method('PUT')
+                        <input type="hidden" name="_modal" value="editRoomModal">
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label for="edit-room-num" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Room Name / #</label>
+                                <input id="edit-room-num" type="text" name="room_number" value="{{ old('room_number') }}" required class="qs-input">
+                            </div>
+                            <div>
+                                <label for="edit-room-type" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Room Type</label>
+                                <select id="edit-room-type" name="room_type" class="qs-input">
+                                    <option value="private_room" @selected(old('room_type') === 'private_room')>Private Room</option>
+                                    <option value="shared_room" @selected(old('room_type') === 'shared_room')>Shared Room</option>
+                                    <option value="bedspace_room" @selected(old('room_type') === 'bedspace_room')>Bedspace Room</option>
+                                    <option value="dormitory" @selected(old('room_type') === 'dormitory')>Dormitory</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="edit-room-cap" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Max Capacity</label>
+                                <input id="edit-room-cap" type="number" name="capacity" min="1" max="20" value="{{ old('capacity', 1) }}" required class="qs-input font-mono">
+                            </div>
+                            <div>
+                                <label for="edit-room-rate" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Monthly Rate (₱)</label>
+                                <input id="edit-room-rate" type="number" name="monthly_rate" min="300" step="50" value="{{ old('monthly_rate') }}" required class="qs-input font-mono">
+                            </div>
+                            <div>
+                                <label for="edit-room-status" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Room Status</label>
+                                <select id="edit-room-status" name="status" class="qs-input">
+                                    <option value="available" @selected(old('status') === 'available')>Available</option>
+                                    <option value="occupied" @selected(old('status') === 'occupied')>Occupied</option>
+                                    <option value="reserved" @selected(old('status') === 'reserved')>Reserved</option>
+                                    <option value="maintenance" @selected(old('status') === 'maintenance')>Under Maintenance</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="edit-room-floor" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Floor Label</label>
+                                <input id="edit-room-floor" type="text" name="floor_label" value="{{ old('floor_label') }}" placeholder="e.g. Second Floor" class="qs-input">
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-end gap-3 pt-2 border-t border-beige-100">
+                            <button type="button" data-close-dialog class="px-4 py-2 rounded-xl border border-beige-200 bg-white text-xs font-semibold text-charcoal-800">Cancel</button>
+                            <button type="submit" class="qs-shine qs-btn-gold px-5 py-2 rounded-xl text-xs font-bold">Save Room Changes</button>
                         </div>
                     </form>
                 </div>

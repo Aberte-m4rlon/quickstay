@@ -63,17 +63,17 @@ class Room extends Model
         if ($beds->isEmpty()) {
             return;
         }
-        $available = $beds->where('status', 'available')->count();
+        $available = $beds->where('status', 'available')->whereNull('active_tenant_id')->count();
         $reserved = $beds->where('status', 'reserved')->count();
-        $occupied = $beds->where('status', 'occupied')->count();
+        $occupied = $beds->filter(fn ($b) => $b->status === 'occupied' || $b->active_tenant_id !== null)->count();
         $maintenance = $beds->where('status', 'maintenance')->count();
 
         if ($available > 0) {
             $next = 'available';
-        } elseif ($reserved > 0) {
-            $next = 'reserved';
         } elseif ($occupied > 0) {
             $next = 'occupied';
+        } elseif ($reserved > 0) {
+            $next = 'reserved';
         } elseif ($maintenance === $beds->count()) {
             $next = 'maintenance';
         } else {
