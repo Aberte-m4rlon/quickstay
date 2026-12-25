@@ -92,5 +92,16 @@
                 </div>
             </form>
         </div>
+
+        <div class="qs-card mt-5 p-5 flex flex-wrap items-center justify-between gap-4 border-danger-200/70">
+            <div>
+                <h2 class="font-bold text-sm text-charcoal-900">Session &amp; Security</h2>
+                <p class="text-xs text-taupe-500 mt-0.5">Signed in as {{ $user->email }} (Boarding House Owner).</p>
+            </div>
+            <button type="button" data-open-dialog="logoutConfirmModal" class="px-5 py-2.5 rounded-full bg-danger-50 hover:bg-danger-100 border border-danger-200 text-danger-700 text-xs font-bold inline-flex items-center gap-1.5 transition active:scale-95">
+                <x-icon name="log-out" class="w-4 h-4" />
+                <span>Sign Out</span>
+            </button>
+        </div>
     </div>
 @endsection

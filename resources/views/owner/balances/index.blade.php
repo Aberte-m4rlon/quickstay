@@ -82,9 +82,32 @@
         </div>
     </form>
 
+    {{-- Instant Quick-Filter Pills & Live Search --}}
+    @if($rows->isNotEmpty())
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div data-filter-group="owner-balances" class="flex flex-wrap items-center gap-2" role="group" aria-label="Quick filter ledger rows">
+                <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-charcoal-900 text-ivory-100 border-charcoal-900 transition active:scale-95">
+                    All (<span data-filter-count="owner-balances">{{ $rows->count() }}</span>)
+                </button>
+                <button type="button" data-filter-value="overdue" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Overdue</button>
+                <button type="button" data-filter-value="partially_paid" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Partially Paid</button>
+                <button type="button" data-filter-value="unpaid" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Unpaid</button>
+                <button type="button" data-filter-value="paid" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Settled</button>
+            </div>
+            <div class="relative w-full md:w-64">
+                <x-icon name="search" class="w-3.5 h-3.5 text-taupe-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input type="search" data-filter-search="owner-balances" placeholder="Filter visible rows..."
+                    class="w-full min-h-[36px] pl-8 pr-3 py-1.5 rounded-full border border-beige-200 bg-white text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+            </div>
+        </div>
+        <div data-filter-empty="owner-balances" class="hidden qs-card p-8 text-center text-sm text-taupe-500">
+            No balance ledger rows match this filter.
+        </div>
+    @endif
+
     {{-- Balances Table --}}
-    <div class="qs-table-wrap shadow-soft">
-        <table class="qs-table qs-table-responsive text-sm">
+    <div data-filter-list="owner-balances" class="qs-table-wrap shadow-soft">
+        <table class="qs-table qs-table-responsive text-sm" data-sortable-table>
             <thead>
                 <tr>
                     <th>Tenant</th>
@@ -100,7 +123,7 @@
             </thead>
             <tbody>
                 @forelse($rows as $row)
-                    <tr>
+                    <tr data-filter-item="owner-balances" data-filter-tags="{{ strtolower((string) $row->effective_status) }}">
                         <th scope="row" class="text-left font-normal">
                             @if($row->tenant_record_id)
                                 <a href="{{ route('owner.tenants.show', ['id' => $row->tenant_record_id, 'tab' => 'billing']) }}" class="font-bold text-charcoal-900 hover:text-gold-700 underline">

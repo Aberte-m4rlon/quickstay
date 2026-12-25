@@ -264,15 +264,24 @@
 
                 {{-- Available Rooms & Bedspaces --}}
                 @if($property->rooms->isNotEmpty())
-                    <div class="pt-4 border-t border-beige-100 space-y-3" id="rooms-inventory">
+                    <div class="pt-4 border-t border-beige-100 space-y-3" id="rooms-inventory" x-data="{ roomFilter: 'all' }">
                         <div class="flex items-center justify-between gap-2 flex-wrap">
                             <h2 class="font-display text-lg font-bold text-charcoal-900 flex items-center gap-2">
                                 <x-icon name="bed-double" class="w-5 h-5 text-gold-600" />
                                 <span>Rooms &amp; Bedspaces Inventory</span>
                             </h2>
-                            <span class="text-xs font-semibold text-taupe-500">
-                                {{ $property->availableBedspacesCount() }} open {{ Str::plural('slot', $property->availableBedspacesCount()) }}
-                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" @click="roomFilter = 'all'"
+                                    :class="roomFilter === 'all' ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100'"
+                                    class="px-3 py-1 rounded-full border text-[11px] font-bold transition active:scale-95">
+                                    All ({{ $property->rooms->count() }})
+                                </button>
+                                <button type="button" @click="roomFilter = 'open'"
+                                    :class="roomFilter === 'open' ? 'bg-gold-500 text-charcoal-900 border-gold-600' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100'"
+                                    class="px-3 py-1 rounded-full border text-[11px] font-bold transition active:scale-95">
+                                    {{ $property->availableBedspacesCount() }} Open {{ Str::plural('Slot', $property->availableBedspacesCount()) }}
+                                </button>
+                            </div>
                         </div>
 
                         <div class="space-y-3">
@@ -283,7 +292,9 @@
                                         ? 'partial'
                                         : $room->status;
                                 @endphp
-                                <div class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-3">
+                                <div x-show="roomFilter === 'all' || {{ $availBedsInRoom > 0 && $room->status !== 'maintenance' ? 'true' : 'false' }}"
+                                     x-transition.opacity.duration.180ms
+                                     class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-3">
                                     <div class="flex flex-wrap items-center justify-between gap-2">
                                         <div>
                                             <div class="flex items-center gap-2 flex-wrap">
@@ -306,8 +317,9 @@
                                             @foreach($room->bedspaces as $bed)
                                                 @php
                                                     $bedAvail = $bed->isAvailableForBooking();
+                                                    $bedRate = (int) round((float) $bed->monthly_rate ?: (float) $room->monthly_rate);
                                                 @endphp
-                                                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border {{ $bedAvail ? 'border-success-200' : 'border-beige-200 opacity-85' }}">
+                                                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border {{ $bedAvail ? 'border-success-200 hover:border-gold-400 transition' : 'border-beige-200 opacity-85' }}">
                                                     <div class="min-w-0">
                                                         <div class="text-xs font-bold text-charcoal-900 truncate">{{ $bed->bed_code }}</div>
                                                         <div class="text-[11px] font-mono text-taupe-500">₱{{ number_format((float) $bed->monthly_rate, 0) }}/mo</div>
@@ -316,7 +328,7 @@
                                                         <x-status-badge :type="$bed->status" />
                                                         @if($bedAvail && auth()->check() && auth()->user()->isTenant())
                                                             <button type="button"
-                                                                onclick="window.qsSelectStayUnit && window.qsSelectStayUnit('{{ $room->id }}', '{{ $bed->id }}')"
+                                                                onclick="window.qsSelectStayUnit && window.qsSelectStayUnit('{{ $room->id }}', '{{ $bed->id }}', {{ $bedRate }}, '{{ addslashes($room->room_number . ' • ' . $bed->bed_code) }}')"
                                                                 class="px-2.5 py-1 rounded-full qs-btn-gold text-[11px] font-bold">
                                                                 Select
                                                             </button>
@@ -544,10 +556,14 @@
                 </div>
 
                 {{-- Interactive Move-In Cashout Estimator --}}
-                <div x-data="{ term: 2, utils: false, base: {{ (int) round($property->price) }} }"
+                <div x-data="{ term: 2, utils: false, base: {{ (int) round($property->price) }}, unitLabel: '' }"
+                     @qs:rate-select.window="if ($event.detail?.rate) base = Number($event.detail.rate); unitLabel = $event.detail?.label || ''"
                      class="p-4 rounded-2xl bg-ivory-100 border border-beige-200 space-y-3">
                     <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Move-In Estimator</span>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-wider text-gold-700">Move-In Estimator</span>
+                            <div x-show="unitLabel" x-cloak class="text-[11px] font-semibold text-charcoal-800 truncate" x-text="'Unit: ' + unitLabel + ' (₱' + base.toLocaleString() + '/mo)'"></div>
+                        </div>
                         <span class="font-mono text-sm font-extrabold text-charcoal-900" x-text="'₱' + (base * term + (utils ? 1500 : 0)).toLocaleString()"></span>
                     </div>
                     <div class="grid grid-cols-3 gap-1.5 text-[11px] font-semibold">
@@ -874,7 +890,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     roomSel?.addEventListener('change', filterBedsByRoom);
 
-    window.qsSelectStayUnit = function (roomId, bedId) {
+    window.qsSelectStayUnit = function (roomId, bedId, rate, unitLabel) {
+        if (rate) {
+            window.dispatchEvent(new CustomEvent('qs:rate-select', { detail: { rate: rate, label: unitLabel || '' } }));
+        }
         if (roomSel) {
             roomSel.value = String(roomId || '');
             filterBedsByRoom();

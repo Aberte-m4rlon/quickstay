@@ -92,21 +92,30 @@
                         </div>
                     </div>
 
-                    {{-- Right Actions: Mobile = Strictly Account Icon + Notifications/CTA (NO HAMBURGER); Desktop = Topbar actions + Notification Bell + Dropdown --}}
-                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                    {{-- Right Actions: Mobile = Strictly Account Icon + Sign Out + Owner CTA (NO HAMBURGER); Desktop = Quick Jump + Topbar actions + Bell + Dropdown --}}
+                    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                        <button type="button"
+                            data-open-dialog="quickCommandModal"
+                            aria-label="Quick Jump and Search (Ctrl+K)"
+                            class="hidden md:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-beige-200 bg-ivory-100 hover:bg-cream-100 hover:border-gold-400 text-xs font-semibold text-taupe-600 hover:text-charcoal-900 shadow-sm transition active:scale-95">
+                            <x-icon name="search" class="w-3.5 h-3.5 text-gold-600" />
+                            <span>Quick Jump</span>
+                            <kbd class="hidden xl:inline-flex px-1.5 py-0.5 rounded bg-white border border-beige-200 font-mono text-[10px] text-taupe-500">Ctrl K</kbd>
+                        </button>
+
                         <div class="hidden sm:flex items-center gap-2">
                             @yield('topbar-actions')
                         </div>
 
-                        <a href="{{ route('notifications.index') }}" aria-label="Notifications" class="qs-bell-link relative w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
+                        <a href="{{ route('notifications.index') }}" aria-label="Notifications" class="qs-bell-link relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
                             <x-icon name="bell" class="w-4 h-4 text-charcoal-800" />
                             @if($unreadAlerts > 0)
                                 <span class="qs-unread-pill absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold-500 text-charcoal-900 text-[10px] font-bold flex items-center justify-center">{{ $unreadAlerts }}</span>
                             @endif
                         </a>
 
-                        {{-- Mobile Quick Account Icon + Primary CTA (Strictly Zero Hamburger) --}}
-                        <a href="{{ $profileRoute }}" aria-label="My Profile" class="lg:hidden w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
+                        {{-- Mobile Quick Account Icon + Explicit Sign Out Button for ALL Roles (Strictly Zero Hamburger) --}}
+                        <a href="{{ $profileRoute }}" aria-label="My Profile" class="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
                             @if($authUser->avatar_url)
                                 <img src="{{ $authUser->avatar_url }}" alt="{{ $authUser->name }}" class="w-full h-full rounded-full object-cover">
                             @else
@@ -115,16 +124,18 @@
                         </a>
 
                         @if($role === 'owner')
-                            <a href="{{ route('owner.properties.create') }}" class="lg:hidden qs-shine qs-btn-gold px-3.5 py-2 rounded-full text-xs whitespace-nowrap min-h-[38px] inline-flex items-center gap-1">
+                            <a href="{{ route('owner.properties.create') }}" aria-label="Add Boarding House" class="lg:hidden qs-shine qs-btn-gold px-2.5 sm:px-3.5 py-2 rounded-full text-xs whitespace-nowrap min-h-[36px] inline-flex items-center gap-1">
                                 <x-icon name="plus" class="w-3.5 h-3.5" />
-                                <span>Add House</span>
+                                <span class="hidden sm:inline">Add House</span>
+                                <span class="sm:hidden">House</span>
                             </a>
-                        @else
-                            <button type="button" data-open-dialog="logoutConfirmModal" class="lg:hidden px-3 py-2 rounded-full border border-beige-200 bg-white hover:bg-danger-50 text-xs font-semibold text-charcoal-800 hover:text-danger-700 whitespace-nowrap min-h-[38px] inline-flex items-center gap-1.5 transition active:scale-95">
-                                <x-icon name="log-out" class="w-3.5 h-3.5" />
-                                <span>Sign Out</span>
-                            </button>
                         @endif
+
+                        <button type="button" data-open-dialog="logoutConfirmModal" aria-label="Sign Out" title="Sign Out"
+                            class="lg:hidden px-2.5 sm:px-3 py-2 rounded-full border border-beige-200 bg-white hover:bg-danger-50 text-xs font-semibold text-charcoal-800 hover:text-danger-700 whitespace-nowrap min-h-[36px] inline-flex items-center gap-1.5 transition active:scale-95">
+                            <x-icon name="log-out" class="w-3.5 h-3.5" />
+                            <span class="{{ $role === 'owner' ? 'hidden sm:inline' : '' }}">Sign Out</span>
+                        </button>
 
                         {{-- Desktop Account Dropdown (>= lg) --}}
                         <div class="hidden lg:block">
@@ -257,6 +268,163 @@
                     Confirm Delete
                 </button>
             </form>
+        </div>
+    </dialog>
+
+    {{-- Role-Aware Quick Jump & Command Palette (Ctrl+K) --}}
+    <dialog id="quickCommandModal" class="qs-dialog" closedby="any" aria-labelledby="quickCommandTitle" data-quick-command>
+        <div class="p-4 sm:p-5 space-y-3">
+            <div class="flex items-center gap-2.5 border-b border-beige-100 pb-3">
+                <span class="w-8 h-8 rounded-xl bg-gold-50 border border-gold-200 text-gold-700 flex items-center justify-center shrink-0">
+                    <x-icon name="search" class="w-4 h-4" />
+                </span>
+                <div class="min-w-0 flex-1">
+                    <h2 id="quickCommandTitle" class="visually-hidden">Quick Command Navigation</h2>
+                    <input type="search" data-command-input autofocus placeholder="Jump to any page, tool, or action ({{ $roleLabel }})..."
+                        class="w-full border-0 p-1 bg-transparent text-sm font-medium text-charcoal-900 placeholder:text-taupe-400 focus:ring-0">
+                </div>
+                <button type="button" data-close-dialog aria-label="Close Quick Jump" class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                    <x-icon name="x" class="w-4 h-4" />
+                </button>
+            </div>
+
+            <div class="max-h-[55vh] overflow-y-auto space-y-1 pr-1" data-command-list>
+                @if($role === 'owner')
+                    <a href="{{ route('owner.dashboard') }}" data-command-item data-keywords="overview home kpi analytics" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="layout-dashboard" class="w-4 h-4 text-gold-600" /><span>Owner Dashboard &amp; Analytics</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Overview</span>
+                    </a>
+                    <a href="{{ route('owner.properties.create') }}" data-command-item data-keywords="add new house listing property create" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="plus" class="w-4 h-4 text-gold-600" /><span>Add New Boarding House</span></span>
+                        <span class="text-[11px] text-gold-700 font-bold">New Listing</span>
+                    </a>
+                    <a href="{{ route('owner.properties.index') }}" data-command-item data-keywords="boarding houses properties edit manage" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="building-2" class="w-4 h-4 text-gold-600" /><span>My Boarding Houses</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Houses</span>
+                    </a>
+                    <a href="{{ route('owner.rooms.index') }}" data-command-item data-keywords="rooms bedspaces beds capacity open" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="bed-double" class="w-4 h-4 text-gold-600" /><span>Rooms &amp; Bedspaces Inventory</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Units</span>
+                    </a>
+                    <a href="{{ route('owner.tenants.index') }}" data-command-item data-keywords="tenants boarders roster assign move out" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="users" class="w-4 h-4 text-gold-600" /><span>Tenant Roster &amp; Profiles</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Tenants</span>
+                    </a>
+                    <a href="{{ route('owner.applications.index') }}" data-command-item data-keywords="applications approve reject pending waitlist" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="clipboard-check" class="w-4 h-4 text-gold-600" /><span>Rental Applications</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Queue</span>
+                    </a>
+                    <a href="{{ route('owner.billing.index') }}" data-command-item data-keywords="billing invoices collect payment proof verify batch" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="receipt" class="w-4 h-4 text-gold-600" /><span>Billing, Invoices &amp; Rent Collection</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Finance</span>
+                    </a>
+                    <a href="{{ route('owner.balances.index') }}" data-command-item data-keywords="outstanding balances overdue collect unpaid" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="wallet" class="w-4 h-4 text-gold-600" /><span>Outstanding Balances Ledger</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Due</span>
+                    </a>
+                    <a href="{{ route('owner.payments.history') }}" data-command-item data-keywords="payment history receipts gcash maya cash" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="check-circle-2" class="w-4 h-4 text-gold-600" /><span>Payment History &amp; Receipts</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Receipts</span>
+                    </a>
+                    <a href="{{ route('owner.expenses.index') }}" data-command-item data-keywords="expenses electric water repair" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="trending-down" class="w-4 h-4 text-gold-600" /><span>Expenses Tracker</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Ops</span>
+                    </a>
+                    <a href="{{ route('owner.maintenance.index') }}" data-command-item data-keywords="maintenance repair issues tickets" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="wrench" class="w-4 h-4 text-gold-600" /><span>Maintenance Requests</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Repairs</span>
+                    </a>
+                    <a href="{{ route('owner.messages.index') }}" data-command-item data-keywords="messages chat inbox renter" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="message-square" class="w-4 h-4 text-gold-600" /><span>Renter Inbox &amp; Chat</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Chat</span>
+                    </a>
+                    <a href="{{ route('owner.reports.index') }}" data-command-item data-keywords="financial reports export pdf csv" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="bar-chart-3" class="w-4 h-4 text-gold-600" /><span>Financial Reports</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Analytics</span>
+                    </a>
+                    <a href="{{ route('owner.settings') }}" data-command-item data-keywords="settings billing day reminders gcash policy" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="settings" class="w-4 h-4 text-gold-600" /><span>Billing &amp; Policy Settings</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Config</span>
+                    </a>
+                    <a href="{{ route('owner.profile.edit') }}" data-command-item data-keywords="profile avatar password account" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="user" class="w-4 h-4 text-gold-600" /><span>My Host Profile</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Account</span>
+                    </a>
+                @elseif(in_array($role, ['admin', 'super_admin'], true))
+                    <a href="{{ route('admin.dashboard') }}" data-command-item data-keywords="overview listings moderation approve" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="layout-dashboard" class="w-4 h-4 text-gold-600" /><span>Admin Overview &amp; Listings</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Moderation</span>
+                    </a>
+                    <a href="{{ route('admin.users') }}" data-command-item data-keywords="users verification ids owners tenants" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="users" class="w-4 h-4 text-gold-600" /><span>Users &amp; ID Verification</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Users</span>
+                    </a>
+                    <a href="{{ route('admin.rentals.index') }}" data-command-item data-keywords="rentals contracts reservations" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="clipboard-check" class="w-4 h-4 text-gold-600" /><span>Rental Monitoring</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Leases</span>
+                    </a>
+                    <a href="{{ route('admin.payments.index') }}" data-command-item data-keywords="payments billing invoices audit" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="wallet" class="w-4 h-4 text-gold-600" /><span>Payment Monitoring</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Ledger</span>
+                    </a>
+                    <a href="{{ route('admin.complaints.index') }}" data-command-item data-keywords="complaints tickets support safety" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="alert-circle" class="w-4 h-4 text-gold-600" /><span>Complaints &amp; Support</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Tickets</span>
+                    </a>
+                    <a href="{{ route('admin.analytics.index') }}" data-command-item data-keywords="analytics metrics mindoro stats" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="bar-chart-3" class="w-4 h-4 text-gold-600" /><span>Platform Analytics</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Insights</span>
+                    </a>
+                @else
+                    <a href="{{ route('tenant.dashboard') }}" data-command-item data-keywords="overview tenant home dashboard rent" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="layout-dashboard" class="w-4 h-4 text-gold-600" /><span>Tenant Dashboard</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Overview</span>
+                    </a>
+                    <a href="{{ route('renter.dashboard') }}" data-command-item data-keywords="browse search map boarding house compare" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="search" class="w-4 h-4 text-gold-600" /><span>Browse &amp; Map Explorer</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Explore</span>
+                    </a>
+                    <a href="{{ route('tenant.saved') }}" data-command-item data-keywords="saved favorites wishlist" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="heart" class="w-4 h-4 text-danger-600" /><span>Saved Boarding Houses</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Saved</span>
+                    </a>
+                    <a href="{{ route('tenant.applications') }}" data-command-item data-keywords="applications status pending approved" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="clipboard-check" class="w-4 h-4 text-gold-600" /><span>My Rental Applications</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Status</span>
+                    </a>
+                    <a href="{{ route('tenant.contract') }}" data-command-item data-keywords="contract active lease deposit room" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="file-text" class="w-4 h-4 text-gold-600" /><span>Active Stay &amp; Contract</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Lease</span>
+                    </a>
+                    <a href="{{ route('tenant.payments') }}" data-command-item data-keywords="invoices rent pay proof balance gcash maya receipt" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="wallet" class="w-4 h-4 text-gold-600" /><span>Invoices &amp; Rent Payment</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Billing</span>
+                    </a>
+                    <a href="{{ route('tenant.maintenance') }}" data-command-item data-keywords="maintenance repair report issue" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="wrench" class="w-4 h-4 text-gold-600" /><span>Maintenance Requests</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Repairs</span>
+                    </a>
+                    <a href="{{ route('renter.messages.index') }}" data-command-item data-keywords="messages chat owner landlord" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="message-square" class="w-4 h-4 text-gold-600" /><span>Messages &amp; Host Chat</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Chat</span>
+                    </a>
+                    <a href="{{ route('tenant.support') }}" data-command-item data-keywords="support help report ticket" class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-cream-100 text-sm font-semibold text-charcoal-900 transition">
+                        <span class="flex items-center gap-2.5"><x-icon name="headphones" class="w-4 h-4 text-gold-600" /><span>Support Desk</span></span>
+                        <span class="text-[11px] text-taupe-500 font-mono">Help</span>
+                    </a>
+                @endif
+
+                <button type="button" data-open-dialog="logoutConfirmModal" data-command-item data-keywords="logout sign out exit account"
+                    class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl hover:bg-danger-50 text-sm font-semibold text-danger-700 transition">
+                    <span class="flex items-center gap-2.5"><x-icon name="log-out" class="w-4 h-4" /><span>Sign Out of QuickStay</span></span>
+                    <span class="text-[11px] text-danger-600 font-mono">Logout</span>
+                </button>
+            </div>
+            <div class="hidden text-center py-6 text-xs text-taupe-500" data-command-empty>No matching tools or pages found.</div>
+            <div class="pt-2 border-t border-beige-100 flex items-center justify-between text-[11px] text-taupe-500">
+                <span>Use <kbd class="px-1.5 py-0.5 rounded bg-cream-100 border border-beige-200 font-mono">&uarr;&darr;</kbd> and <kbd class="px-1.5 py-0.5 rounded bg-cream-100 border border-beige-200 font-mono">Enter</kbd></span>
+                <span><kbd class="px-1.5 py-0.5 rounded bg-cream-100 border border-beige-200 font-mono">Esc</kbd> to close</span>
+            </div>
         </div>
     </dialog>
 </body>

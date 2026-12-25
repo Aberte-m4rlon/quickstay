@@ -45,8 +45,46 @@
         </div>
     </div>
 
+    {{-- Interactive Tenant Journey Stepper --}}
+    @php
+        $hasApp = ($applicationsCount ?? 0) > 0 || $activeContract;
+        $hasContract = (bool) $activeContract;
+        $rentSettled = $activeContract && (float) ($outstandingTotal ?? 0) <= 0;
+        $stepNum = $rentSettled ? 4 : ($hasContract ? 3 : ($hasApp ? 2 : 1));
+    @endphp
+    <section aria-label="Boarding journey progress" class="qs-card p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-gold-700 inline-flex items-center gap-1.5">
+                <x-icon name="compass" class="w-4 h-4" />
+                <span>Your Boarding Journey</span>
+            </div>
+            <span class="text-xs font-semibold text-taupe-600">Step {{ $stepNum }} of 4</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <a href="{{ route('renter.dashboard') }}" class="p-2.5 rounded-xl border transition flex items-center gap-2 {{ $stepNum >= 1 ? 'bg-gold-50 border-gold-300 text-charcoal-900 font-bold' : 'bg-ivory-100 border-beige-200 text-taupe-500' }}">
+                <span class="w-5 h-5 rounded-full {{ $stepNum >= 1 ? 'bg-gold-500 text-charcoal-900' : 'bg-beige-200 text-taupe-600' }} text-[11px] font-bold flex items-center justify-center shrink-0">1</span>
+                <span class="truncate">Explore &amp; Apply</span>
+            </a>
+            <a href="{{ route('tenant.applications') }}" class="p-2.5 rounded-xl border transition flex items-center gap-2 {{ $stepNum >= 2 ? 'bg-gold-50 border-gold-300 text-charcoal-900 font-bold' : 'bg-ivory-100 border-beige-200 text-taupe-500' }}">
+                <span class="w-5 h-5 rounded-full {{ $stepNum >= 2 ? 'bg-gold-500 text-charcoal-900' : 'bg-beige-200 text-taupe-600' }} text-[11px] font-bold flex items-center justify-center shrink-0">2</span>
+                <span class="truncate">Host Approval</span>
+            </a>
+            <a href="{{ route('tenant.contract') }}" class="p-2.5 rounded-xl border transition flex items-center gap-2 {{ $stepNum >= 3 ? 'bg-gold-50 border-gold-300 text-charcoal-900 font-bold' : 'bg-ivory-100 border-beige-200 text-taupe-500' }}">
+                <span class="w-5 h-5 rounded-full {{ $stepNum >= 3 ? 'bg-gold-500 text-charcoal-900' : 'bg-beige-200 text-taupe-600' }} text-[11px] font-bold flex items-center justify-center shrink-0">3</span>
+                <span class="truncate">Active Contract</span>
+            </a>
+            <a href="{{ route('tenant.payments') }}" class="p-2.5 rounded-xl border transition flex items-center gap-2 {{ $rentSettled ? 'bg-success-50 border-success-300 text-success-800 font-bold' : 'bg-ivory-100 border-beige-200 text-taupe-500' }}">
+                <span class="w-5 h-5 rounded-full {{ $rentSettled ? 'bg-success-600 text-white' : 'bg-beige-200 text-taupe-600' }} text-[11px] font-bold flex items-center justify-center shrink-0">4</span>
+                <span class="truncate">{{ $rentSettled ? 'Rent Settled' : 'Settle Invoices' }}</span>
+            </a>
+        </div>
+    </section>
+
     {{-- Current Active Rental Card --}}
     @if($activeContract)
+        @php
+            $daysDelta = $nextInvoice && $nextInvoice->due_date ? (int) now()->startOfDay()->diffInDays($nextInvoice->due_date->copy()->startOfDay(), false) : null;
+        @endphp
         <section class="qs-card overflow-hidden grid grid-cols-1 lg:grid-cols-12">
             <div class="lg:col-span-4 aspect-[16/10] lg:aspect-auto bg-cream-200">
                 <img src="{{ $activeContract->property?->display_image }}" alt="{{ $activeContract->property?->title }}" class="w-full h-full object-cover">
@@ -56,6 +94,21 @@
                     <div class="flex items-center gap-2 flex-wrap">
                         <x-status-badge :type="$activeContract->status" />
                         <span class="font-mono text-xs text-taupe-500">{{ $activeContract->contract_number }}</span>
+                        @if($daysDelta !== null && $nextInvoice->remainingBalance() > 0)
+                            @if($daysDelta < 0)
+                                <span class="px-2.5 py-0.5 rounded-full bg-danger-50 border border-danger-200 text-danger-700 text-[11px] font-bold">
+                                    Overdue by {{ abs($daysDelta) }}d
+                                </span>
+                            @elseif($daysDelta === 0)
+                                <span class="px-2.5 py-0.5 rounded-full bg-gold-100 border border-gold-300 text-charcoal-900 text-[11px] font-bold">
+                                    Due Today
+                                </span>
+                            @else
+                                <span class="px-2.5 py-0.5 rounded-full bg-cream-100 border border-beige-200 text-charcoal-800 text-[11px] font-semibold">
+                                    Due in {{ $daysDelta }}d
+                                </span>
+                            @endif
+                        @endif
                     </div>
                     <h2 class="font-display text-xl sm:text-2xl font-extrabold text-charcoal-900">{{ $activeContract->property?->title }}</h2>
                     <p class="text-sm text-taupe-600 flex items-center gap-1.5">

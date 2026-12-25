@@ -2056,3 +2056,36 @@ table tbody tr:hover {
 .qs-beacon {
     flex-shrink: 0;
 }
+
+/* Live chat incoming message bubble & floating compare tray motion */
+@media (prefers-reduced-motion: no-preference) {
+    @keyframes qs-msg-pop {
+        from {
+            opacity: 0;
+            transform: translateY(8px) scale(0.97);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    .qs-msg-in {
+        animation: qs-msg-pop 240ms var(--qs-ease-out) both;
+    }
+
+    #qsCompareTray:not([hidden]) {
+        animation: qs-banner-drop 260ms var(--qs-ease-out) both;
+    }
+}
+
+/* Clear clickable feedback for sortable headers */
+table[data-sortable-table] thead th[aria-sort] {
+    user-select: none;
+    transition: color 140ms ease, background-color 140ms ease;
+}
+
+table[data-sortable-table] thead th[aria-sort]:hover {
+    color: #242321;
+    background-color: rgba(201, 150, 66, 0.08);
+}

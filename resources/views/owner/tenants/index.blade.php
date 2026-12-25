@@ -21,8 +21,35 @@
         </a>
     </div>
 
-    <div class="qs-table-wrap shadow-soft">
-        <table class="qs-table qs-table-responsive text-sm">
+    @if($records->isNotEmpty())
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div data-filter-group="owner-tenants" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter tenants by status">
+                <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-charcoal-900 text-ivory-100 border-charcoal-900 transition active:scale-95">
+                    All (<span data-filter-count="owner-tenants">{{ $records->count() }}</span>)
+                </button>
+                <button type="button" data-filter-value="active" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">
+                    Active
+                </button>
+                <button type="button" data-filter-value="overdue" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">
+                    Overdue / Balance Due
+                </button>
+                <button type="button" data-filter-value="moved_out" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">
+                    Moved Out
+                </button>
+            </div>
+            <div class="relative w-full md:w-72">
+                <x-icon name="search" class="w-3.5 h-3.5 text-taupe-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input type="search" data-filter-search="owner-tenants" placeholder="Search tenant name, code, room..."
+                    class="w-full min-h-[38px] pl-8 pr-3 py-1.5 rounded-full border border-beige-200 bg-white text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+            </div>
+        </div>
+        <div data-filter-empty="owner-tenants" class="hidden qs-card p-8 text-center text-sm text-taupe-500">
+            No tenant records match your filter.
+        </div>
+    @endif
+
+    <div data-filter-list="owner-tenants" class="qs-table-wrap shadow-soft">
+        <table class="qs-table qs-table-responsive text-sm" data-sortable-table>
             <thead>
                 <tr>
                     <th scope="col">Tenant</th>
@@ -37,8 +64,9 @@
                 @forelse($records as $rec)
                     @php
                         $balance = $rec->outstandingBalance();
+                        $tTags = strtolower((string) $rec->status) . ($balance > 0 ? ' overdue' : '');
                     @endphp
-                    <tr>
+                    <tr data-filter-item="owner-tenants" data-filter-tags="{{ $tTags }}">
                         <th scope="row" class="text-left font-normal">
                             <div class="font-bold text-charcoal-900">{{ $rec->user?->name ?? 'Boarder' }}</div>
                             <div class="text-xs text-taupe-500 font-mono">{{ $rec->tenant_code ?? ('TNT-' . $rec->id) }} &bull; {{ $rec->user?->phone ?? $rec->user?->email }}</div>

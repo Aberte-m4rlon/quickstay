@@ -144,6 +144,31 @@
             </div>
         </section>
 
+        {{-- Interactive Owner Quick-Action Command Bar --}}
+        <section aria-label="Owner quick actions" class="qs-card p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5 bg-cream-50/70 border-gold-200">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-gold-700 px-1 inline-flex items-center gap-1.5">
+                <x-icon name="sparkles" class="w-3.5 h-3.5" />
+                <span>Quick Actions</span>
+            </span>
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('owner.properties.create') }}" class="qs-shine qs-btn-gold px-3.5 py-1.5 rounded-full text-xs font-bold inline-flex items-center gap-1.5">
+                    <x-icon name="plus" class="w-3.5 h-3.5" /><span>New House</span>
+                </a>
+                <a href="{{ route('owner.rooms.index') }}" class="qs-btn-cream px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+                    <x-icon name="bed-double" class="w-3.5 h-3.5 text-gold-600" /><span>Rooms &amp; Beds</span>
+                </a>
+                <a href="{{ route('owner.applications.index') }}" class="qs-btn-cream px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+                    <x-icon name="clipboard-check" class="w-3.5 h-3.5 text-gold-600" /><span>Apps ({{ $pendingApplicationsCount ?? 0 }})</span>
+                </a>
+                <a href="{{ route('owner.billing.index') }}" class="qs-btn-cream px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+                    <x-icon name="receipt" class="w-3.5 h-3.5 text-gold-600" /><span>Collect Rent</span>
+                </a>
+                <a href="{{ route('owner.expenses.index') }}" class="qs-btn-cream px-3.5 py-1.5 rounded-full text-xs font-semibold inline-flex items-center gap-1.5">
+                    <x-icon name="trending-down" class="w-3.5 h-3.5 text-gold-600" /><span>Add Expense</span>
+                </a>
+            </div>
+        </section>
+
         {{-- Interactive Financial & Occupancy Charts --}}
         <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <div class="lg:col-span-7">
@@ -187,7 +212,7 @@
             </div>
         </section>
 
-        {{-- My Properties Table + Instant Filter Tabs --}}
+        {{-- My Properties Table + Instant Filter Tabs & Live Search --}}
         <section data-reveal class="space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
@@ -201,17 +226,24 @@
             </div>
 
             @if($properties->isNotEmpty())
-                <div data-filter-group="owner-props" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter listed properties">
-                    <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-charcoal-900 text-ivory-100 border-charcoal-900 transition active:scale-95">All ({{ $properties->count() }})</button>
-                    <button type="button" data-filter-value="available" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Available ({{ $available ?? 0 }})</button>
-                    <button type="button" data-filter-value="partial" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Partial ({{ $partial ?? 0 }})</button>
-                    <button type="button" data-filter-value="full" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Full ({{ $full ?? 0 }})</button>
-                    <button type="button" data-filter-value="pending" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Pending Verification</button>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div data-filter-group="owner-props" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter listed properties">
+                        <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-charcoal-900 text-ivory-100 border-charcoal-900 transition active:scale-95">All ({{ $properties->count() }})</button>
+                        <button type="button" data-filter-value="available" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Available ({{ $available ?? 0 }})</button>
+                        <button type="button" data-filter-value="partial" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Partial ({{ $partial ?? 0 }})</button>
+                        <button type="button" data-filter-value="full" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Full ({{ $full ?? 0 }})</button>
+                        <button type="button" data-filter-value="pending" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Pending Verification</button>
+                    </div>
+                    <div class="relative w-full md:w-64">
+                        <x-icon name="search" class="w-3.5 h-3.5 text-taupe-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input type="search" data-filter-search="owner-props" placeholder="Quick filter houses..."
+                            class="w-full min-h-[36px] pl-8 pr-3 py-1.5 rounded-full border border-beige-200 bg-white text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                    </div>
                 </div>
             @endif
 
             <div data-filter-empty="owner-props" class="hidden qs-card p-8 text-center text-sm text-taupe-500">
-                No properties match the selected filter tab.
+                No properties match the selected filter tab or search keyword.
             </div>
 
             <div data-filter-list="owner-props" tabindex="0" role="region" aria-label="My properties table" class="qs-table-wrap shadow-soft">

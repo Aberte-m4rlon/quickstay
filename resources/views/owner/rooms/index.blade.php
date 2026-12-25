@@ -59,10 +59,43 @@
                 <div class="qs-card qs-card-hover p-4 col-span-2 sm:col-span-1"><div class="text-[11px] uppercase font-bold text-taupe-500">Maintenance</div><div class="font-mono text-2xl font-extrabold text-taupe-600 mt-1" data-count-to="{{ $maintBeds }}" data-format="comma">{{ $maintBeds }}</div></div>
             </div>
 
+            {{-- Interactive Room Status Filter Pills & Instant Search --}}
+            @if($selectedProperty->rooms->isNotEmpty())
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div data-filter-group="owner-rooms" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter rooms by availability">
+                        <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-charcoal-900 text-ivory-100 border-charcoal-900 transition active:scale-95">
+                            All Rooms (<span data-filter-count="owner-rooms">{{ $totalRooms }}</span>)
+                        </button>
+                        <button type="button" data-filter-value="open" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">
+                            Has Open Beds
+                        </button>
+                        <button type="button" data-filter-value="full" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">
+                            Occupied / Full
+                        </button>
+                        <button type="button" data-filter-value="maintenance" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">
+                            Maintenance
+                        </button>
+                    </div>
+                    <div class="relative w-full md:w-64">
+                        <x-icon name="search" class="w-3.5 h-3.5 text-taupe-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input type="search" data-filter-search="owner-rooms" placeholder="Search room, rate, or tenant..."
+                            class="w-full min-h-[36px] pl-8 pr-3 py-1.5 rounded-full border border-beige-200 bg-white text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                    </div>
+                </div>
+
+                <div data-filter-empty="owner-rooms" class="hidden qs-card p-8 text-center text-sm text-taupe-500">
+                    No rooms or bedspaces match that filter.
+                </div>
+            @endif
+
             {{-- Full-Width Rooms & Bedspaces Grid --}}
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div data-filter-list="owner-rooms" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 @forelse($selectedProperty->rooms as $room)
-                    <section class="qs-card p-5 space-y-4">
+                    @php
+                        $rmAvailCount = $room->bedspaces->where('status', 'available')->whereNull('active_tenant_id')->count();
+                        $rmTags = strtolower($room->status) . ' ' . ($rmAvailCount > 0 ? 'open' : 'full');
+                    @endphp
+                    <section data-filter-item="owner-rooms" data-filter-tags="{{ $rmTags }}" x-data="{ openBeds: true }" class="qs-card p-5 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-beige-100 pb-3">
                             <div>
                                 <div class="flex items-center gap-2 flex-wrap">
@@ -77,6 +110,9 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-1.5">
+                                <button type="button" @click="openBeds = !openBeds" class="px-2.5 py-1.5 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-xs font-semibold text-charcoal-700 inline-flex items-center gap-1 transition active:scale-95">
+                                    <span x-text="openBeds ? 'Hide Beds' : 'Show Beds'"></span>
+                                </button>
                                 <button type="button"
                                     data-open-dialog="editRoomModal"
                                     data-form-action="{{ route('owner.rooms.update', $room->id) }}"
@@ -120,7 +156,7 @@
                         </div>
 
                         {{-- Individual Bedspaces Grid --}}
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div x-show="openBeds" x-transition.opacity.duration.200ms class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             @foreach($room->bedspaces as $bed)
                                 <div class="p-3.5 rounded-2xl bg-ivory-100 border border-beige-200 space-y-2.5">
                                     <div class="flex items-center justify-between gap-2">

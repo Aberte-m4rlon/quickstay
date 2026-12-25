@@ -32,13 +32,20 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ old('_form_action', $defaultAction) }}" enctype="multipart/form-data" class="space-y-4" x-data="{ method: '{{ old('method', 'gcash') }}' }">
+        <form method="POST" action="{{ old('_form_action', $defaultAction) }}" enctype="multipart/form-data" class="space-y-4" x-data="{ method: '{{ old('method', 'gcash') }}', setAmount(v) { const el = document.getElementById('modal-pay-amount'); if (el) { const max = parseFloat(el.getAttribute('max') || '0'); const val = max > 0 ? Math.min(max, v) : v; el.value = val.toFixed(2); el.dispatchEvent(new Event('input', { bubbles: true })); } }, setFraction(f) { const el = document.getElementById('modal-pay-amount'); if (!el) return; const max = parseFloat(el.getAttribute('max') || el.value || '0'); if (max > 0) { el.value = (Math.round(max * f * 100) / 100).toFixed(2); el.dispatchEvent(new Event('input', { bubbles: true })); } } }">
             @csrf
             <input type="hidden" name="_modal" value="tenantPayInvoiceModal">
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
-                    <label for="modal-pay-amount" class="block text-xs font-bold uppercase text-taupe-500 mb-1">Amount Paid (₱)</label>
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <label for="modal-pay-amount" class="block text-xs font-bold uppercase text-taupe-500">Amount Paid (₱)</label>
+                        <div class="flex items-center gap-1">
+                            <button type="button" @click="setFraction(1)" class="px-2 py-0.5 rounded-full bg-cream-100 hover:bg-gold-100 border border-beige-200 text-[10px] font-bold text-charcoal-900 transition active:scale-95">Full</button>
+                            <button type="button" @click="setFraction(0.5)" class="px-2 py-0.5 rounded-full bg-cream-100 hover:bg-gold-100 border border-beige-200 text-[10px] font-bold text-charcoal-900 transition active:scale-95">50%</button>
+                            <button type="button" @click="setAmount(1000)" class="px-2 py-0.5 rounded-full bg-cream-100 hover:bg-gold-100 border border-beige-200 text-[10px] font-bold text-charcoal-900 transition active:scale-95">₱1k</button>
+                        </div>
+                    </div>
                     <input id="modal-pay-amount" type="number" name="amount" step="0.01" min="1" value="{{ old('amount') }}" required class="qs-input font-mono">
                 </div>
                 <div>
@@ -50,6 +57,14 @@
                         <option value="cash" @selected(old('method') === 'cash')>Cash Deposit / Caretaker Desk</option>
                     </select>
                 </div>
+            </div>
+
+            <div class="p-2.5 rounded-xl bg-ivory-100 border border-beige-200 text-[11px] text-taupe-600 flex items-center gap-2">
+                <x-icon name="info" class="w-3.5 h-3.5 text-gold-600 shrink-0" />
+                <span x-show="method === 'gcash'">Enter the 13-digit GCash Ref # from your receipt SMS/app so the owner can confirm faster.</span>
+                <span x-show="method === 'maya'" x-cloak>Enter your Maya Reference ID and attach the confirmation screenshot below.</span>
+                <span x-show="method === 'bank_transfer'" x-cloak>Include InstaPay/PESONet transaction reference number and sender bank name.</span>
+                <span x-show="method === 'cash'" x-cloak>Hand payment to your landlord/caretaker; upload signed cash acknowledgment slip if available.</span>
             </div>
 
             <div>

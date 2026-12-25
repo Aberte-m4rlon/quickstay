@@ -31,12 +31,40 @@
     </div>
 
     {{-- Invoices List --}}
-    <section class="space-y-3">
-        <h2 class="font-display text-lg font-extrabold text-charcoal-900">Monthly Rent Statements</h2>
-        <div class="space-y-4">
+    <section class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h2 class="font-display text-lg font-extrabold text-charcoal-900">
+                Monthly Rent Statements (<span data-filter-count="tenant-invoices">{{ $invoices->count() }}</span>)
+            </h2>
+        </div>
+
+        @if($invoices->isNotEmpty())
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div data-filter-group="tenant-invoices" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter rent statements">
+                    <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-charcoal-900 text-ivory-100 border-charcoal-900 transition active:scale-95">All</button>
+                    <button type="button" data-filter-value="open" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Open / Unpaid</button>
+                    <button type="button" data-filter-value="partially_paid" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Partially Paid</button>
+                    <button type="button" data-filter-value="overdue" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Overdue</button>
+                    <button type="button" data-filter-value="paid" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Paid</button>
+                </div>
+                <div class="relative w-full md:w-64">
+                    <x-icon name="search" class="w-3.5 h-3.5 text-taupe-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input type="search" data-filter-search="tenant-invoices" placeholder="Search statement, house, INV..."
+                        class="w-full min-h-[36px] pl-8 pr-3 py-1.5 rounded-full border border-beige-200 bg-white text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                </div>
+            </div>
+            <div data-filter-empty="tenant-invoices" class="hidden qs-card p-8 text-center text-sm text-taupe-500">
+                No rent statements match your filter.
+            </div>
+        @endif
+
+        <div data-filter-list="tenant-invoices" class="space-y-4">
             @forelse($invoices as $inv)
-                @php $rem = $inv->remainingBalance(); @endphp
-                <article class="qs-card p-5 sm:p-6 space-y-4">
+                @php
+                    $rem = $inv->remainingBalance();
+                    $invTags = strtolower((string) $inv->status) . ($rem > 0 ? ' open' : '');
+                @endphp
+                <article data-filter-item="tenant-invoices" data-filter-tags="{{ $invTags }}" class="qs-card p-5 sm:p-6 space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-beige-100 pb-3.5">
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
@@ -108,7 +136,7 @@
     <section class="space-y-3">
         <h2 class="font-display text-lg font-extrabold text-charcoal-900">Payment History &amp; Receipts</h2>
         <div class="qs-table-wrap shadow-soft">
-            <table class="qs-table qs-table-responsive text-sm">
+            <table class="qs-table qs-table-responsive text-sm" data-sortable-table>
                 <thead>
                     <tr><th>Receipt #</th><th>Statement</th><th>Method &amp; Ref</th><th>Amount</th><th>Status</th><th>Date</th><th class="text-right">Receipt</th></tr>
                 </thead>

@@ -194,6 +194,17 @@
                     <x-icon name="headphones" class="w-4 h-4 text-gold-600" /><span>Support</span>
                 </a>
             </div>
+
+            <div class="pt-3 border-t border-beige-100 flex items-center justify-between gap-2.5">
+                <a href="{{ route('owner.profile.edit') }}" class="flex-1 qs-btn-cream px-4 py-2.5 rounded-xl text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                    <x-icon name="user" class="w-4 h-4 text-gold-600" />
+                    <span>My Profile</span>
+                </a>
+                <button type="button" data-open-dialog="logoutConfirmModal" class="flex-1 px-4 py-2.5 rounded-xl bg-danger-50 hover:bg-danger-100 border border-danger-200 text-danger-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition active:scale-95">
+                    <x-icon name="log-out" class="w-4 h-4" />
+                    <span>Sign Out</span>
+                </button>
+            </div>
         </div>
     </dialog>
 @endsection

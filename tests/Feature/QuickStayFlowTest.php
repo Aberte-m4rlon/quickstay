@@ -459,4 +459,44 @@ class QuickStayFlowTest extends TestCase
         $draft = Property::where('title', 'Puerto Galera Draft Stay')->firstOrFail();
         $this->assertSame('draft', $draft->publication_status);
     }
+
+    public function test_owner_has_accessible_sign_out_and_both_roles_render_interactive_tools(): void
+    {
+        $owner = User::where('email', 'owner@example.com')->firstOrFail();
+        $renter = User::where('email', 'renter@example.com')->firstOrFail();
+
+        $ownerResp = $this->actingAs($owner)->get(route('owner.dashboard'));
+        $ownerResp->assertOk();
+        $ownerResp->assertSee('data-open-dialog="logoutConfirmModal"', false);
+        $ownerResp->assertSee('id="ownerModulesModal"', false);
+        $ownerResp->assertSee('id="quickCommandModal"', false);
+        $ownerResp->assertSee('data-filter-search="owner-props"', false);
+        $ownerResp->assertSee('Quick Actions');
+
+        $this->actingAs($owner)->get(route('owner.profile.edit'))
+            ->assertOk()
+            ->assertSee('Session &amp; Security', false)
+            ->assertSee('data-open-dialog="logoutConfirmModal"', false);
+
+        $this->actingAs($owner)->get(route('owner.tenants.index'))
+            ->assertOk()
+            ->assertSee('data-filter-search="owner-tenants"', false)
+            ->assertSee('data-sortable-table', false);
+
+        $this->actingAs($renter)->get(route('tenant.dashboard'))
+            ->assertOk()
+            ->assertSee('Your Boarding Journey')
+            ->assertSee('id="quickCommandModal"', false);
+
+        $this->actingAs($renter)->get(route('renter.dashboard'))
+            ->assertOk()
+            ->assertSee('Compare Stay')
+            ->assertSee('id="compareStaysModal"', false)
+            ->assertSee('data-filter-search="renter-cards"', false);
+
+        $this->actingAs($renter)->get(route('tenant.payments'))
+            ->assertOk()
+            ->assertSee('data-filter-search="tenant-invoices"', false)
+            ->assertSee('data-sortable-table', false);
+    }
 }

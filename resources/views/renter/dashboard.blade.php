@@ -167,23 +167,36 @@
 
         {{-- All Properties Grid --}}
         <section id="renterDirectorySection" class="space-y-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                 <h2 class="font-display text-xl font-extrabold text-charcoal-900">
-                    {{ request()->boolean('saved') ? 'My Saved Favorites' : 'All Verified Properties' }} ({{ $properties->count() }})
+                    {{ request()->boolean('saved') ? 'My Saved Favorites' : 'All Verified Properties' }} (<span data-filter-count="renter-cards">{{ $properties->count() }}</span>)
                 </h2>
-                <form method="GET" action="{{ route('renter.dashboard') }}" class="flex items-center gap-2">
-                    @foreach(request()->except('sort') as $k => $v)
-                        <input type="hidden" name="{{ $k }}" value="{{ $v }}">
-                    @endforeach
-                    <label for="renter-sort" class="text-xs font-semibold text-taupe-500">Sort by:</label>
-                    <select id="renter-sort" name="sort" class="min-h-[38px] px-3 py-1.5 rounded-full border border-beige-200 bg-white text-xs font-semibold text-charcoal-900">
-                        <option value="featured" @selected(request('sort', 'featured') === 'featured')>Featured</option>
-                        <option value="price_asc" @selected(request('sort') === 'price_asc')>Price: Low to High</option>
-                        <option value="price_desc" @selected(request('sort') === 'price_desc')>Price: High to Low</option>
-                        <option value="newest" @selected(request('sort') === 'newest')>Newest</option>
-                    </select>
-                    <button type="submit" class="qs-btn-cream px-3.5 py-1.5 rounded-full text-xs">Go</button>
-                </form>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    @if($properties->isNotEmpty())
+                        <div class="relative w-full sm:w-56">
+                            <x-icon name="search" class="w-3.5 h-3.5 text-taupe-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                            <input type="search" data-filter-search="renter-cards" placeholder="Quick filter cards..."
+                                class="w-full min-h-[38px] pl-8 pr-3 py-1.5 rounded-full border border-beige-200 bg-white text-xs text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                        </div>
+                    @endif
+                    <form method="GET" action="{{ route('renter.dashboard') }}" class="flex items-center gap-2">
+                        @foreach(request()->except('sort') as $k => $v)
+                            <input type="hidden" name="{{ $k }}" value="{{ $v }}">
+                        @endforeach
+                        <label for="renter-sort" class="text-xs font-semibold text-taupe-500">Sort by:</label>
+                        <select id="renter-sort" name="sort" class="min-h-[38px] px-3 py-1.5 rounded-full border border-beige-200 bg-white text-xs font-semibold text-charcoal-900">
+                            <option value="featured" @selected(request('sort', 'featured') === 'featured')>Featured</option>
+                            <option value="price_asc" @selected(request('sort') === 'price_asc')>Price: Low to High</option>
+                            <option value="price_desc" @selected(request('sort') === 'price_desc')>Price: High to Low</option>
+                            <option value="newest" @selected(request('sort') === 'newest')>Newest</option>
+                        </select>
+                        <button type="submit" class="qs-btn-cream px-3.5 py-1.5 rounded-full text-xs">Go</button>
+                    </form>
+                </div>
+            </div>
+
+            <div data-filter-empty="renter-cards" class="hidden qs-card p-8 text-center text-sm text-taupe-500">
+                No loaded boarding houses match that quick keyword.
             </div>
 
             <div id="emptySavedFilterState" class="hidden qs-card p-8 text-center space-y-2">
@@ -195,10 +208,46 @@
             </div>
 
             @if($properties->isNotEmpty())
-                <div class="qs-feed-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
+                <div data-filter-list="renter-cards" class="qs-feed-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 md:gap-6">
                     @foreach($properties as $idx => $property)
-                        <div data-renter-property-item data-property-id="{{ $property->id }}" data-reveal data-reveal-delay="{{ ($idx % 3) * 70 }}">
-                            <x-property-card :property="$property" :adaptive="true" />
+                        @php
+                            $cAvg = $property->relationLoaded('feedbacks') ? round((float) ($property->feedbacks->avg('rating') ?? 0), 1) : 0;
+                            $cPayload = [
+                                'id' => $property->id,
+                                'title' => $property->title,
+                                'city' => ($property->barangay ? 'Brgy. ' . $property->barangay . ', ' : '') . ($property->city ?: 'Mindoro'),
+                                'price' => (float) $property->price,
+                                'type' => $property->property_type ?: 'Boarding House',
+                                'status' => ucfirst((string) $property->status),
+                                'verified' => (bool) $property->is_verified,
+                                'deposit' => (float) ($property->deposit_amount ?? $property->price),
+                                'advance' => (int) ($property->advance_months ?? 1),
+                                'curfew' => $property->curfew_time ?: '10:30 PM',
+                                'rating' => $cAvg > 0 ? number_format($cAvg, 1) . ' / 5' : 'New',
+                                'image' => $property->display_image,
+                                'url' => route('renter.properties.show', $property->id),
+                            ];
+                        @endphp
+                        <div data-renter-property-item
+                             data-property-id="{{ $property->id }}"
+                             data-filter-item="renter-cards"
+                             data-filter-tags="{{ strtolower((string) $property->status) }}"
+                             data-reveal data-reveal-delay="{{ ($idx % 3) * 70 }}"
+                             class="flex flex-col gap-2">
+                            <div class="flex-1">
+                                <x-property-card :property="$property" :adaptive="true" />
+                            </div>
+                            <div class="flex items-center justify-between px-1">
+                                <button type="button"
+                                    data-compare-toggle="{{ $property->id }}"
+                                    data-compare-json="{{ json_encode($cPayload) }}"
+                                    aria-pressed="false"
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-[11px] font-semibold text-charcoal-800 transition active:scale-95">
+                                    <x-icon name="sliders-horizontal" class="w-3 h-3 text-gold-600" />
+                                    <span data-compare-label>Compare Stay</span>
+                                </button>
+                                <span class="text-[11px] text-taupe-500 font-medium">{{ $property->curfew_time ?: 'Flexible / 10:30 PM' }}</span>
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -220,6 +269,39 @@
                 </div>
             @endif
         </section>
+
+        {{-- Floating Interactive Compare Stays Bar --}}
+        <div id="qsCompareTray" hidden class="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl bg-charcoal-900 text-ivory-100 border border-gold-500/50 shadow-elevated px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-xl bg-gold-500 text-charcoal-900 font-bold text-xs flex items-center justify-center shrink-0" data-compare-count>0</span>
+                <div class="min-w-0">
+                    <div class="text-xs font-bold text-white truncate">Boarding Houses Selected for Comparison</div>
+                    <div class="text-[11px] text-ivory-200/75 truncate" data-compare-names>Select 2–3 boarding houses to compare side-by-side</div>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 ml-auto">
+                <button type="button" data-compare-clear class="px-3 py-1.5 rounded-full border border-charcoal-700 hover:bg-charcoal-800 text-xs font-semibold text-ivory-200 transition">Clear</button>
+                <button type="button" data-open-dialog="compareStaysModal" data-compare-open class="qs-shine qs-btn-gold px-4 py-1.5 rounded-full text-xs font-bold disabled:opacity-45" disabled>
+                    Compare Now
+                </button>
+            </div>
+        </div>
+
+        {{-- Side-by-Side Comparison Modal --}}
+        <dialog id="compareStaysModal" class="qs-dialog qs-dialog-lg" closedby="any" aria-labelledby="compareStaysTitle">
+            <div class="p-5 sm:p-6 space-y-4">
+                <div class="flex items-start justify-between gap-3 border-b border-beige-100 pb-3">
+                    <div>
+                        <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-cream-100 text-gold-700 border border-beige-200">Side-by-Side Comparison</span>
+                        <h2 id="compareStaysTitle" class="font-display text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1">Compare Mindoro Boarding Houses</h2>
+                    </div>
+                    <button type="button" data-close-dialog aria-label="Close comparison" class="w-9 h-9 rounded-full bg-cream-100 hover:bg-cream-200 text-charcoal-800 border border-beige-200 flex items-center justify-center shrink-0">
+                        <x-icon name="x" class="w-4 h-4" />
+                    </button>
+                </div>
+                <div id="qsCompareBody" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[68vh] overflow-y-auto pr-1"></div>
+            </div>
+        </dialog>
 
         {{-- My Sent Inquiries --}}
         <section id="renter-inquiries" class="space-y-4">
