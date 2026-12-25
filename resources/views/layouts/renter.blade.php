@@ -68,7 +68,7 @@
         </a>
         <a href="{{ route('renter.messages.index') }}" class="qs-dock-item relative" data-active="{{ (request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) ? 'true' : 'false' }}" @if(request()->routeIs('renter.messages.*') || request()->routeIs('messages.*')) aria-current="page" @endif>
             <x-icon name="message-square" class="w-5 h-5" />
-            <span>Messages</span>
+            <span>Inbox</span>
             @if($renterUnreadCount > 0)
                 <span class="absolute top-1.5 right-3 w-2 h-2 rounded-full bg-gold-500"></span>
             @endif

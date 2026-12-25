@@ -80,10 +80,10 @@
         <div class="flex-1 min-w-0 flex flex-col">
             <header id="qs-site-header" data-site-header data-scrolled="false" class="sticky top-0 z-30 qs-header">
                 <div class="qs-scroll-progress" aria-hidden="true"></div>
-                <div class="px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+                <div class="px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
                     {{-- Mobile Brand Logo on Left (< lg); Desktop Page Title on Left (>= lg) --}}
-                    <div class="flex items-center gap-3 min-w-0">
-                        <a href="{{ route('home') }}" class="lg:hidden rounded-xl transition-transform active:scale-95 shrink-0" aria-label="QuickStay Home">
+                    <div class="flex items-center gap-2 sm:gap-3 min-w-0 shrink">
+                        <a href="{{ route('home') }}" class="lg:hidden rounded-xl transition-transform active:scale-95 min-w-0 truncate" aria-label="QuickStay Home">
                             <x-brand-logo size="sm" />
                         </a>
                         <div class="hidden lg:block min-w-0">
@@ -93,7 +93,7 @@
                     </div>
 
                     {{-- Right Actions: Mobile = Strictly Account Icon + Sign Out + Owner CTA (NO HAMBURGER); Desktop = Quick Jump + Topbar actions + Bell + Dropdown --}}
-                    <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+                    <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
                         <button type="button"
                             data-open-dialog="quickCommandModal"
                             aria-label="Quick Jump and Search (Ctrl+K)"
@@ -107,15 +107,15 @@
                             @yield('topbar-actions')
                         </div>
 
-                        <a href="{{ route('notifications.index') }}" aria-label="Notifications" class="qs-bell-link relative w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
+                        <a href="{{ route('notifications.index') }}" aria-label="Notifications" class="qs-bell-link relative w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
                             <x-icon name="bell" class="w-4 h-4 text-charcoal-800" />
                             @if($unreadAlerts > 0)
-                                <span class="qs-unread-pill absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold-500 text-charcoal-900 text-[10px] font-bold flex items-center justify-center">{{ $unreadAlerts }}</span>
+                                <span class="qs-unread-pill absolute -top-0.5 -right-0.5 min-w-[16px] sm:min-w-[18px] h-[16px] sm:h-[18px] px-1 rounded-full bg-gold-500 text-charcoal-900 text-[9px] sm:text-[10px] font-bold flex items-center justify-center">{{ $unreadAlerts }}</span>
                             @endif
                         </a>
 
                         {{-- Mobile Quick Account Icon + Explicit Sign Out Button for ALL Roles (Strictly Zero Hamburger) --}}
-                        <a href="{{ $profileRoute }}" aria-label="My Profile" class="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
+                        <a href="{{ $profileRoute }}" aria-label="My Profile" class="lg:hidden w-8 h-8 sm:w-10 sm:h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition active:scale-95 shrink-0">
                             @if($authUser->avatar_url)
                                 <img src="{{ $authUser->avatar_url }}" alt="{{ $authUser->name }}" class="w-full h-full rounded-full object-cover">
                             @else
@@ -124,15 +124,15 @@
                         </a>
 
                         @if($role === 'owner')
-                            <a href="{{ route('owner.properties.create') }}" aria-label="Add Boarding House" class="lg:hidden qs-shine qs-btn-gold px-2.5 sm:px-3.5 py-2 rounded-full text-xs whitespace-nowrap min-h-[36px] inline-flex items-center gap-1">
-                                <x-icon name="plus" class="w-3.5 h-3.5" />
+                            <a href="{{ route('owner.properties.create') }}" aria-label="Add Boarding House" class="lg:hidden qs-shine qs-btn-gold px-2 sm:px-3.5 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-xs whitespace-nowrap min-h-[32px] sm:min-h-[36px] inline-flex items-center gap-1">
+                                <x-icon name="plus" class="w-3 h-3 sm:w-3.5 sm:h-3.5" />
                                 <span class="hidden sm:inline">Add House</span>
                                 <span class="sm:hidden">House</span>
                             </a>
                         @endif
 
                         <button type="button" data-open-dialog="logoutConfirmModal" aria-label="Sign Out" title="Sign Out"
-                            class="lg:hidden px-2.5 sm:px-3 py-2 rounded-full border border-beige-200 bg-white hover:bg-danger-50 text-xs font-semibold text-charcoal-800 hover:text-danger-700 whitespace-nowrap min-h-[36px] inline-flex items-center gap-1.5 transition active:scale-95">
+                            class="lg:hidden {{ $role === 'owner' ? 'w-8 h-8 sm:w-auto sm:px-3' : 'px-2.5 sm:px-3' }} py-1.5 sm:py-2 rounded-full border border-beige-200 bg-white hover:bg-danger-50 text-xs font-semibold text-charcoal-800 hover:text-danger-700 whitespace-nowrap min-h-[32px] sm:min-h-[36px] inline-flex items-center justify-center gap-1.5 transition active:scale-95 shrink-0">
                             <x-icon name="log-out" class="w-3.5 h-3.5" />
                             <span class="{{ $role === 'owner' ? 'hidden sm:inline' : '' }}">Sign Out</span>
                         </button>

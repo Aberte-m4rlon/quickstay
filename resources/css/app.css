@@ -2089,3 +2089,8 @@ table[data-sortable-table] thead th[aria-sort]:hover {
     color: #242321;
     background-color: rgba(201, 150, 66, 0.08);
 }
+
+/* Prevent mobile dock labels from ever wrapping to a second line at 360px */
+.qs-mobile-dock .qs-dock-item span {
+    white-space: nowrap;
+}

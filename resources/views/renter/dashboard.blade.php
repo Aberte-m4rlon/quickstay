@@ -271,19 +271,21 @@
         </section>
 
         {{-- Floating Interactive Compare Stays Bar --}}
-        <div id="qsCompareTray" hidden class="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-1.5rem)] max-w-2xl rounded-2xl bg-charcoal-900 text-ivory-100 border border-gold-500/50 shadow-elevated px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-                <span class="w-8 h-8 rounded-xl bg-gold-500 text-charcoal-900 font-bold text-xs flex items-center justify-center shrink-0" data-compare-count>0</span>
-                <div class="min-w-0">
-                    <div class="text-xs font-bold text-white truncate">Boarding Houses Selected for Comparison</div>
-                    <div class="text-[11px] text-ivory-200/75 truncate" data-compare-names>Select 2–3 boarding houses to compare side-by-side</div>
+        <div class="fixed bottom-20 lg:bottom-5 inset-x-0 z-40 px-3 sm:px-6 lg:pr-20 pointer-events-none flex justify-center">
+            <div id="qsCompareTray" hidden class="pointer-events-auto w-full max-w-xl rounded-2xl bg-charcoal-900 text-ivory-100 border border-gold-500/50 shadow-elevated px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-8 h-8 rounded-xl bg-gold-500 text-charcoal-900 font-bold text-xs flex items-center justify-center shrink-0" data-compare-count>0</span>
+                    <div class="min-w-0">
+                        <div class="text-xs font-bold text-white truncate">Boarding Houses Selected for Comparison</div>
+                        <div class="text-[11px] text-ivory-200/75 truncate" data-compare-names>Select 2–3 boarding houses to compare side-by-side</div>
+                    </div>
                 </div>
-            </div>
-            <div class="flex items-center gap-2 shrink-0 ml-auto">
-                <button type="button" data-compare-clear class="px-3 py-1.5 rounded-full border border-charcoal-700 hover:bg-charcoal-800 text-xs font-semibold text-ivory-200 transition">Clear</button>
-                <button type="button" data-open-dialog="compareStaysModal" data-compare-open class="qs-shine qs-btn-gold px-4 py-1.5 rounded-full text-xs font-bold disabled:opacity-45" disabled>
-                    Compare Now
-                </button>
+                <div class="flex items-center gap-2 shrink-0 ml-auto">
+                    <button type="button" data-compare-clear class="px-3 py-1.5 rounded-full border border-charcoal-700 hover:bg-charcoal-800 text-xs font-semibold text-ivory-200 transition">Clear</button>
+                    <button type="button" data-open-dialog="compareStaysModal" data-compare-open class="qs-shine qs-btn-gold px-4 py-1.5 rounded-full text-xs font-bold disabled:opacity-45" disabled>
+                        Compare Now
+                    </button>
+                </div>
             </div>
         </div>
 
