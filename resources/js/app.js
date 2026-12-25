@@ -1298,14 +1298,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (form.hasAttribute('data-chat-form')) return;
 
         form.addEventListener('invalid', (ev) => {
+            const target = ev.target;
+            if (target && target.classList) {
+                target.classList.remove('qs-is-invalid');
+                void target.offsetWidth;
+                target.classList.add('qs-is-invalid');
+                const clearInvalid = () => target.classList.remove('qs-is-invalid');
+                target.addEventListener('input', clearInvalid, { once: true });
+                target.addEventListener('change', clearInvalid, { once: true });
+                setTimeout(clearInvalid, 700);
+            }
             const firstInvalid = form.querySelector(':invalid');
-            if (firstInvalid === ev.target) {
+            if (firstInvalid === target) {
                 firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 showToast('Please complete all highlighted required fields before submitting.');
             }
             form.querySelectorAll('button[type="submit"]').forEach((b) => {
                 b.dataset.submitted = 'false';
-                b.classList.remove('opacity-80', 'cursor-wait');
+                b.classList.remove('opacity-80', 'cursor-wait', 'qs-submit-busy');
+                b.querySelector('.qs-btn-spinner')?.remove();
             });
         }, true);
 
@@ -1360,7 +1371,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (submitter && submitter.dataset.submitted !== 'true' && !submitter.hasAttribute('data-no-loading')) {
                 submitter.dataset.submitted = 'true';
-                submitter.classList.add('opacity-80', 'cursor-wait');
+                submitter.classList.add('opacity-80', 'cursor-wait', 'qs-submit-busy');
+                if (!submitter.querySelector('.qs-btn-spinner') && !submitter.classList.contains('qs-heart-btn')) {
+                    const spinner = document.createElement('span');
+                    spinner.className = 'qs-btn-spinner';
+                    spinner.setAttribute('aria-hidden', 'true');
+                    submitter.prepend(spinner);
+                }
             }
         });
     });
@@ -1981,3 +1998,5 @@ function initLiveChat(csrfToken, showToast) {
         }, 5000);
     });
 }
+
+import './micro-interactions';

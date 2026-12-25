@@ -56,10 +56,10 @@
                     @php
                         $unreadAlerts = auth()->user()->unreadNotificationsCount();
                     @endphp
-                    <a href="{{ route('notifications.index') }}" aria-label="Notifications" class="relative w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition">
+                    <a href="{{ route('notifications.index') }}" aria-label="Notifications" class="qs-bell-link relative w-10 h-10 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 flex items-center justify-center shadow-sm transition">
                         <x-icon name="bell" class="w-4 h-4 text-charcoal-800" />
                         @if($unreadAlerts > 0)
-                            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold-500 text-charcoal-900 text-[10px] font-bold flex items-center justify-center">{{ $unreadAlerts }}</span>
+                            <span class="qs-unread-pill absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-gold-500 text-charcoal-900 text-[10px] font-bold flex items-center justify-center">{{ $unreadAlerts }}</span>
                         @endif
                     </a>
 

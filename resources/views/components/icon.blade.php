@@ -2,7 +2,8 @@
 
 @php
     $attrs = $attributes->merge([
-        'class' => trim('lucide shrink-0 ' . $class),
+        'class' => trim('lucide lucide-' . $name . ' shrink-0 ' . $class),
+        'data-icon' => $name,
         'viewBox' => '0 0 24 24',
         'fill' => $fill,
         'stroke' => 'currentColor',

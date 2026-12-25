@@ -238,18 +238,25 @@
             'icon' => 'check-circle-2',
         ],
     ];
-    $cfg = $map[strtolower((string) $type)] ?? [
+    $typeKey = strtolower((string) $type);
+    $cfg = $map[$typeKey] ?? [
         'label' => ucfirst(str_replace('_', ' ', (string) $type)),
         'classes' => 'bg-cream-100 text-charcoal-800 border-beige-200',
         'dot' => 'bg-taupe-500',
     ];
+    $livePulse = in_array($typeKey, ['available', 'partial', 'pending', 'pending_verification', 'reserved', 'new', 'overdue', 'in_progress', 'open', 'expiring_soon', 'pending_signature'], true);
 @endphp
 
-<span {{ $attributes->merge(['class' => "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap {$cfg['classes']}"]) }}>
+<span {{ $attributes->merge(['class' => "qs-status-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap {$cfg['classes']}"]) }}>
     @if(!empty($cfg['icon']))
         <x-icon :name="$cfg['icon']" class="w-3.5 h-3.5 text-charcoal-900" />
     @else
-        <span class="w-1.5 h-1.5 rounded-full {{ $cfg['dot'] }}" aria-hidden="true"></span>
+        <span class="relative inline-flex items-center justify-center w-1.5 h-1.5 shrink-0" aria-hidden="true">
+            @if($livePulse)
+                <span class="qs-dot-live {{ $cfg['dot'] }}"></span>
+            @endif
+            <span class="relative w-1.5 h-1.5 rounded-full {{ $cfg['dot'] }}"></span>
+        </span>
     @endif
     <span>{{ $cfg['label'] }}</span>
 </span>

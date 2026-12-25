@@ -23,9 +23,9 @@
         : 'bg-charcoal-900 border-gold-500/70 shadow-sm';
 @endphp
 
-<span class="inline-flex items-center gap-2 sm:gap-2.5 select-none min-w-0">
-    <span class="{{ $iconWrap }} {{ $ringStyle }} border flex items-center justify-center shrink-0">
-        <svg class="{{ $svgSize }}" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+<span class="group/brand inline-flex items-center gap-2 sm:gap-2.5 select-none min-w-0">
+    <span class="qs-brand-mark {{ $iconWrap }} {{ $ringStyle }} border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover/brand:-translate-y-0.5">
+        <svg class="{{ $svgSize }} transition-transform duration-300 group-hover/brand:scale-105" viewBox="0 0 36 36" fill="none" aria-hidden="true">
             <path d="M8.5 16L18 8L27.5 16" stroke="#E6B45E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
             <path d="M25 16.2C25 21.3 18 28.2 18 28.2C18 28.2 11 21.3 11 16.2C11 12.334 14.134 9.2 18 9.2C21.866 9.2 25 12.334 25 16.2Z" fill="#C99642" fill-opacity="0.24" stroke="#FAF8F3" stroke-width="1.9" stroke-linejoin="round" />
             <circle cx="18" cy="16" r="2.5" fill="#E6B45E" />

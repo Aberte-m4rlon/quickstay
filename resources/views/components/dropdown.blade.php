@@ -30,7 +30,7 @@ $width = match ($width) {
             class="absolute z-50 mt-2 {{ $width }} rounded-2xl shadow-elevated {{ $alignmentClasses }}"
             style="display: none;"
             @click="open = false">
-        <div class="rounded-2xl border border-beige-200 {{ $contentClasses }}">
+        <div class="qs-dropdown-panel rounded-2xl border border-beige-200 {{ $contentClasses }}">
             {{ $content }}
         </div>
     </div>

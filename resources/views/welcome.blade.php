@@ -70,8 +70,8 @@
                 <form action="{{ route('home') }}#listings" method="GET"
                     class="bg-white p-3 sm:p-2.5 rounded-2xl sm:rounded-full shadow-elevated border border-beige-200 grid grid-cols-1 md:grid-cols-12 gap-2 sm:gap-1 items-center text-charcoal-900">
                     {{-- Municipality / Keyword --}}
-                    <div class="md:col-span-4 flex items-center gap-3 px-3.5 py-2 rounded-xl md:rounded-full hover:bg-ivory-100 transition">
-                        <span class="w-9 h-9 rounded-full bg-cream-100 text-charcoal-800 flex items-center justify-center shrink-0">
+                    <div class="qs-search-segment md:col-span-4 flex items-center gap-3 px-3.5 py-2 rounded-xl md:rounded-full hover:bg-ivory-100 transition">
+                        <span class="qs-seg-icon w-9 h-9 rounded-full bg-cream-100 text-charcoal-800 flex items-center justify-center shrink-0">
                             <x-icon name="map-pin" class="w-4 h-4 text-gold-600" />
                         </span>
                         <div class="min-w-0 flex-1">
@@ -88,8 +88,8 @@
                     </div>
 
                     {{-- Boarding Type --}}
-                    <div class="md:col-span-3 flex items-center gap-3 px-3.5 py-2 border-t md:border-t-0 md:border-l border-beige-200 rounded-xl md:rounded-none hover:bg-ivory-100 transition">
-                        <span class="w-9 h-9 rounded-full bg-cream-100 text-charcoal-800 flex items-center justify-center shrink-0">
+                    <div class="qs-search-segment md:col-span-3 flex items-center gap-3 px-3.5 py-2 border-t md:border-t-0 md:border-l border-beige-200 rounded-xl md:rounded-none hover:bg-ivory-100 transition">
+                        <span class="qs-seg-icon w-9 h-9 rounded-full bg-cream-100 text-charcoal-800 flex items-center justify-center shrink-0">
                             <x-icon name="bed-double" class="w-4 h-4 text-gold-600" />
                         </span>
                         <div class="min-w-0 flex-1">
@@ -104,8 +104,8 @@
                     </div>
 
                     {{-- Monthly Budget --}}
-                    <div class="md:col-span-3 flex items-center gap-3 px-3.5 py-2 border-t md:border-t-0 md:border-l border-beige-200 rounded-xl md:rounded-none hover:bg-ivory-100 transition">
-                        <span class="w-9 h-9 rounded-full bg-cream-100 text-charcoal-800 flex items-center justify-center shrink-0">
+                    <div class="qs-search-segment md:col-span-3 flex items-center gap-3 px-3.5 py-2 border-t md:border-t-0 md:border-l border-beige-200 rounded-xl md:rounded-none hover:bg-ivory-100 transition">
+                        <span class="qs-seg-icon w-9 h-9 rounded-full bg-cream-100 text-charcoal-800 flex items-center justify-center shrink-0">
                             <x-icon name="wallet" class="w-4 h-4 text-gold-600" />
                         </span>
                         <div class="min-w-0 flex-1">
@@ -136,8 +136,8 @@
     <section aria-label="Mindoro verified metrics" class="bg-ivory-100 border-b border-beige-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
             <dl data-reveal class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                <div class="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
-                    <span class="w-11 h-11 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center text-gold-600 shrink-0">
+                <div class="qs-kpi-tile flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
+                    <span class="qs-kpi-icon w-11 h-11 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center text-gold-600 shrink-0">
                         <x-icon name="building-2" class="w-5 h-5" />
                     </span>
                     <div>
@@ -146,8 +146,8 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
-                    <span class="w-11 h-11 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center text-gold-600 shrink-0">
+                <div class="qs-kpi-tile flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
+                    <span class="qs-kpi-icon w-11 h-11 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center text-gold-600 shrink-0">
                         <x-icon name="bed-double" class="w-5 h-5" />
                     </span>
                     <div>
@@ -156,8 +156,8 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
-                    <span class="w-11 h-11 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center text-gold-600 shrink-0">
+                <div class="qs-kpi-tile flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
+                    <span class="qs-kpi-icon w-11 h-11 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center text-gold-600 shrink-0">
                         <x-icon name="map-pin" class="w-5 h-5" />
                     </span>
                     <div>
@@ -166,8 +166,8 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
-                    <span class="w-11 h-11 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center text-gold-600 shrink-0">
+                <div class="qs-kpi-tile flex items-center gap-3.5 p-3.5 sm:p-4 rounded-2xl bg-white border border-beige-200 shadow-sm">
+                    <span class="qs-kpi-icon w-11 h-11 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center text-gold-600 shrink-0">
                         <x-icon name="star" class="w-5 h-5 fill-gold-400" />
                     </span>
                     <div>
@@ -401,8 +401,8 @@
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-charcoal-800">
-                        <div class="flex items-start gap-3">
-                            <span class="w-8 h-8 rounded-full bg-gold-500 text-charcoal-900 font-bold text-sm flex items-center justify-center shrink-0">1</span>
+                        <div class="qs-kpi-tile p-2 -m-2 rounded-2xl border border-transparent hover:border-charcoal-700 hover:bg-charcoal-800/50 flex items-start gap-3">
+                            <span class="qs-kpi-icon w-8 h-8 rounded-full bg-gold-500 text-charcoal-900 font-bold text-sm flex items-center justify-center shrink-0">1</span>
                             <div>
                                 <div class="font-bold text-sm text-white flex items-center gap-1.5">
                                     <x-icon name="map-pin" class="w-4 h-4 text-gold-400" />
@@ -412,8 +412,8 @@
                             </div>
                         </div>
 
-                        <div class="flex items-start gap-3">
-                            <span class="w-8 h-8 rounded-full bg-gold-500 text-charcoal-900 font-bold text-sm flex items-center justify-center shrink-0">2</span>
+                        <div class="qs-kpi-tile p-2 -m-2 rounded-2xl border border-transparent hover:border-charcoal-700 hover:bg-charcoal-800/50 flex items-start gap-3">
+                            <span class="qs-kpi-icon w-8 h-8 rounded-full bg-gold-500 text-charcoal-900 font-bold text-sm flex items-center justify-center shrink-0">2</span>
                             <div>
                                 <div class="font-bold text-sm text-white flex items-center gap-1.5">
                                     <x-icon name="message-circle" class="w-4 h-4 text-gold-400" />
@@ -423,8 +423,8 @@
                             </div>
                         </div>
 
-                        <div class="flex items-start gap-3">
-                            <span class="w-8 h-8 rounded-full bg-gold-500 text-charcoal-900 font-bold text-sm flex items-center justify-center shrink-0">3</span>
+                        <div class="qs-kpi-tile p-2 -m-2 rounded-2xl border border-transparent hover:border-charcoal-700 hover:bg-charcoal-800/50 flex items-start gap-3">
+                            <span class="qs-kpi-icon w-8 h-8 rounded-full bg-gold-500 text-charcoal-900 font-bold text-sm flex items-center justify-center shrink-0">3</span>
                             <div>
                                 <div class="font-bold text-sm text-white flex items-center gap-1.5">
                                     <x-icon name="shield-check" class="w-4 h-4 text-gold-400" />
@@ -459,13 +459,13 @@
                     </a>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                    <div class="p-4 rounded-2xl bg-white border border-beige-200 space-y-1.5">
-                        <x-icon name="badge-check" class="w-5 h-5 text-gold-600" />
+                    <div class="qs-kpi-tile p-4 rounded-2xl bg-white border border-beige-200 space-y-1.5">
+                        <x-icon name="badge-check" class="qs-kpi-icon w-5 h-5 text-gold-600 inline-block" />
                         <div class="font-bold text-sm text-charcoal-900">Verified Landlords</div>
                         <p class="text-xs text-taupe-500">Every owner government ID and boarding house listing is inspected before going live.</p>
                     </div>
-                    <div class="p-4 rounded-2xl bg-white border border-beige-200 space-y-1.5">
-                        <x-icon name="lock" class="w-5 h-5 text-gold-600" />
+                    <div class="qs-kpi-tile p-4 rounded-2xl bg-white border border-beige-200 space-y-1.5">
+                        <x-icon name="lock" class="qs-kpi-icon w-5 h-5 text-gold-600 inline-block" />
                         <div class="font-bold text-sm text-charcoal-900">Boarder Privacy</div>
                         <p class="text-xs text-taupe-500">Exact house pins, contracts, and co-boarders unlock only for signed-in accounts.</p>
                     </div>
