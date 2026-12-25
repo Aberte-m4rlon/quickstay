@@ -2051,3 +2051,8 @@ table tbody tr:hover {
         opacity: 1;
     }
 }
+
+/* Ensure live beacon dots never squish horizontally beside wrapped badge text */
+.qs-beacon {
+    flex-shrink: 0;
+}

@@ -27,7 +27,7 @@
             <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pb-24 lg:py-20">
                 <div class="max-w-2xl space-y-5">
                     <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal-900/80 border border-gold-400/40 text-xs font-semibold text-gold-300 qs-hero-anim" style="--qs-delay: 0ms">
-                        <span class="qs-beacon bg-gold-400" aria-hidden="true"></span>
+                        <span class="qs-beacon bg-gold-400 shrink-0" aria-hidden="true"></span>
                         <span>Verified Boarding Houses &bull; ID-Checked Owners &bull; Oriental &amp; Occidental Mindoro</span>
                     </div>
 

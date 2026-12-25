@@ -15,7 +15,7 @@
 
             <div class="relative z-10 max-w-lg space-y-6 qs-hero-anim" style="--qs-delay: 80ms">
                 <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-charcoal-900/90 border border-gold-400/40 text-xs font-semibold text-gold-300">
-                    <span class="qs-beacon bg-gold-400" aria-hidden="true"></span>
+                    <span class="qs-beacon bg-gold-400 shrink-0" aria-hidden="true"></span>
                     <span>Oriental Mindoro Boarding House Platform</span>
                 </div>
                 <h1 class="font-display text-4xl font-extrabold leading-tight text-white">
