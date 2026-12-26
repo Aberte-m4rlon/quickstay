@@ -499,4 +499,27 @@ class QuickStayFlowTest extends TestCase
             ->assertSee('data-filter-search="tenant-invoices"', false)
             ->assertSee('data-sortable-table', false);
     }
+
+    public function test_mobile_views_and_legacy_billing_redirect_render_cleanly(): void
+    {
+        $owner = User::where('email', 'owner@example.com')->firstOrFail();
+        $renter = User::where('email', 'renter@example.com')->firstOrFail();
+
+        $this->get(route('boarding-houses.index'))
+            ->assertOk()
+            ->assertSee('data-toggle-target="browseMoreFilters"', false);
+
+        $this->actingAs($owner)->get('/owner/billing')
+            ->assertRedirect('/owner/rent-collection');
+
+        $this->actingAs($owner)->get(route('owner.rooms.index'))
+            ->assertOk()
+            ->assertSee('data-open-dialog="quickCommandModal"', false)
+            ->assertSee('qs-pill-scroll', false);
+
+        $this->actingAs($renter)->get(route('renter.dashboard'))
+            ->assertOk()
+            ->assertSee('Oriental &amp; Occidental Mindoro.', false)
+            ->assertDontSee('Oriental &amp;amp; Occidental Mindoro.', false);
+    }
 }

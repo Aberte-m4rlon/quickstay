@@ -5,10 +5,10 @@
 
 @section('content')
 <div class="space-y-5">
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="qs-pill-scroll gap-2 sm:flex-wrap pb-1 sm:pb-0">
         @foreach(['all' => 'All Requests', 'pending' => 'Pending', 'open' => 'Open', 'approved' => 'Approved', 'in_progress' => 'In Progress', 'completed' => 'Completed', 'resolved' => 'Resolved', 'rejected' => 'Rejected'] as $key => $label)
             <a href="{{ route('owner.maintenance.index', ['status' => $key]) }}"
-               class="px-3.5 py-1.5 rounded-full text-xs font-bold border transition {{ ($statusFilter ?? 'all') === $key ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
+               class="px-3.5 py-1.5 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 transition {{ ($statusFilter ?? 'all') === $key ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
                 {{ $label }}
             </a>
         @endforeach

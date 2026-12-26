@@ -67,36 +67,37 @@
     </form>
 
     {{-- Clear Separation of Accounting Categories --}}
-    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3.5">
-        <div class="qs-card p-4">
-            <div class="text-[10px] font-bold uppercase text-taupe-500">Expected Rental Income</div>
-            <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) ($rep['expectedRent'] ?? 0), 2) }}</div>
-            <div class="text-[10px] text-taupe-500">Billed charges in period</div>
+    @php $netCashRep = (float) ($rep['netCashIncome'] ?? 0); @endphp
+    <div class="grid grid-cols-2 lg:grid-cols-6 gap-3 sm:gap-3.5">
+        <div class="qs-card p-3.5 sm:p-4 min-w-0">
+            <div class="text-[10px] font-bold uppercase text-taupe-500">Expected Rent</div>
+            <div class="font-mono text-base sm:text-lg font-extrabold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) ($rep['expectedRent'] ?? 0), 2) }}</div>
+            <div class="text-[10px] text-taupe-500">Billed charges</div>
         </div>
-        <div class="qs-card p-4">
-            <div class="text-[10px] font-bold uppercase text-success-700">Confirmed Collections</div>
-            <div class="font-mono text-lg font-extrabold text-success-700 mt-1">₱{{ number_format((float) ($rep['confirmedCollected'] ?? $totalCollected), 2) }}</div>
-            <div class="text-[10px] text-taupe-500">Verified cash &amp; wallet only</div>
+        <div class="qs-card p-3.5 sm:p-4 min-w-0">
+            <div class="text-[10px] font-bold uppercase text-success-700">Collected Cash</div>
+            <div class="font-mono text-base sm:text-lg font-extrabold text-success-700 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) ($rep['confirmedCollected'] ?? $totalCollected), 2) }}</div>
+            <div class="text-[10px] text-taupe-500">Verified only</div>
         </div>
-        <div class="qs-card p-4">
+        <div class="qs-card p-3.5 sm:p-4 min-w-0">
             <div class="text-[10px] font-bold uppercase text-gold-700">Pending Proofs</div>
-            <div class="font-mono text-lg font-extrabold text-gold-700 mt-1">₱{{ number_format((float) ($rep['pendingCollections'] ?? 0), 2) }}</div>
-            <div class="text-[10px] text-taupe-500">Unverified (excluded from cash)</div>
+            <div class="font-mono text-base sm:text-lg font-extrabold text-gold-700 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) ($rep['pendingCollections'] ?? 0), 2) }}</div>
+            <div class="text-[10px] text-taupe-500">Unverified review</div>
         </div>
-        <div class="qs-card p-4">
-            <div class="text-[10px] font-bold uppercase text-danger-600">Outstanding Balances</div>
-            <div class="font-mono text-lg font-extrabold text-danger-600 mt-1">₱{{ number_format((float) ($rep['outstandingReceivables'] ?? $outstandingRent), 2) }}</div>
+        <div class="qs-card p-3.5 sm:p-4 min-w-0">
+            <div class="text-[10px] font-bold uppercase text-danger-600">Outstanding</div>
+            <div class="font-mono text-base sm:text-lg font-extrabold text-danger-600 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) ($rep['outstandingReceivables'] ?? $outstandingRent), 2) }}</div>
             <div class="text-[10px] text-danger-700">Overdue: ₱{{ number_format((float) ($rep['overdueReceivables'] ?? 0), 0) }}</div>
         </div>
-        <div class="qs-card p-4">
-            <div class="text-[10px] font-bold uppercase text-taupe-500">Recorded Expenses</div>
-            <div class="font-mono text-lg font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) ($rep['totalExpenses'] ?? $totalExpenses), 2) }}</div>
-            <div class="text-[10px] text-taupe-500">Operating disbursements</div>
+        <div class="qs-card p-3.5 sm:p-4 min-w-0">
+            <div class="text-[10px] font-bold uppercase text-taupe-500">Expenses</div>
+            <div class="font-mono text-base sm:text-lg font-extrabold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) ($rep['totalExpenses'] ?? $totalExpenses), 2) }}</div>
+            <div class="text-[10px] text-taupe-500">Operating costs</div>
         </div>
-        <div class="qs-card p-4 bg-charcoal-900 text-ivory-100 border-charcoal-800">
-            <div class="text-[10px] font-bold uppercase text-gold-400">Net Cash Collection</div>
-            <div class="font-mono text-lg font-extrabold text-ivory-100 mt-1">₱{{ number_format((float) ($rep['netCashIncome'] ?? 0), 2) }}</div>
-            <div class="text-[10px] text-ivory-200/75">Confirmed minus Expenses</div>
+        <div class="qs-card p-3.5 sm:p-4 bg-charcoal-900 text-ivory-100 border-charcoal-800 min-w-0">
+            <div class="text-[10px] font-bold uppercase text-gold-400">Net Cash</div>
+            <div class="font-mono text-base sm:text-lg font-extrabold text-ivory-100 mt-1 whitespace-nowrap tabular-nums">{{ $netCashRep < 0 ? '-₱' . number_format(abs($netCashRep), 2) : '₱' . number_format($netCashRep, 2) }}</div>
+            <div class="text-[10px] text-ivory-200/75">Cash minus exp.</div>
         </div>
     </div>
 

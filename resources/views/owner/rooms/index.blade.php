@@ -23,19 +23,20 @@
         </div>
     @else
         {{-- Boarding House Selector Tabs + Add Room Button --}}
-        <div class="flex flex-wrap items-center justify-between gap-3">
-            <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="qs-pill-scroll gap-2 sm:flex-wrap pb-1 sm:pb-0">
                 @foreach($properties as $prop)
                     <a href="{{ route('owner.rooms.index', ['property_id' => $prop->id]) }}"
-                       class="px-4 py-2 rounded-full text-xs font-semibold border transition {{ $selectedProperty && $selectedProperty->id === $prop->id ? 'bg-charcoal-900 text-gold-400 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
+                       class="px-4 py-2 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 transition {{ $selectedProperty && $selectedProperty->id === $prop->id ? 'bg-charcoal-900 text-gold-400 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
                         {{ $prop->title }}
                     </a>
                 @endforeach
             </div>
             @if($selectedProperty)
-                <button type="button" data-open-dialog="addRoomModal" class="qs-shine qs-btn-gold px-4 py-2 rounded-full text-xs font-bold inline-flex items-center gap-1.5 shadow-sm">
-                    <x-icon name="plus" class="w-3.5 h-3.5" />
-                    <span>Add Room to {{ Str::limit($selectedProperty->title, 22) }}</span>
+                <button type="button" data-open-dialog="addRoomModal" class="qs-shine qs-btn-gold px-4 py-2.5 sm:py-2 rounded-full text-xs font-bold inline-flex items-center justify-center gap-1.5 shadow-sm shrink-0 w-full sm:w-auto">
+                    <x-icon name="plus" class="w-3.5 h-3.5 shrink-0" />
+                    <span class="sm:hidden">Add Room &bull; {{ Str::limit($selectedProperty->title, 18) }}</span>
+                    <span class="hidden sm:inline">Add Room to {{ Str::limit($selectedProperty->title, 22) }}</span>
                 </button>
             @endif
         </div>
@@ -56,7 +57,7 @@
                 <div class="qs-card qs-card-hover p-4"><div class="text-[11px] uppercase font-bold text-success-700">Available Beds</div><div class="font-mono text-2xl font-extrabold text-success-700 mt-1" data-count-to="{{ $availBeds }}" data-format="comma">{{ $availBeds }}</div></div>
                 <div class="qs-card qs-card-hover p-4"><div class="text-[11px] uppercase font-bold text-charcoal-800">Occupied Beds</div><div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1" data-count-to="{{ $occBeds }}" data-format="comma">{{ $occBeds }}</div></div>
                 <div class="qs-card qs-card-hover p-4"><div class="text-[11px] uppercase font-bold text-gold-700">Reserved Beds</div><div class="font-mono text-2xl font-extrabold text-gold-700 mt-1" data-count-to="{{ $resBeds }}" data-format="comma">{{ $resBeds }}</div></div>
-                <div class="qs-card qs-card-hover p-4 col-span-2 sm:col-span-1"><div class="text-[11px] uppercase font-bold text-taupe-500">Maintenance</div><div class="font-mono text-2xl font-extrabold text-taupe-600 mt-1" data-count-to="{{ $maintBeds }}" data-format="comma">{{ $maintBeds }}</div></div>
+                <div class="qs-card qs-card-hover p-4 col-span-2 sm:col-span-1 flex sm:block items-center justify-between gap-3"><div class="text-[11px] uppercase font-bold text-taupe-500">Maintenance</div><div class="font-mono text-xl sm:text-2xl font-extrabold text-taupe-600 sm:mt-1 tabular-nums" data-count-to="{{ $maintBeds }}" data-format="comma">{{ $maintBeds }}</div></div>
             </div>
 
             {{-- Interactive Room Status Filter Pills & Instant Search --}}

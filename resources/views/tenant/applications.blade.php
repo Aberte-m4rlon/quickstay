@@ -6,10 +6,10 @@
 @section('content')
 <div class="space-y-6">
     {{-- Status Filter Tabs --}}
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="qs-pill-scroll gap-2 sm:flex-wrap pb-1 sm:pb-0">
         @foreach(['all' => 'All', 'pending' => 'Pending', 'approved' => 'Approved', 'rejected' => 'Rejected', 'withdrawn' => 'Withdrawn', 'converted' => 'Active Stay'] as $key => $label)
             <a href="{{ route('tenant.applications', ['status' => $key]) }}"
-               class="px-4 py-2 rounded-full text-xs font-semibold border transition {{ $status === $key ? 'bg-charcoal-900 text-gold-400 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
+               class="px-4 py-2 rounded-full text-xs font-semibold border whitespace-nowrap shrink-0 transition {{ $status === $key ? 'bg-charcoal-900 text-gold-400 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
                 {{ $label }}
             </a>
         @endforeach

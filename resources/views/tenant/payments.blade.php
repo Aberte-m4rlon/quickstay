@@ -6,27 +6,29 @@
 @section('content')
 <div class="space-y-6">
     {{-- Top Billing Balance Cards --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Total Outstanding Balance</div>
-            <div class="font-mono text-2xl font-extrabold {{ $outstandingBalance > 0 ? 'text-danger-600' : 'text-success-700' }} mt-1">
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-taupe-500">Outstanding</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold {{ $outstandingBalance > 0 ? 'text-danger-600' : 'text-success-700' }} mt-1 whitespace-nowrap tabular-nums">
                 ₱{{ number_format((float) $outstandingBalance, 2) }}
             </div>
-            <div class="text-xs text-taupe-500 mt-0.5">Derived from confirmed landlord receipts</div>
+            <div class="text-[11px] sm:text-xs text-taupe-500 mt-0.5">Derived from receipts</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Overdue Amount</div>
-            <div class="font-mono text-2xl font-extrabold {{ ($overdueAmount ?? 0) > 0 ? 'text-danger-700' : 'text-charcoal-900' }} mt-1">
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-taupe-500">Overdue Due</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold {{ ($overdueAmount ?? 0) > 0 ? 'text-danger-700' : 'text-charcoal-900' }} mt-1 whitespace-nowrap tabular-nums">
                 ₱{{ number_format((float) ($overdueAmount ?? 0), 2) }}
             </div>
-            <div class="text-xs text-taupe-500 mt-0.5">All dates shown in Philippine Time (PHT)</div>
+            <div class="text-[11px] sm:text-xs text-taupe-500 mt-0.5">Philippine Time (PHT)</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Next Scheduled Due Date</div>
-            <div class="font-display text-lg font-extrabold text-charcoal-900 mt-1">
-                {{ $nextDueInvoice?->due_date?->format('M j, Y') ?? 'All Caught Up' }}
+        <div class="col-span-2 sm:col-span-1 qs-card p-4 sm:p-5 min-w-0 flex sm:block items-center justify-between gap-3">
+            <div class="min-w-0">
+                <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-taupe-500">Next Scheduled Due</div>
+                <div class="font-display text-base sm:text-lg font-extrabold text-charcoal-900 mt-0.5">
+                    {{ $nextDueInvoice?->due_date?->format('M j, Y') ?? 'All Caught Up' }}
+                </div>
             </div>
-            <div class="text-xs text-taupe-500 mt-0.5">{{ $nextDueInvoice ? $nextDueInvoice->invoice_number . ' • ₱' . number_format($nextDueInvoice->remainingBalance(), 2) : 'No open statements' }}</div>
+            <div class="text-xs text-taupe-500 sm:mt-0.5 shrink-0 text-right sm:text-left font-mono">{{ $nextDueInvoice ? $nextDueInvoice->invoice_number . ' • ₱' . number_format($nextDueInvoice->remainingBalance(), 2) : 'No open statements' }}</div>
         </div>
     </div>
 
@@ -40,7 +42,7 @@
 
         @if($invoices->isNotEmpty())
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div data-filter-group="tenant-invoices" class="flex flex-wrap items-center gap-2" role="group" aria-label="Filter rent statements">
+                <div data-filter-group="tenant-invoices" class="qs-pill-scroll gap-2 sm:flex-wrap pb-1 sm:pb-0" role="group" aria-label="Filter rent statements">
                     <button type="button" data-filter-value="all" aria-pressed="true" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-charcoal-900 text-ivory-100 border-charcoal-900 transition active:scale-95">All</button>
                     <button type="button" data-filter-value="open" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Open / Unpaid</button>
                     <button type="button" data-filter-value="partially_paid" aria-pressed="false" class="shrink-0 whitespace-nowrap px-3.5 py-1.5 rounded-full text-xs font-semibold border bg-white text-charcoal-900 border-beige-200 hover:bg-cream-100 transition active:scale-95">Partially Paid</button>

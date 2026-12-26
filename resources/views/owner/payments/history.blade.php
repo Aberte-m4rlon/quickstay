@@ -12,22 +12,22 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase text-taupe-500">Confirmed Collected</div>
-            <div class="font-mono text-2xl font-extrabold text-success-700 mt-1">₱{{ number_format($summary['confirmed'], 2) }}</div>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase text-taupe-500">Confirmed Collected</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-success-700 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format($summary['confirmed'], 2) }}</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase text-taupe-500">Pending Review</div>
-            <div class="font-mono text-2xl font-extrabold text-gold-700 mt-1">₱{{ number_format($summary['pending'], 2) }}</div>
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase text-taupe-500">Pending Review</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-gold-700 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format($summary['pending'], 2) }}</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase text-taupe-500">Refunded / Reversed</div>
-            <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">₱{{ number_format($summary['refunded'], 2) }}</div>
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase text-taupe-500">Refunded / Reversed</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format($summary['refunded'], 2) }}</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase text-taupe-500">Total Transactions</div>
-            <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $summary['count'] }}</div>
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase text-taupe-500">Total Transactions</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-charcoal-900 mt-1 tabular-nums">{{ $summary['count'] }}</div>
         </div>
     </div>
 

@@ -19,7 +19,7 @@
         <section id="renter-search-panel" data-reveal class="qs-card p-5 sm:p-6 space-y-5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
                 <div>
-                    <h1 class="font-display text-xl sm:text-2xl font-extrabold text-charcoal-900">Find your Mindoro boarding house</h1>
+                    <h1 class="hidden lg:block font-display text-xl sm:text-2xl font-extrabold text-charcoal-900">Find your Mindoro boarding house</h1>
                     <p class="text-xs sm:text-sm text-taupe-500 mt-0.5">Browse {{ $properties->count() }} verified boarding houses across Oriental &amp; Occidental Mindoro.</p>
                 </div>
 
@@ -126,7 +126,7 @@
                 :properties="$properties"
                 map-id="renterMindoroMap"
                 title="Mindoro Boarding House Map"
-                subtitle="Inspect exact pins across matching boarding houses in Oriental &amp; Occidental Mindoro."
+                subtitle="Inspect exact pins across matching boarding houses in Oriental & Occidental Mindoro."
                 height-class="h-[340px] sm:h-[400px]"
             />
         </section>
@@ -271,18 +271,18 @@
         </section>
 
         {{-- Floating Interactive Compare Stays Bar --}}
-        <div class="fixed bottom-20 lg:bottom-5 inset-x-0 z-40 px-3 sm:px-6 lg:pr-20 pointer-events-none flex justify-center">
-            <div id="qsCompareTray" hidden class="pointer-events-auto w-full max-w-xl rounded-2xl bg-charcoal-900 text-ivory-100 border border-gold-500/50 shadow-elevated px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5 min-w-0">
+        <div class="fixed bottom-[4.5rem] lg:bottom-5 inset-x-0 z-40 px-3 sm:px-6 lg:pr-20 pointer-events-none flex justify-center">
+            <div id="qsCompareTray" hidden class="pointer-events-auto w-full max-w-xl rounded-2xl bg-charcoal-900 text-ivory-100 border border-gold-500/50 shadow-elevated px-3.5 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+                <div class="flex items-center gap-2.5 min-w-0 flex-1">
                     <span class="w-8 h-8 rounded-xl bg-gold-500 text-charcoal-900 font-bold text-xs flex items-center justify-center shrink-0" data-compare-count>0</span>
                     <div class="min-w-0">
-                        <div class="text-xs font-bold text-white truncate">Boarding Houses Selected for Comparison</div>
-                        <div class="text-[11px] text-ivory-200/75 truncate" data-compare-names>Select 2–3 boarding houses to compare side-by-side</div>
+                        <div class="text-xs font-bold text-white leading-tight">Compare Boarding Houses</div>
+                        <div class="text-[11px] text-ivory-200/75 truncate" data-compare-names>Select 2–3 stays side-by-side</div>
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0 ml-auto">
                     <button type="button" data-compare-clear class="px-3 py-1.5 rounded-full border border-charcoal-700 hover:bg-charcoal-800 text-xs font-semibold text-ivory-200 transition">Clear</button>
-                    <button type="button" data-open-dialog="compareStaysModal" data-compare-open class="qs-shine qs-btn-gold px-4 py-1.5 rounded-full text-xs font-bold disabled:opacity-45" disabled>
+                    <button type="button" data-open-dialog="compareStaysModal" data-compare-open class="qs-shine qs-btn-gold px-4 py-1.5 rounded-full text-xs font-bold disabled:bg-charcoal-700 disabled:text-ivory-200/80 disabled:opacity-100 whitespace-nowrap" disabled>
                         Compare Now
                     </button>
                 </div>
@@ -308,12 +308,12 @@
         {{-- My Sent Inquiries --}}
         <section id="renter-inquiries" class="space-y-4">
             <div class="flex items-center justify-between gap-3">
-                <div>
+                <div class="min-w-0">
                     <h2 class="font-display text-xl font-extrabold text-charcoal-900">My Viewing &amp; Booking Inquiries</h2>
                     <p class="text-xs sm:text-sm text-taupe-500">Track host responses, move-in dates, and open direct chat threads.</p>
                 </div>
                 @if(($respondedInquiriesCount ?? 0) > 0)
-                    <span class="px-3 py-1 rounded-full bg-success-50 border border-success-200 text-success-700 text-xs font-bold">
+                    <span class="px-3 py-1 rounded-full bg-success-50 border border-success-200 text-success-700 text-xs font-bold whitespace-nowrap shrink-0">
                         {{ $respondedInquiriesCount }} Updated
                     </span>
                 @endif

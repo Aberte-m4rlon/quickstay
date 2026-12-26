@@ -574,6 +574,23 @@ function initSubmitSpinnerRecovery() {
     });
 }
 
+function initToggleTargets() {
+    document.querySelectorAll('[data-toggle-target]').forEach((trigger) => {
+        if (trigger.dataset.toggleInit === '1') return;
+        trigger.dataset.toggleInit = '1';
+        trigger.addEventListener('click', () => {
+            const targetId = trigger.getAttribute('data-toggle-target');
+            const target = targetId ? document.getElementById(targetId) : null;
+            if (!target) return;
+            const willOpen = target.classList.contains('hidden');
+            target.classList.toggle('hidden', !willOpen);
+            trigger.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            const chevron = trigger.querySelector('[data-toggle-chevron]');
+            if (chevron) chevron.classList.toggle('rotate-180', willOpen);
+        });
+    });
+}
+
 function initMicroInteractions() {
     initLazyImageReveal();
     initHeartBurst();
@@ -591,6 +608,7 @@ function initMicroInteractions() {
     initUploadThumbStagger();
     initToastIconPolish();
     initSubmitSpinnerRecovery();
+    initToggleTargets();
 }
 
 if (document.readyState === 'loading') {

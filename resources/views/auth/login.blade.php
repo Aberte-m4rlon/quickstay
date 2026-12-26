@@ -1,5 +1,5 @@
 <x-guest-layout title="Sign In — QuickStay">
-    <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+    <div class="lg:min-h-screen grid grid-cols-1 lg:grid-cols-12">
         {{-- Left Visual Showcase --}}
         <div class="hidden lg:flex lg:col-span-6 bg-charcoal-950 text-ivory-100 p-12 flex-col justify-between relative overflow-hidden">
             <div class="absolute inset-0">
@@ -47,7 +47,7 @@
         </div>
 
         {{-- Right Sign-In Form --}}
-        <div class="lg:col-span-6 flex items-center justify-center p-5 sm:p-10 lg:p-14 bg-ivory-100">
+        <div class="lg:col-span-6 flex items-start lg:items-center justify-center p-4 py-6 sm:p-10 lg:p-14 bg-ivory-100">
             <div class="w-full max-w-md space-y-6 qs-hero-anim" style="--qs-delay: 40ms">
                 <div class="qs-card qs-spotlight p-6 sm:p-9 space-y-6">
                     <div>
@@ -170,7 +170,7 @@
 
                     <p class="text-center text-sm text-taupe-500">
                         Don't have an account?
-                        <a href="{{ route('register') }}" class="font-bold text-charcoal-900 hover:text-gold-700 underline decoration-gold-400">Create a free account</a>
+                        <a href="{{ route('register') }}" class="font-bold text-charcoal-900 hover:text-gold-700 underline decoration-gold-400 whitespace-nowrap">Create a free account</a>
                     </p>
                 </div>
             </div>

@@ -170,7 +170,7 @@
     </main>
 
     {{-- Floating Back to Top Pill --}}
-    <button type="button" data-back-to-top aria-label="Back to top" class="qs-back-to-top w-11 h-11 rounded-full bg-charcoal-900 hover:bg-charcoal-800 text-ivory-100 border border-gold-500/50 shadow-elevated flex items-center justify-center active:scale-90 transition">
+    <button type="button" data-back-to-top aria-label="Back to top" class="qs-back-to-top w-9 h-9 md:w-11 md:h-11 rounded-full bg-charcoal-900/95 hover:bg-charcoal-800 text-ivory-100 border border-gold-500/50 shadow-elevated flex items-center justify-center active:scale-90 transition">
         <x-icon name="arrow-up" class="w-5 h-5 text-gold-400" />
     </button>
 
@@ -232,8 +232,8 @@
                 <a href="{{ route('home') }}" class="shrink-0">
                     <x-brand-logo :dark="true" />
                 </a>
-                <nav aria-label="Footer navigation" class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm text-ivory-200/80">
-                    <a href="{{ route('boarding-houses.index') }}" class="hover:text-gold-400 transition">Browse Houses</a>
+                <nav aria-label="Footer navigation" class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-x-4 sm:gap-x-5 gap-y-2.5 text-xs sm:text-sm text-ivory-200/80 w-full sm:w-auto">
+                    <a href="{{ route('boarding-houses.index') }}" class="hover:text-gold-400 transition whitespace-nowrap">Browse Houses</a>
                     <a href="{{ route('about') }}" class="hover:text-gold-400 transition">About</a>
                     <a href="{{ route('faq') }}" class="hover:text-gold-400 transition">FAQ</a>
                     <a href="{{ route('contact') }}" class="hover:text-gold-400 transition">Contact</a>
@@ -242,8 +242,8 @@
                 </nav>
             </div>
 
-            <div class="flex flex-wrap items-center justify-between w-full lg:w-auto lg:pr-16 gap-4 text-xs text-taupe-400">
-                <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-between w-full lg:w-auto lg:pr-16 gap-3 text-xs text-taupe-400">
+                <div class="flex items-center gap-2 shrink-0">
                     <a href="{{ route('contact') }}" aria-label="Contact QuickStay" class="w-8 h-8 rounded-full bg-charcoal-800 hover:bg-charcoal-700 text-ivory-100 flex items-center justify-center transition">
                         <x-icon name="mail" class="w-4 h-4 text-gold-400" />
                     </a>
@@ -251,7 +251,12 @@
                         <x-icon name="map-pin" class="w-4 h-4 text-gold-400" />
                     </a>
                 </div>
-                <span class="font-medium text-ivory-200">QuickStay Mindoro &bull; Oriental &amp; Occidental Mindoro &copy; {{ date('Y') }}</span>
+                <div class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-ivory-200 font-medium leading-snug">
+                    <span>QuickStay Mindoro</span>
+                    <span class="text-taupe-500">&bull;</span>
+                    <span class="text-taupe-300">Oriental &amp; Occidental Mindoro</span>
+                    <span class="whitespace-nowrap text-ivory-100">&copy; {{ date('Y') }}</span>
+                </div>
             </div>
         </div>
     </footer>

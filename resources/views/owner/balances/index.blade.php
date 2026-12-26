@@ -19,26 +19,26 @@
 @section('content')
 <div class="space-y-6">
     {{-- Summary Strip --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Total Outstanding Balance</div>
-            <div class="font-mono text-2xl font-extrabold text-danger-600 mt-1">₱{{ number_format((float) $summary['total_outstanding'], 2) }}</div>
-            <div class="text-xs text-taupe-500 mt-0.5">Derived from confirmed allocations</div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-taupe-500">Total Outstanding</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-danger-600 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) $summary['total_outstanding'], 2) }}</div>
+            <div class="text-[11px] sm:text-xs text-taupe-500 mt-0.5">Derived from allocations</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Overdue Balance</div>
-            <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) $summary['total_overdue'], 2) }}</div>
-            <div class="text-xs text-danger-700 font-semibold mt-0.5">{{ $summary['overdue_count'] }} account(s) past grace period</div>
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-taupe-500">Overdue Balance</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) $summary['total_overdue'], 2) }}</div>
+            <div class="text-[11px] sm:text-xs text-danger-700 font-semibold mt-0.5">{{ $summary['overdue_count'] }} account(s) past grace</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Partially Paid Invoices</div>
-            <div class="font-mono text-2xl font-extrabold text-gold-700 mt-1">{{ $summary['partial_count'] }}</div>
-            <div class="text-xs text-taupe-500 mt-0.5">Installments confirmed, balance left</div>
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-taupe-500">Partial Invoices</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-gold-700 mt-1 tabular-nums">{{ $summary['partial_count'] }}</div>
+            <div class="text-[11px] sm:text-xs text-taupe-500 mt-0.5">Open accounts</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Filtered Accounts</div>
-            <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $rows->count() }}</div>
-            <div class="text-xs text-taupe-500 mt-0.5">Click any tenant for full ledger</div>
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-taupe-500">Accounts Tracked</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-charcoal-900 mt-1 tabular-nums">{{ $rows->count() }}</div>
+            <div class="text-[11px] sm:text-xs text-taupe-500 mt-0.5">Sorted by urgency</div>
         </div>
     </div>
 
@@ -135,8 +135,10 @@
                             <div class="font-mono text-[11px] text-taupe-500">{{ $row->invoice->invoice_number }}</div>
                         </th>
                         <td data-label="Unit">
-                            <div class="font-semibold text-xs">{{ $row->property?->title }}</div>
-                            <div class="text-xs text-taupe-500">{{ $row->room?->room_number }} {{ $row->bedspace ? '• ' . $row->bedspace->bed_code : '' }}</div>
+                            <div class="text-right min-w-0">
+                                <div class="font-semibold text-xs text-charcoal-900">{{ $row->property?->title }}</div>
+                                <div class="text-xs text-taupe-500">{{ $row->room?->room_number }} {{ $row->bedspace ? '• ' . $row->bedspace->bed_code : '' }}</div>
+                            </div>
                         </td>
                         <td data-label="Total Due" class="font-mono font-bold">₱{{ number_format($row->total_amount, 2) }}</td>
                         <td data-label="Paid" class="font-mono text-success-700 font-bold">

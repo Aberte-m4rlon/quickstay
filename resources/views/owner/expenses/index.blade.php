@@ -16,23 +16,23 @@
 @endphp
 <div class="space-y-6">
     {{-- Financial Summary Strip --}}
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase text-taupe-500">Today's Expenses</div>
-            <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) $dailyTotal, 2) }}</div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase text-taupe-500">Today's Expenses</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) $dailyTotal, 2) }}</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase text-taupe-500">This Month Expenses</div>
-            <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) $monthlyTotal, 2) }}</div>
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase text-taupe-500">Month Expenses</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) $monthlyTotal, 2) }}</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-[11px] font-bold uppercase text-taupe-500">Annual Expenses ({{ now('Asia/Manila')->year }})</div>
-            <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) $annualTotal, 2) }}</div>
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase text-taupe-500">Annual ({{ now('Asia/Manila')->year }})</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) $annualTotal, 2) }}</div>
         </div>
-        <div class="qs-card p-5 bg-charcoal-900 text-ivory-100 border-charcoal-800">
-            <div class="text-[11px] font-bold uppercase text-gold-400">Net Cash Income (Month)</div>
-            <div class="font-mono text-2xl font-extrabold text-ivory-100 mt-1">₱{{ number_format($netCashMonth, 2) }}</div>
-            <div class="text-[11px] text-ivory-200/75">Confirmed ₱{{ number_format($confirmedIncomeMonth, 0) }} minus expenses</div>
+        <div class="qs-card p-4 sm:p-5 bg-charcoal-900 text-ivory-100 border-charcoal-800 min-w-0">
+            <div class="text-[10px] sm:text-[11px] font-bold uppercase text-gold-400">Net Cash (Month)</div>
+            <div class="font-mono text-lg sm:text-2xl font-extrabold text-ivory-100 mt-1 whitespace-nowrap tabular-nums">{{ $netCashMonth < 0 ? '-₱' . number_format(abs($netCashMonth), 2) : '₱' . number_format($netCashMonth, 2) }}</div>
+            <div class="text-[11px] text-ivory-200/75 truncate">Collected ₱{{ number_format($confirmedIncomeMonth, 0) }} minus exp.</div>
         </div>
     </div>
 

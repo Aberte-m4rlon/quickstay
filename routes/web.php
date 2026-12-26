@@ -177,6 +177,7 @@ Route::middleware(['auth', 'role:owner'])
         Route::post('/contracts/{contract}/settle-move-out', [OwnerBillingPortalController::class, 'moveOutSettlement'])->name('contracts.settle_move_out');
 
         // Rent Collection, Outstanding Balances, Payment History, Receipts, Expenses, Maintenance, Reports, Settings
+        Route::redirect('/billing', '/owner/rent-collection')->name('billing.legacy');
         Route::get('/rent-collection', [OwnerManagementController::class, 'rentCollection'])->name('billing.index');
         Route::get('/balances', [OwnerBillingPortalController::class, 'balances'])->name('balances.index');
         Route::get('/payments/history', [OwnerBillingPortalController::class, 'paymentHistory'])->name('payments.history');

@@ -1513,18 +1513,23 @@ function initMindoroMaps(prefersMotion) {
                 }
             });
         },
-        { rootMargin: '450px 0px' }
+        { rootMargin: '900px 0px' }
     );
 
     mapHosts.forEach((canvas) => {
         const mode = canvas.getAttribute('data-mindoro-map') || 'explore';
         const rect = canvas.getBoundingClientRect();
-        if (mode === 'picker' || rect.top < window.innerHeight + 450) {
+        if (mode === 'picker' || rect.top < window.innerHeight + 900) {
             activateCanvas(canvas);
         } else {
             observer.observe(canvas);
         }
     });
+
+    // Warm map bundle shortly after idle so mobile #mindoro-map jumps show pins right away
+    window.setTimeout(() => {
+        mapHosts.forEach(activateCanvas);
+    }, 350);
 }
 
 function mountSingleMindoroMap(canvas, L, prefersMotion) {
@@ -1550,6 +1555,11 @@ function mountSingleMindoroMap(canvas, L, prefersMotion) {
                 scrollWheelZoom: false,
             });
             createMapTileLayer(L).addTo(map);
+            window.setTimeout(() => map.invalidateSize(), 200);
+            if ('ResizeObserver' in window) {
+                const ro = new ResizeObserver(() => map.invalidateSize());
+                ro.observe(canvas);
+            }
 
             const markers = [];
             const boundsList = [];

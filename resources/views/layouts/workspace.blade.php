@@ -178,11 +178,24 @@
                 </div>
             </header>
 
-            <main id="main-content" tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 max-w-7xl w-full mx-auto">
-                {{-- Mobile Compact Section Title Banner --}}
+            <main id="main-content" tabindex="-1" class="flex-1 p-4 sm:p-6 lg:p-8 pb-28 lg:pb-10 max-w-7xl w-full mx-auto min-w-0">
+                {{-- Mobile Compact Section Title Banner & Action Strip --}}
                 <div class="lg:hidden mb-4">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-gold-700">{{ $roleLabel }}</div>
-                    <h1 class="font-display font-extrabold text-xl text-charcoal-900">@yield('page-title', 'Dashboard')</h1>
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-bold uppercase tracking-wider text-gold-700">{{ $roleLabel }}</div>
+                            <h1 class="font-display font-extrabold text-xl text-charcoal-900 leading-tight">@yield('page-title', 'Dashboard')</h1>
+                        </div>
+                        <button type="button" data-open-dialog="quickCommandModal" aria-label="Quick Jump navigation" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-cream-100 hover:bg-cream-200 border border-beige-200 text-[11px] font-bold text-charcoal-800 shadow-soft transition">
+                            <x-icon name="search" class="w-3.5 h-3.5 text-gold-600" />
+                            <span>Jump</span>
+                        </button>
+                    </div>
+                    @hasSection('topbar-actions')
+                        <div class="sm:hidden mt-3 qs-pill-scroll gap-2 pb-1">
+                            @yield('topbar-actions')
+                        </div>
+                    @endif
                 </div>
 
                 @if(session('success'))
@@ -209,7 +222,7 @@
                 @yield('content')
             </main>
 
-            <button type="button" data-back-to-top aria-label="Back to top" class="qs-back-to-top w-11 h-11 rounded-full bg-charcoal-900 hover:bg-charcoal-800 text-ivory-100 border border-gold-500/50 shadow-elevated flex items-center justify-center active:scale-90 transition">
+            <button type="button" data-back-to-top aria-label="Back to top" class="qs-back-to-top w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-charcoal-900/95 hover:bg-charcoal-800 text-ivory-100 border border-gold-500/50 shadow-elevated flex items-center justify-center active:scale-90 transition">
                 <x-icon name="arrow-up" class="w-5 h-5 text-gold-400" />
             </button>
 

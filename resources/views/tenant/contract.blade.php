@@ -22,18 +22,27 @@
                 </a>
             </div>
 
-            <dl class="grid grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-                <div class="p-4 rounded-2xl bg-ivory-100 border border-beige-200">
-                    <dt class="text-xs text-taupe-500">Assigned Room &amp; Bedspace</dt>
-                    <dd class="font-bold text-charcoal-900 mt-1">{{ $activeContract->room?->room_number }} {{ $activeContract->bedspace ? '• ' . $activeContract->bedspace->bed_code : '' }}</dd>
+            <dl class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 text-xs sm:text-sm">
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-ivory-100 border border-beige-200 min-w-0">
+                    <dt class="text-[11px] sm:text-xs text-taupe-500">Assigned Room &amp; Bed</dt>
+                    <dd class="font-bold text-charcoal-900 mt-1 flex flex-wrap items-center gap-x-1">
+                        <span class="whitespace-nowrap">{{ $activeContract->room?->room_number }}</span>
+                        @if($activeContract->bedspace)
+                            <span class="whitespace-nowrap">&bull; {{ $activeContract->bedspace->bed_code }}</span>
+                        @endif
+                    </dd>
                 </div>
-                <div class="p-4 rounded-2xl bg-ivory-100 border border-beige-200">
-                    <dt class="text-xs text-taupe-500">Agreed Monthly Rent</dt>
-                    <dd class="font-mono font-bold text-charcoal-900 mt-1">₱{{ number_format((float) $activeContract->monthly_rent, 2) }}</dd>
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-ivory-100 border border-beige-200 min-w-0">
+                    <dt class="text-[11px] sm:text-xs text-taupe-500">Monthly Rent</dt>
+                    <dd class="font-mono font-bold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) $activeContract->monthly_rent, 2) }}</dd>
                 </div>
-                <div class="p-4 rounded-2xl bg-ivory-100 border border-beige-200">
-                    <dt class="text-xs text-taupe-500">Security Deposit / Advance</dt>
-                    <dd class="font-mono font-bold text-charcoal-900 mt-1">₱{{ number_format((float) $activeContract->security_deposit, 0) }} / ₱{{ number_format((float) $activeContract->advance_payment, 0) }}</dd>
+                <div class="p-3.5 sm:p-4 rounded-2xl bg-ivory-100 border border-beige-200 min-w-0">
+                    <dt class="text-[11px] sm:text-xs text-taupe-500">Deposit / Advance</dt>
+                    <dd class="font-mono font-bold text-charcoal-900 mt-1 flex flex-wrap items-center gap-x-1 tabular-nums">
+                        <span class="whitespace-nowrap">₱{{ number_format((float) $activeContract->security_deposit, 0) }}</span>
+                        <span class="text-taupe-400">/</span>
+                        <span class="whitespace-nowrap">₱{{ number_format((float) $activeContract->advance_payment, 0) }}</span>
+                    </dd>
                 </div>
                 <div class="p-4 rounded-2xl bg-ivory-100 border border-beige-200">
                     <dt class="text-xs text-taupe-500">Term Dates (Due Day {{ $activeContract->due_day }})</dt>

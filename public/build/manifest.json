@@ -21,7 +21,7 @@
     "src": "node_modules/leaflet/dist/leaflet.css"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DqS-yyDL.css",
+    "file": "assets/app-CSi2oHxR.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "names": [
@@ -29,7 +29,7 @@
     ]
   },
   "resources/js/app.js": {
-    "file": "assets/app-DAda34uT.js",
+    "file": "assets/app-D2SFQ9wH.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

@@ -12,10 +12,10 @@
 @section('content')
 <div class="space-y-6">
     {{-- Status Tabs --}}
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="qs-pill-scroll gap-2 sm:flex-wrap pb-1 sm:pb-0">
         @foreach(['all' => 'All Contracts', 'active' => 'Active', 'pending_renewal' => 'Renewal Requested', 'ended' => 'Ended / Moved Out', 'expired' => 'Expired', 'terminated' => 'Terminated'] as $key => $label)
             <a href="{{ route('owner.contracts.index', ['status' => $key]) }}"
-               class="px-4 py-2 rounded-full text-xs font-bold border transition {{ ($statusFilter ?? 'all') === $key ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
+               class="px-4 py-2 rounded-full text-xs font-bold border whitespace-nowrap shrink-0 transition {{ ($statusFilter ?? 'all') === $key ? 'bg-charcoal-900 text-ivory-100 border-charcoal-900' : 'bg-white text-charcoal-800 border-beige-200 hover:bg-cream-100' }}">
                 {{ $label }}
             </a>
         @endforeach

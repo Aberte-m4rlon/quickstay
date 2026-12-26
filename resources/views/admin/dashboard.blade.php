@@ -153,31 +153,35 @@
                                     </div>
                                 </th>
                                 <td data-label="Owner">
-                                    <div class="font-semibold text-charcoal-900 whitespace-nowrap">{{ $property->owner->name ?? 'Unknown' }}</div>
-                                    <div class="text-xs text-taupe-500 whitespace-nowrap">{{ $property->owner?->is_verified ? 'ID Verified' : 'ID Pending' }}</div>
+                                    <div class="text-right min-w-0">
+                                        <div class="font-semibold text-charcoal-900">{{ $property->owner->name ?? 'Unknown' }}</div>
+                                        <div class="text-xs text-taupe-500">{{ $property->owner?->is_verified ? 'ID Verified' : 'ID Pending' }}</div>
+                                    </div>
                                 </td>
-                                <td data-label="Status" class="whitespace-nowrap">
-                                    <div class="flex flex-wrap items-center gap-1.5">
+                                <td data-label="Status">
+                                    <div class="flex flex-wrap items-center justify-end gap-1.5">
                                         <x-status-badge :type="$property->status" />
                                         <x-status-badge :type="$property->is_verified ? 'verified' : 'pending'" />
                                     </div>
                                 </td>
-                                <td data-label="Rate & Rating" class="whitespace-nowrap">
-                                    <div class="font-mono font-bold text-charcoal-900">₱{{ number_format($property->price, 0) }}/mo</div>
-                                    <div class="text-xs mt-0.5">
-                                        @if($totalFb > 0)
-                                            <span class="inline-flex items-center gap-1 font-semibold text-charcoal-900">
-                                                <x-icon name="star" class="w-3.5 h-3.5 text-gold-500 fill-gold-400" />
-                                                <span>{{ number_format($avgRating, 1) }}</span>
-                                            </span>
-                                            <span class="text-taupe-500">({{ $totalFb }})</span>
-                                        @else
-                                            <span class="text-taupe-400">No ratings</span>
-                                        @endif
+                                <td data-label="Rate & Rating">
+                                    <div class="text-right min-w-0">
+                                        <div class="font-mono font-bold text-charcoal-900">₱{{ number_format($property->price, 0) }}/mo</div>
+                                        <div class="text-xs mt-0.5">
+                                            @if($totalFb > 0)
+                                                <span class="inline-flex items-center gap-1 font-semibold text-charcoal-900">
+                                                    <x-icon name="star" class="w-3.5 h-3.5 text-gold-500 fill-gold-400" />
+                                                    <span>{{ number_format($avgRating, 1) }}</span>
+                                                </span>
+                                                <span class="text-taupe-500">({{ $totalFb }})</span>
+                                            @else
+                                                <span class="text-taupe-400">No ratings</span>
+                                            @endif
+                                        </div>
                                     </div>
                                 </td>
-                                <td data-label="Moderation" class="text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
+                                <td data-label="Moderation" class="text-right">
+                                    <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
                                         <a href="{{ route('stays.show', $property->id) }}" class="px-3 py-1.5 rounded-full border border-beige-200 bg-white hover:bg-cream-100 text-charcoal-900 text-xs font-semibold">
                                             Inspect
                                         </a>

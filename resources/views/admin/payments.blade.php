@@ -5,18 +5,18 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="qs-card p-5">
-            <div class="text-xs font-bold uppercase text-taupe-500">Verified Payments</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-success-700 mt-1">₱{{ number_format($totals['verified'], 2) }}</div>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-xs font-bold uppercase text-taupe-500">Verified Cash</div>
+            <div class="font-display text-lg sm:text-2xl font-extrabold font-mono text-success-700 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format($totals['verified'], 2) }}</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-xs font-bold uppercase text-taupe-500">Pending Owner Verification</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-gold-700 mt-1">₱{{ number_format($totals['pending'], 2) }}</div>
+        <div class="qs-card p-4 sm:p-5 min-w-0">
+            <div class="text-[10px] sm:text-xs font-bold uppercase text-taupe-500">Pending Review</div>
+            <div class="font-display text-lg sm:text-2xl font-extrabold font-mono text-gold-700 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format($totals['pending'], 2) }}</div>
         </div>
-        <div class="qs-card p-5">
-            <div class="text-xs font-bold uppercase text-taupe-500">Platform Overdue Rent</div>
-            <div class="font-display text-2xl font-extrabold font-mono text-danger-700 mt-1">₱{{ number_format($totals['overdue'], 2) }}</div>
+        <div class="col-span-2 sm:col-span-1 qs-card p-4 sm:p-5 min-w-0 flex sm:block items-center justify-between gap-2">
+            <div class="text-[10px] sm:text-xs font-bold uppercase text-taupe-500">Platform Overdue Rent</div>
+            <div class="font-display text-lg sm:text-2xl font-extrabold font-mono text-danger-700 sm:mt-1 whitespace-nowrap tabular-nums">₱{{ number_format($totals['overdue'], 2) }}</div>
         </div>
     </div>
 

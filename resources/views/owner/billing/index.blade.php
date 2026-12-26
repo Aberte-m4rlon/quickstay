@@ -27,43 +27,43 @@
 @section('content')
 <div class="space-y-8">
     {{-- KPI Summary --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div class="qs-card p-5">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+        <div class="qs-card p-4 sm:p-5 min-w-0">
             <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Confirmed Rent Collected</div>
-            <div class="font-mono text-2xl font-extrabold text-success-700 mt-1">₱{{ number_format((float) $collectedTotal, 2) }}</div>
+            <div class="font-mono text-xl sm:text-2xl font-extrabold text-success-700 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) $collectedTotal, 2) }}</div>
             <div class="text-xs text-taupe-500 mt-0.5">Verified owner &amp; manual payments only</div>
         </div>
-        <div class="qs-card p-5">
+        <div class="qs-card p-4 sm:p-5 min-w-0">
             <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Open Receivables (Filtered)</div>
-            <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) $outstandingTotal, 2) }}</div>
+            <div class="font-mono text-xl sm:text-2xl font-extrabold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) $outstandingTotal, 2) }}</div>
             <div class="text-xs text-taupe-500 mt-0.5">Includes partial balances still owed</div>
         </div>
-        <div class="qs-card p-5">
+        <div class="qs-card p-4 sm:p-5 min-w-0">
             <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Overdue Balances</div>
-            <div class="font-mono text-2xl font-extrabold text-danger-600 mt-1">₱{{ number_format((float) $overdueTotal, 2) }}</div>
+            <div class="font-mono text-xl sm:text-2xl font-extrabold text-danger-600 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) $overdueTotal, 2) }}</div>
             <div class="text-xs text-danger-700 font-semibold mt-0.5">{{ $pendingPayments->count() }} proof(s) awaiting review</div>
         </div>
     </div>
 
     {{-- Quick Actions for Monthly Batch & Custom Statement --}}
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="qs-card p-5 flex items-center justify-between gap-4 border-gold-200 bg-cream-50/70">
+        <div class="qs-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-gold-200 bg-cream-50/70">
             <div class="min-w-0">
                 <h2 class="font-display text-base font-extrabold text-charcoal-900">Monthly Rent Billing Batch</h2>
                 <p class="text-xs text-taupe-500 mt-0.5">Auto-generate invoices from active contracts and carry forward unpaid balances without duplicates.</p>
             </div>
-            <button type="button" data-open-dialog="generateBillingModal" class="qs-btn-gold px-4 py-2.5 rounded-full text-xs font-bold shrink-0 inline-flex items-center gap-1.5">
+            <button type="button" data-open-dialog="generateBillingModal" class="qs-btn-gold px-4 py-2.5 rounded-full text-xs font-bold shrink-0 w-full sm:w-auto justify-center inline-flex items-center gap-1.5">
                 <x-icon name="calendar-clock" class="w-3.5 h-3.5" />
                 <span>Generate Batch</span>
             </button>
         </div>
 
-        <div class="qs-card p-5 flex items-center justify-between gap-4">
+        <div class="qs-card p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div class="min-w-0">
                 <h2 class="font-display text-base font-extrabold text-charcoal-900">Custom / Utility Statement</h2>
                 <p class="text-xs text-taupe-500 mt-0.5">Issue an itemized bill with electricity, water, Wi-Fi, maintenance, discounts, or advance credits.</p>
             </div>
-            <button type="button" data-open-dialog="customInvoiceModal" class="qs-btn-dark px-4 py-2.5 rounded-full text-xs font-bold shrink-0 inline-flex items-center gap-1.5">
+            <button type="button" data-open-dialog="customInvoiceModal" class="qs-btn-dark px-4 py-2.5 rounded-full text-xs font-bold shrink-0 w-full sm:w-auto justify-center inline-flex items-center gap-1.5">
                 <x-icon name="file-plus" class="w-3.5 h-3.5 text-gold-400" />
                 <span>New Statement</span>
             </button>
@@ -127,17 +127,19 @@
     <section class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 class="font-display text-lg font-extrabold text-charcoal-900">Rent Invoices Ledger</h2>
-            <form method="GET" action="{{ route('owner.billing.index') }}" class="flex flex-wrap items-center gap-2">
-                <input type="text" name="q" value="{{ $search ?? '' }}" placeholder="Search INV or tenant..." class="qs-input text-xs w-44">
-                <select name="status" class="qs-input text-xs w-36">
-                    <option value="all" @selected(($statusFilter ?? 'all') === 'all')>All Statuses</option>
-                    <option value="unpaid" @selected(($statusFilter ?? '') === 'unpaid')>Unpaid</option>
-                    <option value="partially_paid" @selected(($statusFilter ?? '') === 'partially_paid')>Partially Paid</option>
-                    <option value="pending" @selected(($statusFilter ?? '') === 'pending')>Pending Proof</option>
-                    <option value="overdue" @selected(($statusFilter ?? '') === 'overdue')>Overdue</option>
-                    <option value="paid" @selected(($statusFilter ?? '') === 'paid')>Paid</option>
-                </select>
-                <button type="submit" class="qs-btn-dark px-4 py-2 rounded-full text-xs font-bold">Filter</button>
+            <form method="GET" action="{{ route('owner.billing.index') }}" class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+                <input type="text" name="q" value="{{ $search ?? '' }}" placeholder="Search INV or tenant..." class="qs-input text-xs w-full sm:w-44">
+                <div class="flex items-center gap-2">
+                    <select name="status" class="qs-input text-xs flex-1 sm:w-36">
+                        <option value="all" @selected(($statusFilter ?? 'all') === 'all')>All Statuses</option>
+                        <option value="unpaid" @selected(($statusFilter ?? '') === 'unpaid')>Unpaid</option>
+                        <option value="partially_paid" @selected(($statusFilter ?? '') === 'partially_paid')>Partially Paid</option>
+                        <option value="pending" @selected(($statusFilter ?? '') === 'pending')>Pending Proof</option>
+                        <option value="overdue" @selected(($statusFilter ?? '') === 'overdue')>Overdue</option>
+                        <option value="paid" @selected(($statusFilter ?? '') === 'paid')>Paid</option>
+                    </select>
+                    <button type="submit" class="qs-btn-dark px-4 py-2 rounded-full text-xs font-bold shrink-0">Filter</button>
+                </div>
             </form>
         </div>
 

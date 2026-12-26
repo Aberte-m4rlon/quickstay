@@ -72,8 +72,10 @@
                             <div class="text-xs text-taupe-500 font-mono">{{ $rec->tenant_code ?? ('TNT-' . $rec->id) }} &bull; {{ $rec->user?->phone ?? $rec->user?->email }}</div>
                         </th>
                         <td data-label="Unit">
-                            <div class="font-semibold text-charcoal-900">{{ $rec->property?->title }}</div>
-                            <div class="text-xs text-taupe-500">{{ $rec->room?->room_number }} {{ $rec->bedspace ? '• ' . $rec->bedspace->bed_code : '' }}</div>
+                            <div class="text-right min-w-0">
+                                <div class="font-semibold text-charcoal-900">{{ $rec->property?->title }}</div>
+                                <div class="text-xs text-taupe-500">{{ $rec->room?->room_number }} {{ $rec->bedspace ? '• ' . $rec->bedspace->bed_code : '' }}</div>
+                            </div>
                         </td>
                         <td data-label="Monthly Rent" class="font-mono font-bold text-charcoal-900">
                             ₱{{ number_format((float) ($rec->monthly_rent ?: ($rec->bedspace?->monthly_rate ?? 0)), 2) }}

@@ -37,8 +37,8 @@
 <div class="{{ $isWrapperPublic ? 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8' : '' }} space-y-6 sm:space-y-8">
     @if($isGuest)
         <div data-reveal class="p-4 rounded-2xl bg-cream-100 border border-beige-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div class="flex items-start sm:items-center gap-3 text-xs sm:text-sm text-charcoal-800">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-100 border border-gold-300 text-charcoal-900 font-bold text-[11px] uppercase tracking-wider shrink-0">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3 text-xs sm:text-sm text-charcoal-800">
+                <span class="inline-flex items-center self-start sm:self-auto gap-1.5 px-3 py-1 rounded-full bg-gold-100 border border-gold-300 text-charcoal-900 font-bold text-[11px] uppercase tracking-wider shrink-0">
                     <x-icon name="eye" class="w-3.5 h-3.5 text-gold-700" />
                     <span>Guest Preview</span>
                 </span>
@@ -169,24 +169,24 @@
                 </div>
 
                 {{-- Capacity Metrics --}}
-                <dl class="grid grid-cols-3 gap-2.5 sm:gap-4 pt-4 border-t border-beige-100">
+                <dl class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-4 border-t border-beige-100">
                     <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
-                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Monthly Rate</dt>
-                        <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">₱{{ number_format($property->price, 0) }}</dd>
+                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase">Monthly Rate</dt>
+                        <dd class="text-base sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 whitespace-nowrap">₱{{ number_format($property->price, 0) }}</dd>
                     </div>
                     @php
                         $summaryCapacity = $property->bedspaces->count() ?: ($property->capacity ?? 1);
                     @endphp
                     <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
-                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Room Capacity</dt>
-                        <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate">{{ $summaryCapacity }} {{ Str::plural('boarder', $summaryCapacity) }}</dd>
+                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase">Room Capacity</dt>
+                        <dd class="text-sm sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5">{{ $summaryCapacity }} {{ Str::plural('boarder', $summaryCapacity) }}</dd>
                     </div>
-                    <div class="p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0">
-                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase truncate">Open Slots</dt>
-                        <dd class="text-xs sm:text-lg font-extrabold font-mono text-charcoal-900 mt-0.5 truncate flex items-center gap-1">
+                    <div class="col-span-2 sm:col-span-1 p-3 sm:p-4 rounded-xl bg-ivory-100 border border-beige-200 min-w-0 flex sm:block items-center justify-between gap-2">
+                        <dt class="text-[10px] sm:text-xs font-bold text-taupe-500 uppercase">Open Slots</dt>
+                        <dd class="text-xs sm:text-lg font-extrabold font-mono text-charcoal-900 sm:mt-0.5 flex items-center gap-1.5">
                             @if($isGuest)
-                                <x-icon name="lock" class="w-3.5 h-3.5 text-gold-600" />
-                                <span>Members</span>
+                                <x-icon name="lock" class="w-3.5 h-3.5 text-gold-600 shrink-0" />
+                                <span>Members Only</span>
                             @else
                                 <span>{{ ($property->availableBedspacesCount()) . ' open' }}</span>
                             @endif
@@ -812,24 +812,24 @@
 
 @if($isWrapperPublic)
 @section('mobile-dock')
-    <nav data-mobile-dock aria-label="Stay bottom navigation" class="md:hidden qs-mobile-dock flex items-center justify-between gap-2.5 px-3 py-2">
-        <a href="{{ route('home') }}#listings" class="qs-dock-item px-2.5 shrink-0" aria-label="Back to stays">
+    <nav data-mobile-dock data-stay-sticky-bar aria-label="Stay bottom navigation" class="md:hidden qs-mobile-dock flex items-center justify-between gap-2 px-3 py-2">
+        <a href="{{ route('home') }}#listings" class="qs-dock-item px-2 shrink-0" aria-label="Back to stays">
             <x-icon name="arrow-left" class="w-5 h-5" />
             <span>Stays</span>
         </a>
-        <div class="min-w-0 flex-1 pl-1">
-            <div class="text-[10px] uppercase tracking-wider text-taupe-500 font-bold">Monthly Rate</div>
-            <div class="text-sm font-extrabold font-mono text-charcoal-900 truncate">₱{{ number_format($property->price, 0) }}<span class="text-xs font-sans font-normal text-taupe-500">/mo</span></div>
+        <div class="min-w-0 flex-1 pl-0.5">
+            <div class="text-[10px] uppercase tracking-wider text-taupe-500 font-bold whitespace-nowrap">Rate</div>
+            <div class="text-sm font-extrabold font-mono text-charcoal-900 truncate">₱{{ number_format($property->price, 0) }}<span class="text-[11px] font-sans font-normal text-taupe-500">/mo</span></div>
         </div>
         @if($isGuest)
-            <a href="{{ route('login') }}" class="px-3.5 py-2 rounded-full qs-btn-dark text-xs whitespace-nowrap">
+            <a href="{{ route('login') }}" class="px-3.5 py-2 rounded-full qs-btn-dark text-xs whitespace-nowrap shrink-0">
                 Sign In
             </a>
             <button type="button"
                 data-open-dialog="guestAuthModal"
                 data-dialog-title="Unlock Host Chat & Booking"
                 data-dialog-subtitle="Sign in to message {{ $ownerDisplayName }}, inspect the full gallery & rules, and reserve {{ $property->title }}."
-                class="qs-shine qs-btn-gold min-h-[40px] px-3.5 py-2 rounded-full text-xs whitespace-nowrap inline-flex items-center gap-1">
+                class="qs-shine qs-btn-gold min-h-[40px] px-3.5 py-2 rounded-full text-xs whitespace-nowrap shrink-0 inline-flex items-center gap-1">
                 <x-icon name="lock" class="w-3.5 h-3.5" />
                 <span>Unlock</span>
             </button>

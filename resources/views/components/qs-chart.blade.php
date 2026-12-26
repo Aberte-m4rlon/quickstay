@@ -170,9 +170,10 @@
                         <span class="font-mono font-bold text-charcoal-900 shrink-0">₱{{ number_format((float) $item['value'], 0) }}</span>
                     </div>
                     <div class="h-2.5 rounded-full bg-cream-100 overflow-hidden">
+                        @php $pct = ((float) $item['value'] > 0 && $maxH > 0) ? min(100, max(4, round(($item['value'] / $maxH) * 100))) : 0; @endphp
                         <div data-hbar-fill
                              class="qs-hbar-fill h-full rounded-full"
-                             style="--bar-idx: {{ $loop->index }}; width: {{ min(100, max(4, round(($item['value'] / $maxH) * 100))) }}%; background-color: {{ $item['color'] ?? '#C99642' }};"></div>
+                             style="--bar-idx: {{ $loop->index }}; width: {{ $pct }}%; background-color: {{ $item['color'] ?? '#C99642' }};"></div>
                     </div>
                 </div>
             @empty

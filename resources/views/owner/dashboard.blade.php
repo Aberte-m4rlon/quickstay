@@ -75,56 +75,57 @@
         </form>
 
         {{-- Executive Financial & Occupancy Metrics --}}
-        <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3.5">
-            <a href="{{ route('owner.properties.index') }}" class="qs-card qs-card-hover p-4">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Boarding Houses</div>
-                <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $bStats['total_houses'] ?? $properties->count() }}</div>
-                <div class="text-[11px] text-taupe-500 mt-0.5">{{ $bStats['total_rooms'] ?? $totalRooms }} Rooms &bull; {{ $bStats['total_bedspaces'] ?? $totalBeds }} Beds</div>
+        <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3 sm:gap-3.5">
+            <a href="{{ route('owner.properties.index') }}" class="qs-card qs-card-hover p-3.5 sm:p-4 min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500 leading-tight min-h-[1.6rem] flex items-center">Boarding Houses</div>
+                <div class="font-mono text-xl sm:text-2xl font-extrabold text-charcoal-900 mt-1 tabular-nums">{{ $bStats['total_houses'] ?? $properties->count() }}</div>
+                <div class="text-[11px] text-taupe-500 mt-0.5 truncate">{{ $bStats['total_rooms'] ?? $totalRooms }} Rooms &bull; {{ $bStats['total_bedspaces'] ?? $totalBeds }} Beds</div>
             </a>
-            <a href="{{ route('owner.rooms.index') }}" class="qs-card qs-card-hover p-4">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Bedspace Occupancy</div>
-                <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $bStats['occupied_bedspaces'] ?? $occupiedBeds }}/{{ $bStats['total_bedspaces'] ?? $totalBeds }}</div>
-                <div class="text-[11px] text-success-700 font-semibold mt-0.5">{{ $bStats['available_bedspaces'] ?? $availableBeds }} Open ({{ $bStats['occupancy_rate'] ?? 0 }}%)</div>
+            <a href="{{ route('owner.rooms.index') }}" class="qs-card qs-card-hover p-3.5 sm:p-4 min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500 leading-tight min-h-[1.6rem] flex items-center">Bed Occupancy</div>
+                <div class="font-mono text-xl sm:text-2xl font-extrabold text-charcoal-900 mt-1 tabular-nums">{{ $bStats['occupied_bedspaces'] ?? $occupiedBeds }}/{{ $bStats['total_bedspaces'] ?? $totalBeds }}</div>
+                <div class="text-[11px] text-success-700 font-semibold mt-0.5 truncate">{{ $bStats['available_bedspaces'] ?? $availableBeds }} Open ({{ $bStats['occupancy_rate'] ?? 0 }}%)</div>
             </a>
-            <a href="{{ route('owner.tenants.index') }}" class="qs-card qs-card-hover p-4">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Active Tenants</div>
-                <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-1">{{ $bStats['active_tenants'] ?? 0 }}</div>
-                <div class="text-[11px] text-gold-700 font-semibold mt-0.5">{{ $pendingApplicationsCount ?? 0 }} Pending Apps</div>
+            <a href="{{ route('owner.tenants.index') }}" class="qs-card qs-card-hover p-3.5 sm:p-4 min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500 leading-tight min-h-[1.6rem] flex items-center">Active Tenants</div>
+                <div class="font-mono text-xl sm:text-2xl font-extrabold text-charcoal-900 mt-1 tabular-nums">{{ $bStats['active_tenants'] ?? 0 }}</div>
+                <div class="text-[11px] text-gold-700 font-semibold mt-0.5 truncate">{{ $pendingApplicationsCount ?? 0 }} Pending Apps</div>
             </a>
-            <a href="{{ route('owner.billing.index') }}" class="qs-card qs-card-hover p-4">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Expected Rent</div>
-                <div class="font-mono text-xl font-extrabold text-charcoal-900 mt-1">₱{{ number_format((float) ($bStats['expected_monthly_rent'] ?? 0), 0) }}</div>
-                <div class="text-[11px] text-taupe-500 mt-0.5">{{ $bFilters['period_label'] ?? '' }}</div>
+            <a href="{{ route('owner.billing.index') }}" class="qs-card qs-card-hover p-3.5 sm:p-4 min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500 leading-tight min-h-[1.6rem] flex items-center">Expected Rent</div>
+                <div class="font-mono text-lg sm:text-xl font-extrabold text-charcoal-900 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) ($bStats['expected_monthly_rent'] ?? 0), 0) }}</div>
+                <div class="text-[11px] text-taupe-500 mt-0.5 truncate">{{ $bFilters['period_label'] ?? '' }}</div>
             </a>
-            <a href="{{ route('owner.payments.history') }}" class="qs-card qs-card-hover p-4">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Collected Cash</div>
-                <div class="font-mono text-xl font-extrabold text-success-700 mt-1">₱{{ number_format((float) ($bStats['collected_payments'] ?? 0), 0) }}</div>
-                <div class="text-[11px] text-taupe-500 mt-0.5">Pending Proof: ₱{{ number_format((float) ($bStats['pending_verification'] ?? 0), 0) }}</div>
+            <a href="{{ route('owner.payments.history') }}" class="qs-card qs-card-hover p-3.5 sm:p-4 min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500 leading-tight min-h-[1.6rem] flex items-center">Collected Cash</div>
+                <div class="font-mono text-lg sm:text-xl font-extrabold text-success-700 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) ($bStats['collected_payments'] ?? 0), 0) }}</div>
+                <div class="text-[11px] text-taupe-500 mt-0.5 truncate">Pending Proof: ₱{{ number_format((float) ($bStats['pending_verification'] ?? 0), 0) }}</div>
             </a>
-            <a href="{{ route('owner.balances.index') }}" class="qs-card qs-card-hover p-4">
-                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500">Outstanding Balances</div>
-                <div class="font-mono text-xl font-extrabold text-danger-600 mt-1">₱{{ number_format((float) ($bStats['outstanding_balances'] ?? 0), 0) }}</div>
-                <div class="text-[11px] text-danger-700 font-semibold mt-0.5">Overdue: ₱{{ number_format((float) ($bStats['overdue_payments'] ?? 0), 0) }} ({{ $bStats['overdue_count'] ?? 0 }})</div>
+            <a href="{{ route('owner.balances.index') }}" class="qs-card qs-card-hover p-3.5 sm:p-4 min-w-0">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-taupe-500 leading-tight min-h-[1.6rem] flex items-center">Balances Due</div>
+                <div class="font-mono text-lg sm:text-xl font-extrabold text-danger-600 mt-1 whitespace-nowrap tabular-nums">₱{{ number_format((float) ($bStats['outstanding_balances'] ?? 0), 0) }}</div>
+                <div class="text-[11px] text-danger-700 font-semibold mt-0.5 truncate">Overdue: ₱{{ number_format((float) ($bStats['overdue_payments'] ?? 0), 0) }} ({{ $bStats['overdue_count'] ?? 0 }})</div>
             </a>
         </section>
 
         {{-- Net Income Strip + Quick Actions --}}
+        @php $netDashIncome = (float) ($bStats['net_rental_income'] ?? 0); @endphp
         <section class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="qs-card p-5 flex items-center justify-between gap-3">
-                <div>
+            <div class="qs-card p-4 sm:p-5 flex items-center justify-between gap-3 min-w-0">
+                <div class="min-w-0">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-taupe-500">Monthly Expenses</div>
-                    <div class="font-mono text-2xl font-extrabold text-charcoal-900 mt-0.5">₱{{ number_format((float) ($bStats['monthly_expenses'] ?? 0), 2) }}</div>
+                    <div class="font-mono text-xl sm:text-2xl font-extrabold text-charcoal-900 mt-0.5 whitespace-nowrap tabular-nums">₱{{ number_format((float) ($bStats['monthly_expenses'] ?? 0), 2) }}</div>
                     <a href="{{ route('owner.expenses.index') }}" class="text-xs font-semibold text-gold-700 hover:underline">Manage Expenses &rarr;</a>
                 </div>
-                <span class="w-10 h-10 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center"><x-icon name="trending-down" class="w-5 h-5 text-taupe-600" /></span>
+                <span class="w-10 h-10 rounded-xl bg-cream-100 border border-beige-200 flex items-center justify-center shrink-0"><x-icon name="trending-down" class="w-5 h-5 text-taupe-600" /></span>
             </div>
-            <div class="qs-card p-5 flex items-center justify-between gap-3 bg-charcoal-900 text-ivory-100 border-charcoal-800">
-                <div>
+            <div class="qs-card p-4 sm:p-5 flex items-center justify-between gap-3 bg-charcoal-900 text-ivory-100 border-charcoal-800 min-w-0">
+                <div class="min-w-0">
                     <div class="text-[11px] font-bold uppercase tracking-wider text-gold-400">Net Rental Income</div>
-                    <div class="font-mono text-2xl font-extrabold text-ivory-100 mt-0.5">₱{{ number_format((float) ($bStats['net_rental_income'] ?? 0), 2) }}</div>
+                    <div class="font-mono text-xl sm:text-2xl font-extrabold text-ivory-100 mt-0.5 whitespace-nowrap tabular-nums">{{ $netDashIncome < 0 ? '-₱' . number_format(abs($netDashIncome), 2) : '₱' . number_format($netDashIncome, 2) }}</div>
                     <div class="text-[11px] text-ivory-200/75">Confirmed Collected minus Expenses</div>
                 </div>
-                <span class="w-10 h-10 rounded-xl bg-charcoal-800 border border-gold-500/40 flex items-center justify-center"><x-icon name="trending-up" class="w-5 h-5 text-gold-400" /></span>
+                <span class="w-10 h-10 rounded-xl bg-charcoal-800 border border-gold-500/40 flex items-center justify-center shrink-0"><x-icon name="trending-up" class="w-5 h-5 text-gold-400" /></span>
             </div>
             <div class="qs-card p-5 flex items-center justify-between gap-3">
                 <div>
@@ -267,48 +268,52 @@
                             @endphp
                             <tr data-filter-item="owner-props" data-filter-tags="{{ $filterTags }}">
                                 <th scope="row" class="font-normal text-left">
-                                    <div class="flex items-center gap-2.5">
+                                    <div class="flex items-center gap-2.5 w-full min-w-0">
                                         <img src="{{ $p->display_image }}" alt="{{ $p->title }}" class="w-12 h-9 rounded-lg object-cover border border-beige-200 shrink-0">
-                                        <div class="min-w-0 max-w-[12.5rem]">
-                                            <div class="font-bold text-charcoal-900 leading-snug truncate">{{ $p->title }}</div>
+                                        <div class="min-w-0 flex-1 sm:max-w-[12.5rem]">
+                                            <div class="font-bold text-charcoal-900 leading-snug sm:truncate">{{ $p->title }}</div>
                                             <div class="text-xs text-taupe-500 truncate">{{ $p->address }}</div>
                                         </div>
                                     </div>
                                 </th>
-                                <td data-label="Type & Rate" class="whitespace-nowrap">
-                                    <div class="font-mono font-bold text-charcoal-900">₱{{ number_format($p->price, 0) }}/mo</div>
-                                    <div class="text-xs text-taupe-500">{{ $p->property_type ?? 'Boarding House' }}</div>
+                                <td data-label="Type & Rate">
+                                    <div class="text-right min-w-0">
+                                        <div class="font-mono font-bold text-charcoal-900">₱{{ number_format($p->price, 0) }}/mo</div>
+                                        <div class="text-xs text-taupe-500">{{ $p->property_type ?? 'Boarding House' }}</div>
+                                    </div>
                                 </td>
-                                <td data-label="Availability" class="whitespace-nowrap">
-                                    <form action="{{ route('owner.properties.status', $p->id) }}" method="POST" class="inline-flex items-center gap-1.5">
+                                <td data-label="Availability">
+                                    <form action="{{ route('owner.properties.status', $p->id) }}" method="POST" class="inline-flex flex-wrap items-center justify-end gap-1.5">
                                         @csrf
                                         <label for="status-{{ $p->id }}" class="visually-hidden">Availability status for {{ $p->title }}</label>
-                                        <select id="status-{{ $p->id }}" name="status" class="text-xs font-semibold rounded-full border-beige-200 py-1 px-2.5 bg-white text-charcoal-900 focus:border-gold-500 focus:ring-gold-500">
+                                        <select id="status-{{ $p->id }}" name="status" class="text-xs font-semibold rounded-full border-beige-200 py-1 px-2.5 bg-white text-charcoal-900 focus:border-gold-500 focus:ring-gold-500 max-w-full">
                                             <option value="available" @selected($p->status === 'available')>Available</option>
                                             <option value="partial" @selected($p->status === 'partial')>Partial</option>
                                             <option value="full" @selected($p->status === 'full')>Full</option>
                                         </select>
-                                        <button type="submit" class="qs-btn-cream px-2.5 py-1 rounded-full text-xs">
+                                        <button type="submit" class="qs-btn-cream px-2.5 py-1 rounded-full text-xs shrink-0">
                                             Save
                                         </button>
                                     </form>
                                 </td>
-                                <td data-label="Verification" class="whitespace-nowrap">
+                                <td data-label="Verification">
                                     <x-status-badge :type="$p->is_verified ? 'verified' : 'pending'" />
                                 </td>
-                                <td data-label="Rating" class="whitespace-nowrap">
+                                <td data-label="Rating">
                                     @if($fbCount > 0)
-                                        <span class="inline-flex items-center gap-1 font-semibold text-charcoal-900">
-                                            <x-icon name="star" class="w-3.5 h-3.5 text-gold-500 fill-gold-400" />
-                                            <span>{{ number_format($avg, 1) }}</span>
-                                        </span>
-                                        <span class="text-xs text-taupe-500">({{ $fbCount }})</span>
+                                        <div class="inline-flex items-center gap-1 justify-end">
+                                            <span class="inline-flex items-center gap-1 font-semibold text-charcoal-900">
+                                                <x-icon name="star" class="w-3.5 h-3.5 text-gold-500 fill-gold-400" />
+                                                <span>{{ number_format($avg, 1) }}</span>
+                                            </span>
+                                            <span class="text-xs text-taupe-500">({{ $fbCount }})</span>
+                                        </div>
                                     @else
                                         <span class="text-xs text-taupe-400">No ratings</span>
                                     @endif
                                 </td>
-                                <td data-label="Actions" class="text-right whitespace-nowrap">
-                                    <div class="inline-flex items-center gap-1.5">
+                                <td data-label="Actions" class="text-right">
+                                    <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
                                         <a href="{{ route('stays.show', $p->id) }}" class="px-2.5 py-1.5 rounded-full border border-beige-200 bg-white text-xs font-semibold text-charcoal-800 hover:bg-cream-100">
                                             Preview
                                         </a>

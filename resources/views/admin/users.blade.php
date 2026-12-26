@@ -99,39 +99,41 @@
                                     @endif
                                 </div>
                             </td>
-                            <td data-label="Action" class="text-right whitespace-nowrap space-x-1">
-                                @if($user->id === auth()->id())
-                                    <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border border-gold-300 bg-gold-50 text-charcoal-900">
-                                        <x-icon name="shield-check" class="w-3.5 h-3.5 text-gold-600" />
-                                        <span>Current Admin</span>
-                                    </span>
-                                @else
-                                    <form action="{{ route('admin.users.verify', $user->id) }}" method="POST" class="inline">
-                                        @csrf
-                                        <button type="submit" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition {{ $user->is_verified ? 'border-beige-200 bg-white text-charcoal-800 hover:bg-cream-100' : 'qs-btn-gold' }}">
-                                            {{ $user->is_verified ? 'Set Pending' : 'Verify Account' }}
-                                        </button>
-                                    </form>
-                                    @if(($user->account_status ?? 'active') === 'suspended')
-                                        <form action="{{ route('admin.users.restore', $user->id) }}" method="POST" class="inline">
+                            <td data-label="Action" class="text-right">
+                                <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                                    @if($user->id === auth()->id())
+                                        <span class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border border-gold-300 bg-gold-50 text-charcoal-900">
+                                            <x-icon name="shield-check" class="w-3.5 h-3.5 text-gold-600" />
+                                            <span>Current Admin</span>
+                                        </span>
+                                    @else
+                                        <form action="{{ route('admin.users.verify', $user->id) }}" method="POST" class="inline">
                                             @csrf
-                                            <button type="submit" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-success-200 bg-success-50 text-success-700">Restore</button>
+                                            <button type="submit" class="px-3.5 py-1.5 rounded-full text-xs font-semibold border transition {{ $user->is_verified ? 'border-beige-200 bg-white text-charcoal-800 hover:bg-cream-100' : 'qs-btn-gold' }}">
+                                                {{ $user->is_verified ? 'Set Pending' : 'Verify Account' }}
+                                            </button>
                                         </form>
-                                    @elseif($user->role !== 'super_admin')
-                                        <button type="button"
-                                            data-open-dialog="confirmActionModal"
-                                            data-dialog-action="{{ route('admin.users.suspend', $user->id) }}"
-                                            data-dialog-method="POST"
-                                            data-dialog-badge="Suspend Account"
-                                            data-dialog-title="Suspend {{ $user->name }}?"
-                                            data-dialog-subtitle="Account {{ $user->email }} will immediately lose sign-in access until restored by an administrator."
-                                            data-dialog-confirm-label="Suspend Account"
-                                            data-dialog-confirm-variant="danger"
-                                            class="px-3 py-1.5 rounded-full text-xs font-semibold border border-danger-200 bg-danger-50 hover:bg-danger-100 text-danger-700">
-                                            Suspend
-                                        </button>
+                                        @if(($user->account_status ?? 'active') === 'suspended')
+                                            <form action="{{ route('admin.users.restore', $user->id) }}" method="POST" class="inline">
+                                                @csrf
+                                                <button type="submit" class="px-3 py-1.5 rounded-full text-xs font-semibold border border-success-200 bg-success-50 text-success-700">Restore</button>
+                                            </form>
+                                        @elseif($user->role !== 'super_admin')
+                                            <button type="button"
+                                                data-open-dialog="confirmActionModal"
+                                                data-dialog-action="{{ route('admin.users.suspend', $user->id) }}"
+                                                data-dialog-method="POST"
+                                                data-dialog-badge="Suspend Account"
+                                                data-dialog-title="Suspend {{ $user->name }}?"
+                                                data-dialog-subtitle="Account {{ $user->email }} will immediately lose sign-in access until restored by an administrator."
+                                                data-dialog-confirm-label="Suspend Account"
+                                                data-dialog-confirm-variant="danger"
+                                                class="px-3 py-1.5 rounded-full text-xs font-semibold border border-danger-200 bg-danger-50 hover:bg-danger-100 text-danger-700">
+                                                Suspend
+                                            </button>
+                                        @endif
                                     @endif
-                                @endif
+                                </div>
                             </td>
                         </tr>
                     @empty

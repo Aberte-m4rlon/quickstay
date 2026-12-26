@@ -24,14 +24,14 @@
             <div class="absolute inset-0 bg-gradient-to-r from-charcoal-950/90 via-charcoal-950/65 to-charcoal-950/25"></div>
             <div class="absolute inset-0 bg-gradient-to-t from-charcoal-950/75 via-transparent to-charcoal-950/35"></div>
 
-            <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pb-24 lg:py-20">
-                <div class="max-w-2xl space-y-5">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal-900/80 border border-gold-400/40 text-xs font-semibold text-gold-300 qs-hero-anim" style="--qs-delay: 0ms">
+            <div class="relative z-10 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-7 pb-14 sm:pt-12 sm:pb-24 lg:py-20">
+                <div class="max-w-2xl space-y-4 sm:space-y-5">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-charcoal-900/80 border border-gold-400/40 text-[11px] sm:text-xs font-semibold text-gold-300 qs-hero-anim" style="--qs-delay: 0ms">
                         <span class="qs-beacon bg-gold-400 shrink-0" aria-hidden="true"></span>
-                        <span>Verified Boarding Houses &bull; ID-Checked Owners &bull; Oriental &amp; Occidental Mindoro</span>
+                        <span>Verified Boarding Houses &bull; ID-Checked Owners &bull; Mindoro</span>
                     </div>
 
-                    <h1 class="font-display font-extrabold tracking-tight leading-[1.08] text-white qs-hero-anim" style="--qs-delay: 70ms; font-size: clamp(2rem, 1.35rem + 2.6vw, 3.55rem);">
+                    <h1 class="font-display font-extrabold tracking-tight leading-[1.08] text-white qs-hero-anim" style="--qs-delay: 70ms; font-size: clamp(1.85rem, 1.3rem + 2.6vw, 3.55rem);">
                         Find a verified boarding house that feels like <span class="text-gold-400">home</span> in Mindoro.
                     </h1>
 
@@ -65,7 +65,7 @@
         </div>
 
         {{-- Floating Integrated Pill Search Bar (Overlaps Bottom Edge on Desktop, Responsive Card on Mobile) --}}
-        <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-12 sm:-mt-10 pb-4 qs-hero-anim" style="--qs-delay: 230ms">
+        <div class="relative z-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 sm:-mt-10 pb-4 qs-hero-anim" style="--qs-delay: 230ms">
             <search>
                 <form action="{{ route('home') }}#listings" method="GET"
                     class="bg-white p-3 sm:p-2.5 rounded-2xl sm:rounded-full shadow-elevated border border-beige-200 grid grid-cols-1 md:grid-cols-12 gap-2 sm:gap-1 items-center text-charcoal-900">
@@ -81,7 +81,7 @@
                                 type="search"
                                 name="search"
                                 value="{{ request('search') }}"
-                                placeholder="e.g. Calapan, San Jose, Pinamalayan..."
+                                placeholder="Calapan, San Jose, Galera..."
                                 class="w-full p-0 border-0 focus:ring-0 text-sm text-charcoal-900 placeholder:text-taupe-400 bg-transparent"
                             >
                         </div>

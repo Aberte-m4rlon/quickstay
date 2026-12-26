@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="space-y-4">
-        <div class="flex items-center justify-between">
+        <div class="hidden lg:flex items-center justify-between">
             <div>
                 <h1 class="font-display text-2xl font-extrabold text-charcoal-900">Conversations</h1>
                 <p class="text-sm text-taupe-500">Reply directly to prospective and current renters.</p>
@@ -73,8 +73,9 @@
                                 </div>
                             </div>
                             @if($activeThread['property'])
-                                <a href="{{ route('owner.properties.edit', $activeThread['property']->id) }}" class="text-xs font-semibold px-3.5 py-1.5 rounded-full bg-charcoal-800 hover:bg-charcoal-700 border border-gold-400/30 text-gold-300 shrink-0">
-                                    Edit Listing
+                                <a href="{{ route('owner.properties.edit', $activeThread['property']->id) }}" class="text-xs font-semibold px-3 sm:px-3.5 py-1.5 rounded-full bg-charcoal-800 hover:bg-charcoal-700 border border-gold-400/30 text-gold-300 shrink-0 whitespace-nowrap">
+                                    <span class="sm:hidden">Listing</span>
+                                    <span class="hidden sm:inline">Edit Listing</span>
                                 </a>
                             @endif
                         </div>
@@ -135,7 +136,7 @@
                                 type="text"
                                 name="content"
                                 required
-                                placeholder="Reply to {{ $activeThread['partner']->name }}..."
+                                placeholder="Reply to {{ Str::limit($activeThread['partner']->name, 16) }}..."
                                 class="min-w-0 flex-1 min-h-[46px] px-3.5 sm:px-4 py-2.5 rounded-xl border border-beige-200 bg-ivory-100 text-sm text-charcoal-900 focus:border-gold-500 focus:ring-gold-500"
                             >
                             <button type="submit" class="qs-shine qs-btn-gold shrink-0 whitespace-nowrap min-h-[46px] px-4 sm:px-6 py-2.5 rounded-full text-sm shadow-sm inline-flex items-center gap-1.5">

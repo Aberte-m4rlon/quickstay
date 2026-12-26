@@ -43,7 +43,7 @@
                             <div>
                                 <div class="text-[11px] font-bold uppercase tracking-wider text-gold-700">{{ $house->city }}, {{ $house->province ?: 'Oriental Mindoro' }}</div>
                                 <h2 class="font-display text-lg font-extrabold text-charcoal-900 mt-0.5 leading-snug">{{ $house->title }}</h2>
-                                <p class="text-xs text-taupe-500 mt-0.5 truncate">{{ $house->address }}</p>
+                                <p class="text-xs text-taupe-500 mt-0.5 line-clamp-2">{{ $house->address }}</p>
                             </div>
                             <div class="grid grid-cols-3 gap-2 pt-2 border-t border-beige-100 text-center text-xs">
                                 <div class="p-2 rounded-xl bg-ivory-100">
